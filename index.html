@@ -60,7 +60,7 @@ function parseRecipeIngredient(line){
   if(colon<0) continue;
   let name=part.slice(0,colon).trim();
   const rest=part.slice(colon+1).trim();
-  const m=rest.match(/[۰-۹0-9]+(?:[٫.][۰-۹0-9]+)?(?:\s*(?:تا|–|-|/)\s*[۰-۹0-9]+(?:[٫.][۰-۹0-9]+)?)?/);
+  const m=rest.match(/[۰-۹0-9]+(?:[٫.][۰-۹0-9]+)?(?:\s*(?:تا|–|-|\\/)\s*[۰-۹0-9]+(?:[٫.][۰-۹0-9]+)?)?/);
   if(!m) continue;
   const nums=m[0].split(/\s*(?:تا|–|-|\/)\s*/).map(x=>Number(faNumber(x)));
   let unitText=rest.slice(m.index+m[0].length).trim();
