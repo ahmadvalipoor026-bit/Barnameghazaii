@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>منچ آنلاین | بازی چهار نفره</title>
+<style>
+:root{--bg:#0b1220;--panel:#151f31;--panel2:#1d2940;--text:#f4f7fb;--muted:#9ba9bd;--line:#2c3a52;--red:#f05252;--green:#22c58b;--yellow:#f6c445;--blue:#5797ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1b2b45 0,#0b1220 55%);color:var(--text);font-family:Tahoma,Arial,sans-serif;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer;border:0}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px max(16px,calc((100vw - 1180px)/2));border-bottom:1px solid #ffffff12;background:#0b1220bb;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:20px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#7c5cff,#28c7a5);display:grid;place-items:center;font-size:24px}
+.pill{color:#b9c7d9;background:#ffffff0d;border:1px solid var(--line);border-radius:99px;padding:8px 12px;font-size:12px}
+main{max-width:1180px;margin:auto;padding:24px 16px 48px}.intro{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:20px}.intro h1{font-size:clamp(23px,4vw,34px);margin:0 0 8px}.intro p{margin:0;color:var(--muted);line-height:1.8}
+.layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.8fr);gap:18px;align-items:start}
+.panel{background:linear-gradient(160deg,#19263a,#121c2d);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 18px 50px #0003}
+.board-wrap{display:flex;justify-content:center;align-items:center;padding:8px}
+.board{width:min(100%,590px);aspect-ratio:1;display:grid;grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(15,1fr);background:#e8edf5;border:5px solid #e8edf5;border-radius:12px;overflow:hidden;gap:1px}
+.cell{background:#f8fafc;position:relative;display:grid;place-items:center}
+.home{grid-column:span 6;grid-row:span 6;display:grid;place-items:center;padding:8%;position:relative}
+.home.red{background:#ef6262}.home.green{background:#34c995}.home.yellow{background:#f3c84d}.home.blue{background:#619cff}
+.base{width:100%;height:100%;background:#fff;border-radius:12px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:8%;padding:12%}
+.slot{border-radius:50%;background:#ffffff;border:3px solid #d5dce7;box-shadow:inset 0 2px 5px #0001}
+.track{background:#fff}.track.red{background:#ffd8d8}.track.green{background:#d1f8e9}.track.yellow{background:#fff0bd}.track.blue{background:#d8e7ff}
+.center{grid-column:7/span 3;grid-row:7/span 3;background:conic-gradient(var(--green) 0 25%,var(--yellow) 25% 50%,var(--red) 50% 75%,var(--blue) 75%);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);margin:4px}
+.token{width:72%;height:72%;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 5px #0005;position:absolute;display:grid;place-items:center;color:white;font-size:clamp(8px,1.4vw,13px);font-weight:bold;text-shadow:0 1px 2px #0008}
+.token.red{background:#dc3434}.token.green{background:#0b9f70}.token.yellow{background:#d49a08}.token.blue{background:#286bd5}
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.btn{padding:12px 16px;border-radius:13px;font-weight:700;transition:.15s}.btn:active{transform:scale(.97)}.primary{background:linear-gradient(135deg,#8265ff,#5a7cff);color:white;box-shadow:0 8px 20px #655cff44}.secondary{background:#26344c;color:#e8eef8;border:1px solid #3a4b67}.danger{background:#4b222c;color:#ffb9c0;border:1px solid #71313e}.btn:disabled{opacity:.45;cursor:not-allowed}
+.dice{width:58px;height:58px;background:#fff;color:#172033;border-radius:15px;display:grid;place-items:center;font-size:32px;font-weight:900;box-shadow:0 7px 18px #0004}
+.status{color:var(--muted);font-size:13px;line-height:1.8;flex:1;min-width:140px}
+.players{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 18px}
+.player{background:#ffffff08;border:1px solid var(--line);padding:12px;border-radius:15px;display:flex;align-items:center;gap:10px;min-width:0}
+.dot{width:13px;height:13px;border-radius:50%;flex:none}.player b{font-size:13px}.player small{display:block;color:var(--muted);margin-top:5px;font-size:11px}
+.section-title{font-size:15px;margin:0 0 12px}.room{display:flex;gap:8px;margin-bottom:18px}.room input{min-width:0;flex:1;background:#0c1525;border:1px solid var(--line);border-radius:12px;padding:12px;color:white;direction:ltr}
+.voice{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;background:#0d1928;border:1px solid var(--line);border-radius:15px;margin:12px 0}.voice p{margin:5px 0 0;color:var(--muted);font-size:11px;line-height:1.7}.mic-on{background:#087d5b;color:white}.log{max-height:130px;overflow:auto;color:var(--muted);font-size:12px;line-height:2}.note{font-size:11px;color:#8fa1ba;line-height:1.9;margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+footer{text-align:center;color:#71819a;font-size:11px;padding:20px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.intro{align-items:start;flex-direction:column}.panel{padding:14px}.board-wrap{padding:0}.players{grid-template-columns:1fr 1fr}}
+@media(max-width:390px){.players{grid-template-columns:1fr}.btn{padding:11px 12px}.panel{border-radius:17px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">🎲</div><span>منچ‌پلاس</span></div><span class="pill">نسخه آزمایشی · ۴ نفره</span></header>
+<main>
+ <div class="intro"><div><h1>بازی منچ چهار نفره</h1><p>اتاق بساز، دوستانت را دعوت کن و برای شروع بازی آماده شو.</p></div><span class="pill" id="connection">● آفلاین / نمایشی</span></div>
+ <div class="layout">
+  <section class="panel">
+   <div class="board-wrap"><div class="board" id="board" aria-label="صفحه بازی منچ">
+    <div class="home red" style="grid-column:1/span 6;grid-row:1/span 6"><div class="base"><i class="slot"></i><i class="slot"></i><i class="slot"></i><i class="slot"></i></div></div>
+    <div class="home green" style="grid-column:10/span 6;grid-row:1/span 6"><div class="base"><i class="slot"></i><i class="slot"></i><i class="slot"></i><i class="slot"></i></div></div>
+    <div class="home blue" style="grid-column:1/span 6;grid-row:10/span 6"><div class="base"><i class="slot"></i><i class="slot"></i><i class="slot"></i><i class="slot"></i></div></div>
+    <div class="home yellow" style="grid-column:10/span 6;grid-row:10/span 6"><div class="base"><i class="slot"></i><i class="slot"></i><i class="slot"></i><i class="slot"></i></div></div>
+    <div class="center"></div>
+   </div></div>
+   <div class="controls"><div class="dice" id="dice">⚄</div><button class="btn primary" id="roll">🎲 پرتاب تاس</button><button class="btn secondary" id="newgame">بازی جدید</button><div class="status" id="turn">نوبت قرمز است. برای شروع تاس بینداز.</div></div>
+   <div class="note">این نسخه، پیش‌نمایش رابط بازی است. برای حرکت کامل مهره‌ها، همگام‌سازی آنلاین و انتقال صدای زنده، سرور و تنظیمات ارتباطی باید به پروژه متصل شوند.</div>
+  </section>
+  <aside class="panel">
+   <h2 class="section-title">بازیکنان</h2>
+   <div class="players">
+    <div class="player"><span class="dot" style="background:var(--red)"></span><div><b>بازیکن قرمز</b><small>آماده بازی</small></div></div>
+    <div class="player"><span class="dot" style="background:var(--green)"></span><div><b>بازیکن سبز</b><small>در انتظار ورود</small></div></div>
+    <div class="player"><span class="dot" style="background:var(--blue)"></span><div><b>بازیکن آبی</b><small>در انتظار ورود</small></div></div>
+    <div class="player"><span class="dot" style="background:var(--yellow)"></span><div><b>بازیکن زرد</b><small>در انتظار ورود</small></div></div>
+   </div>
+   <h2 class="section-title">اتاق بازی</h2>
+   <div class="room"><input id="roomcode" value="MENCH-4821" aria-label="کد اتاق"><button class="btn secondary" id="copy">کپی کد</button></div>
+   <div class="controls" style="margin-top:-8px;margin-bottom:18px"><button class="btn primary" id="invite">اشتراک‌گذاری دعوت</button></div>
+   <h2 class="section-title">مکالمه صوتی</h2>
+   <div class="voice"><div><b>🎙️ میکروفون</b><p id="micstatus">برای آزمایش اجازه میکروفون را فعال کن.</p></div><button class="btn secondary" id="mic">روشن کردن</button></div>
+   <h2 class="section-title">گزارش بازی</h2><div class="log" id="log">بازی آماده است.<br>بازیکن قرمز شروع می‌کند.</div>
+   <div class="note">توجه: دکمه میکروفون در این پیش‌نمایش فقط دسترسی محلی میکروفون را آزمایش می‌کند و صدایی برای بازیکنان دیگر ارسال نمی‌کند.</div>
+  </aside>
+ </div>
+</main>
+<footer>منچ‌پلاس · طراحی واکنش‌گرا برای موبایل و دسکتاپ</footer>
+<script>
+const colors=['قرمز','سبز','آبی','زرد'];let turn=0, micStream=null, lastRoll=0;
+const $=id=>document.getElementById(id);
+function log(s){$('log').innerHTML=s+'<br>'+$('log').innerHTML}
+$('roll').addEventListener('click',()=>{lastRoll=Math.floor(Math.random()*6)+1;$('dice').textContent=['','⚀','⚁','⚂','⚃','⚄','⚅'][lastRoll];$('turn').textContent=`بازیکن ${colors[turn]} عدد ${lastRoll} آورد.`;log(`${colors[turn]} تاس انداخت: ${lastRoll}`);if(lastRoll!==6){turn=(turn+1)%4;setTimeout(()=>$('turn').textContent=`نوبت ${colors[turn]} است.`,650)}else{$('turn').textContent=`${colors[turn]} شش آورد؛ یک نوبت دیگر!`}});
+$('newgame').addEventListener('click',()=>{turn=0;lastRoll=0;$('dice').textContent='⚄';$('turn').textContent='بازی از نو شروع شد؛ نوبت قرمز است.';log('بازی جدید شروع شد.')});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('roomcode').value);$('copy').textContent='کپی شد ✓';setTimeout(()=>$('copy').textContent='کپی کد',1500)}catch(e){$('roomcode').select();document.execCommand('copy')}});
+$('invite').addEventListener('click',async()=>{const text='بیا در بازی منچ من شرکت کن. کد اتاق: '+$('roomcode').value;try{if(navigator.share)await navigator.share({title:'دعوت به منچ',text});else{await navigator.clipboard.writeText(text);alert('متن دعوت کپی شد.')}}catch(e){}});
+$('mic').addEventListener('click',async()=>{if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null;$('mic').textContent='روشن کردن';$('mic').classList.remove('mic-on');$('micstatus').textContent='میکروفون خاموش است.';return}try{micStream=await navigator.mediaDevices.getUserMedia({audio:true});$('mic').textContent='خاموش کردن';$('mic').classList.add('mic-on');$('micstatus').textContent='میکروفون دستگاه فعال است؛ هنوز به بازیکنان دیگر وصل نیست.';log('میکروفون این دستگاه فعال شد.')}catch(e){$('micstatus').textContent='دسترسی به میکروفون ممکن نشد. مجوز مرورگر و HTTPS را بررسی کن.'}});
+</script>
+</body></html>
