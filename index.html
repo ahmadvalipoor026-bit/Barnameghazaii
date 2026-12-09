@@ -82,8 +82,8 @@ function monthShopping(){
   const foods=menuFor(m,d);
   foods.forEach(food=>{
    foodCounts[food.name]=(foodCounts[food.name]||0)+1;
-   const recipe=detailedRecipes[food.name];
-   if(!recipe){missingFoods.add(food.name);return}
+   const recipe=detailedRecipes[food.name]||food;
+   if(!recipe||!Array.isArray(recipe.ingredients)){missingFoods.add(food.name);return}
    recipe.ingredients.forEach(line=>{
     const parsed=parseRecipeIngredient(line);
     if(!parsed.length){unparsed.add(food.name+' — '+line);return}
