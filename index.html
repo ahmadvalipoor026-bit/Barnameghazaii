@@ -10,8 +10,8 @@
 </style></head>
 <body><main class="wrap">
 <header class="hero"><h1>سفره‌چین 🍲</h1><p>برنامه غذایی خلاقانه و متنوع برای خانواده چهار نفره</p></header>
-<section class="panel"><div class="fields"><div class="field"><label for="month">ماه شمسی</label><select id="month"></select></div><div class="field"><label for="day">روز ماه</label><select id="day"></select></div><button class="btn" id="show">نمایش برنامه</button></div></section>
-<section class="panel"><div class="head"><div><div class="muted">برنامه غذایی</div><h2 id="dateHeading">برنامه روزانه</h2></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn soft" id="shopping">لیست خرید ماه</button><button class="btn soft" id="save">ذخیره این روز</button></div></div><div class="meals" id="meals"></div></section>
+<section class="panel"><div class="fields"><div class="field"><label for="month">ماه شمسی</label><select id="month"></select></div><div class="field"><label for="day">روز ماه</label><select id="day"></select></div><button class="btn" id="show">نمایش برنامه</button></div><div style="margin-top:14px;display:flex;justify-content:center"><button class="btn" id="shopping" style="min-width:190px">لیست خرید ماه</button></div></section>
+<section class="panel"><div class="head"><div><div class="muted">برنامه غذایی</div><h2 id="dateHeading">برنامه روزانه</h2></div><button class="btn soft" id="save">ذخیره این روز</button></div><div class="meals" id="meals"></div></section>
 <section class="panel reminder"><h3>⏰ یادآوری آماده‌سازی برای فردا</h3><div id="reminderText" class="empty">برای مشاهده یادآوری، تاریخ را انتخاب کنید.</div></section>
 <section class="panel"><h3 style="margin-top:0">روزهای ذخیره‌شده</h3><div id="history" class="history"><span class="empty">هنوز روزی ذخیره نشده است.</span></div></section>
 <div class="foot">بیش از 97 غذای اصلی از غذاهای ایرانی، محلی، فست‌فود، پیتزا، پاستا و غذاهای بین‌المللی · اطلاعات ذخیره‌شده فقط در همین مرورگر و دستگاه نگهداری می‌شود.</div></main>
@@ -31,7 +31,7 @@ months.forEach((m,i)=>month.add(new Option(m,String(i+1))));
 function jalaliLeap(y){let a=((y-(y>0?474:473))%2820+2820)%2820+474;return ((a+38)*682%2816)<682}
 function monthDays(m){return m<=6?31:m<=11?30:(jalaliLeap(1405)?30:29)}
 function fillDays(){let old=Number(day.value)||1;day.innerHTML='';for(let i=1;i<=monthDays(Number(month.value));i++)day.add(new Option('روز '+i,String(i)));day.value=String(Math.min(old,monthDays(Number(month.value))))}
-month.addEventListener('change',fillDays);
+month.addEventListener('change',()=>{fillDays();$('shopping').textContent='لیست خرید '+months[Number(month.value)-1]+' ماه'});
 function dayIndex(offset=0){return (Number(month.value)-1)*31+Number(day.value)-1+offset}
 function pick(a,n){return a[((n%a.length)+a.length)%a.length]}
 function menuAt(offset=0){let n=dayIndex(offset);let lunch=pick(dishes,n*7);let dinner=pick(dishes,n*7+Math.floor(dishes.length/2));if(lunch.name===dinner.name)dinner=pick(dishes,n*7+1);return [pick(breakfast,n),lunch,dinner]}
@@ -48,40 +48,64 @@ function showRecipe(r,label){
  $('modal').classList.add('open')
 }
 function renderReminder(){let tasks=[...new Set(menuAt(1).map(x=>x.prep).filter(Boolean))];$('reminderText').innerHTML=tasks.length?'<ul>'+tasks.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'برای غذاهای فردا پیش‌نیاز زمان‌بر خاصی نیست؛ مواد اولیه را بررسی کنید.'}
-const shoppingData={
-"قرمه‌سبزی":[["گوشت خورشتی",500,"گرم"],["سبزی قرمه",500,"گرم"],["لوبیا قرمز خشک",180,"گرم"],["پیاز",2,"عدد"],["لیموعمانی",3,"عدد"],["روغن",70,"میلی‌لیتر"]],
-"قیمه سیب‌زمینی":[["گوشت خورشتی",400,"گرم"],["لپه خشک",180,"گرم"],["پیاز",2,"عدد"],["رب گوجه‌فرنگی",30,"گرم"],["سیب‌زمینی",3,"عدد"],["لیموعمانی",3,"عدد"],["روغن",60,"میلی‌لیتر"]],
-"پاستا آلفردو با مرغ":[["پاستا خشک",400,"گرم"],["سینه مرغ",400,"گرم"],["قارچ",250,"گرم"],["خامه",200,"میلی‌لیتر"],["شیر",240,"میلی‌لیتر"],["کره",30,"گرم"],["پنیر پارمزان",50,"گرم"],["سیر",2,"حبه"]],
-"پیتزا مخلوط":[["خمیر پیتزا",2,"عدد"],["پنیر موزارلا",275,"گرم"],["سوسیس یا کالباس",200,"گرم"],["قارچ",200,"گرم"],["فلفل دلمه‌ای",1,"عدد"],["ذرت",80,"گرم"],["سس پیتزا",120,"گرم"]],
-"سوسیس بندری":[["سوسیس",450,"گرم"],["پیاز",3,"عدد"],["رب گوجه‌فرنگی",30,"گرم"],["فلفل دلمه‌ای",1,"عدد"],["نان ساندویچی",4,"عدد"]],
-"زرشک‌پلو با مرغ":[["مرغ",800,"گرم"],["برنج خشک",540,"گرم"],["زرشک",100,"گرم"],["پیاز",1,"عدد"],["رب گوجه‌فرنگی",22,"گرم"],["کره",30,"گرم"]],
-"ماکارونی ایرانی":[["ماکارونی خشک",400,"گرم"],["گوشت چرخ‌کرده",300,"گرم"],["پیاز",1,"عدد"],["رب گوجه‌فرنگی",30,"گرم"],["فلفل دلمه‌ای",1,"عدد"],["سیب‌زمینی",1,"عدد"]],
-"فلافل خانگی":[["نخود خشک",360,"گرم"],["پیاز",1,"عدد"],["سیر",3,"حبه"],["جعفری",25,"گرم"],["آرد نخودچی",20,"گرم"]],
-"ته‌چین مرغ":[["برنج خشک",540,"گرم"],["مرغ",350,"گرم"],["ماست چکیده",240,"گرم"],["تخم‌مرغ",2,"عدد"],["زرشک",50,"گرم"],["کره یا روغن",80,"میلی‌لیتر"]]
-};
+function faNumber(value){
+ const map={'۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9','٫':'.','٬':''};
+ return String(value).replace(/[۰-۹٫٬]/g,c=>map[c]??c);
+}
+function parseRecipeIngredient(line){
+ const parts=String(line).split(/[؛;]/);
+ const found=[];
+ for(const part of parts){
+  const colon=part.indexOf(':');
+  if(colon<0) continue;
+  let name=part.slice(0,colon).trim();
+  const rest=part.slice(colon+1).trim();
+  const m=rest.match(/[۰-۹0-9]+(?:[٫.][۰-۹0-9]+)?(?:\s*(?:تا|–|-|/)\s*[۰-۹0-9]+(?:[٫.][۰-۹0-9]+)?)?/);
+  if(!m) continue;
+  const nums=m[0].split(/\s*(?:تا|–|-|\/)\s*/).map(x=>Number(faNumber(x)));
+  let unitText=rest.slice(m.index+m[0].length).trim();
+  const unitMatch=unitText.match(/^(کیلوگرم|گرم|میلی‌لیتر|میلی لیتر|لیتر|قاشق غذاخوری|قاشق چای‌خوری|قاشق چایخوری|قاشق مرباخوری|پیمانه|عدد|حبه|تکه|برگ|شاخه|قوطی|بسته|نصف پیمانه)/);
+  if(!unitMatch) continue;
+  let unit=unitMatch[1].replace('میلی لیتر','میلی‌لیتر').replace('قاشق چایخوری','قاشق چای‌خوری');
+  name=name.replace(/\s+(خردشده|ریزخردشده|رنده‌شده|ورقه‌شده|خشک|تازه|متوسط|بزرگ|کوچک|بدون استخوان|خورشتی|پخته|دم‌کرده|اختیاری|سرصاف|فشرده)$/,'').trim();
+  name=name.replace(/^(سینه مرغ|مرغ پخته و ریش‌ریش|مرغ)$/, 'مرغ').replace(/^گوشت گوسفندی خورشتی.*$/,'گوشت خورشتی').replace(/^گوشت خورشتی.*$/,'گوشت خورشتی').replace(/^روغن مایع$/,'روغن').replace(/^روغن زیتون$/,'روغن');
+  const factor=unit==='کیلوگرم'?1000:unit==='لیتر'?1000:unit==='قاشق غذاخوری'?15:unit==='قاشق چای‌خوری'?5:unit==='قاشق مرباخوری'?10:unit==='پیمانه'?240:null;
+  if(factor){nums[0]*=factor;if(nums.length>1)nums[1]*=factor;unit=(unit==='کیلوگرم'||unit==='گرم')?'گرم':(unit==='لیتر'||unit==='میلی‌لیتر'||unit.includes('قاشق')||unit==='پیمانه')?'میلی‌لیتر':unit}
+  found.push({name,low:nums[0],high:nums.length>1?nums[1]:nums[0],unit});
+ }
+ return found;
+}
 function monthShopping(){
- const m=Number(month.value),days=monthDays(m),totals={},missing={};
+ const m=Number(month.value),days=monthDays(m),totals={},missingFoods=new Set(),unparsed=new Set();
  for(let d=1;d<=days;d++){
   const n=(m-1)*31+d-1;
-  const items=[pick(breakfast,n),pick(dishes,n*7),pick(dishes,n*7+Math.floor(dishes.length/2))];
-  items.forEach((food,idx)=>{
-   if(idx===0){missing[food.name]=(missing[food.name]||0)+1;return}
-   const recipe=shoppingData[food.name];
-   if(!recipe){missing[food.name]=(missing[food.name]||0)+1;return}
-   recipe.forEach(([name,qty,unit])=>{const key=name+"|"+unit;if(!totals[key])totals[key]={name,qty:0,unit};totals[key].qty+=qty});
+  const foods=[pick(breakfast,n),pick(dishes,n*7),pick(dishes,n*7+Math.floor(dishes.length/2))];
+  foods.forEach(food=>{
+   const recipe=detailedRecipes[food.name];
+   if(!recipe){missingFoods.add(food.name);return}
+   recipe.ingredients.forEach(line=>{
+    const parsed=parseRecipeIngredient(line);
+    if(!parsed.length){unparsed.add(food.name+' — '+line);return}
+    parsed.forEach(item=>{
+     const key=item.name+'|'+item.unit;
+     if(!totals[key])totals[key]={name:item.name,low:0,high:0,unit:item.unit};
+     totals[key].low+=item.low;totals[key].high+=item.high;
+    });
+   });
   });
  }
  const rows=Object.values(totals).sort((a,b)=>a.name.localeCompare(b.name,'fa'));
- const missingNames=Object.keys(missing).sort((a,b)=>a.localeCompare(b,'fa'));
- $('shoppingTitle').textContent='لیست خرید '+months[m-1]+' · '+days+' روز';
- $('shoppingBody').innerHTML='<p>جمع مواد لازم برای غذاهایی که مقدار موادشان در برنامه ثبت و اندازه‌گیری شده است:</p>'+(rows.length?'<ul>'+rows.map(x=>'<li><label><input type="checkbox"> '+x.name+': <b>'+Number(x.qty.toFixed(1))+' '+x.unit+'</b></label></li>').join('')+'</ul>':'<p class="empty">برای این ماه هنوز ماده اولیه قابل محاسبه‌ای ثبت نشده است.</p>')+'<div class="tip"><b>توجه مهم:</b> این فهرست هنوز کامل نیست. دستورهای اختصاصی و مقدارهای دقیق همه غذاهای برنامه ثبت نشده‌اند؛ بنابراین موارد زیر در جمع خرید حساب نشده‌اند: '+(missingNames.length?missingNames.join('، '):'موردی')+'. برای اینکه لیست خرید نهایی و قابل اتکا باشد، باید مواد و مقدار دقیق تمام غذاهای ماه تکمیل شود.</div>';
+ const fmt=n=>Number(n.toFixed(1)).toLocaleString('fa-IR');
+ $('shoppingTitle').textContent='لیست خرید '+months[m-1];
+ $('shoppingBody').innerHTML='<p>این فهرست از مواد لازم دستورهای پخت ثبت‌شده برای چهار نفر و برنامهٔ انتخابی '+months[m-1]+' محاسبه شده است.</p>'+(rows.length?'<ul>'+rows.map(x=>'<li style="margin:8px 0"><label><input type="checkbox"> '+x.name+': <b>'+(x.low===x.high?fmt(x.low):fmt(x.low)+' تا '+fmt(x.high))+' '+x.unit+'</b></label></li>').join('')+'</ul>':'<p class="empty">هنوز مواد قابل محاسبه‌ای برای این ماه وجود ندارد.</p>')+'<div class="tip"><b>توجه:</b> '+(missingFoods.size?'برای این غذاها هنوز دستور کامل و مقدار مواد ثبت نشده و در جمع خرید نیامده‌اند: '+Array.from(missingFoods).join('، ')+'. ':'')+(unparsed.size?'بعضی مواد دستورهای موجود هم مقدار یا واحد قابل‌خواندن نداشتند و محاسبه نشدند. ':'')+'با تکمیل دستورهای باقی‌مانده، این لیست نیز کامل‌تر می‌شود. مقدارها برای چهار نفر در هر وعده محاسبه شده‌اند.</div>';
  $('shoppingModal').classList.add('open');
 }
+
 function saved(){try{return JSON.parse(localStorage.getItem('sofrehchin')||'{}')}catch(e){return {}}}
 function save(){let s=saved(),k=String(month.value).padStart(2,'0')+'-'+String(day.value).padStart(2,'0');s[k]={m:Number(month.value),d:Number(day.value),foods:menuAt().map(x=>x.name)};localStorage.setItem('sofrehchin',JSON.stringify(s));renderHistory();$('save').textContent='ذخیره شد ✓'}
 function renderHistory(){let s=saved(),ks=Object.keys(s).sort();$('history').innerHTML=ks.length?ks.map(k=>'<button data-day="'+k+'">'+months[s[k].m-1]+' '+s[k].d+' · '+s[k].foods[1]+'</button>').join(''):'<span class="empty">هنوز روزی ذخیره نشده است.</span>';document.querySelectorAll('[data-day]').forEach(b=>b.addEventListener('click',()=>{let [m,d]=b.dataset.day.split('-').map(Number);month.value=String(m);fillDays();day.value=String(d);render();window.scrollTo({top:0,behavior:'smooth'})}))}
 $('show').addEventListener('click',render);$('shopping').addEventListener('click',monthShopping);$('shoppingClose').addEventListener('click',()=>$('shoppingModal').classList.remove('open'));$('shoppingModal').addEventListener('click',e=>{if(e.target===$('shoppingModal'))$('shoppingModal').classList.remove('open')});$('save').addEventListener('click',save);$('close').addEventListener('click',()=>$('modal').classList.remove('open'));$('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').classList.remove('open')});
-month.value='1';fillDays();day.value='1';
+month.value='1';fillDays();day.value='1';$('shopping').textContent='لیست خرید '+months[Number(month.value)-1]+' ماه';
 try{let parts=new Intl.DateTimeFormat('en-u-ca-persian',{month:'numeric',day:'numeric'}).formatToParts(new Date()),m=Number(parts.find(x=>x.type==='month').value),d=Number(parts.find(x=>x.type==='day').value);if(m>=1&&m<=12){month.value=String(m);fillDays();day.value=String(Math.min(d,monthDays(m)))}}catch(e){}
 render();
 </script></body></html>
