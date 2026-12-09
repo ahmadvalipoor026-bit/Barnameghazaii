@@ -85,44 +85,62 @@ function faNumber(value){
  return String(value).replace(/[۰-۹٫٬]/g,c=>map[c]??c);
 }
 function parseRecipeIngredient(line){
- const parts=String(line).split(/[؛;]/);
- const found=[];
- for(const part of parts){
-  if(/اختیاری|در صورت نیاز|به دلخواه/.test(part)) continue;
-  const colon=part.indexOf(':');
-  if(colon<0) continue;
+ const text=String(line);
+ const out=[];
+ const fa=n=>Number(faNumber(String(n).replace('٫','.')));
+ for(const part of text.split(/[؛;]/)){
+  if(/اختیاری|در صورت نیاز|به دلخواه/.test(part))continue;
+  const colon=part.indexOf(':');if(colon<0)continue;
   let name=part.slice(0,colon).trim();
   const rest=part.slice(colon+1).trim();
   const m=rest.match(/[۰-۹0-9]+(?:[٫.][۰-۹0-9]+)?(?:\s*(?:تا|–|-)\s*[۰-۹0-9]+(?:[٫.][۰-۹0-9]+)?)?/);
-  if(!m) continue;
-  let nums=m[0].split(/\s*(?:تا|–|-)\s*/).map(x=>Number(faNumber(x)));
-  let unitText=rest.slice(m.index+m[0].length).trim();
-  const unitMatch=unitText.match(/^(کیلوگرم|گرم|میلی‌لیتر|میلی لیتر|لیتر|قاشق غذاخوری|قاشق چای‌خوری|قاشق چایخوری|قاشق مرباخوری|پیمانه|عدد|حبه|تکه|برگ|ورق|ورقه|شاخه|قوطی|بسته)/);
-  if(!unitMatch) continue;
-  let unit=unitMatch[1].replace('میلی لیتر','میلی‌لیتر').replace('قاشق چایخوری','قاشق چای‌خوری');
-  // اگر پیمانه همراه وزن تقریبی در پرانتز آمده، وزن را مبنا قرار می‌دهیم؛
-  // قاشق‌ها و پیمانه‌های بدون وزن را به میلی‌لیتر تبدیل نمی‌کنیم.
-  if(unit==='پیمانه'){
-   const weight=rest.match(/\(\s*(?:حدود\s*)?([۰-۹0-9]+(?:[٫.][۰-۹0-9]+)?)\s*(گرم|کیلوگرم)\s*\)/);
-   if(weight){nums=[Number(faNumber(weight[1]))];if(weight[2]==='کیلوگرم')nums[0]*=1000;unit='گرم'}
-  }
+  if(!m)continue;
+  let nums=m[0].split(/\s*(?:تا|–|-)\s*/).map(fa);
+  let tail=rest.slice(m.index+m[0].length).trim();
+  const um=tail.match(/^(کیلوگرم|گرم|میلی‌لیتر|میلی لیتر|لیتر|قاشق غذاخوری|قاشق چای‌خوری|قاشق چایخوری|قاشق مرباخوری|پیمانه|عدد|حبه|تکه|برگ|ورق|ورقه|شاخه|قوطی|بسته)/);
+  if(!um)continue;
+  let unit=um[1].replace('میلی لیتر','میلی‌لیتر').replace('قاشق چایخوری','قاشق چای‌خوری');
   name=name.replace(/\s+(خردشده|ریزخردشده|رنده‌شده|ورقه‌شده|متوسط|بزرگ|کوچک|سرصاف|فشرده)$/,'').trim();
   name=name.replace(/^گوشت ماهیچه گوسفندی(?: با استخوان)?$/,'گوشت ماهیچه گوسفندی')
    .replace(/^گوشت گوسفندی خورشتی.*$/,'گوشت خورشتی').replace(/^گوشت خورشتی.*$/,'گوشت خورشتی')
    .replace(/^روغن مایع$/,'روغن پخت‌وپز').replace(/^روغن$/,'روغن پخت‌وپز')
    .replace(/^برنج ایرانی$/,'برنج').replace(/^رب گوجه$/,'رب گوجه‌فرنگی')
-   .replace(/^گوجه$/,'گوجه‌فرنگی')
-   .replace(/^پیاز متوسط$/,'پیاز').replace(/^سیب‌زمینی متوسط$/,'سیب‌زمینی')
+   .replace(/^گوجه$/,'گوجه‌فرنگی').replace(/^پیاز متوسط$/,'پیاز')
+   .replace(/^سیب‌زمینی متوسط$/,'سیب‌زمینی')
    .replace(/^گوشت چرخ‌کرده مخلوط$/,'گوشت چرخ‌کرده')
    .replace(/^مغز گردو$/,'گردو').replace(/^گردوی آسیاب‌شده$/,'گردو')
    .replace(/^کاهو رسمی$/,'کاهو').replace(/^نان تورتیلا$/,'نان ترتیلا')
    .replace(/^نان باگت یا ساندویچی$/,'نان باگت').replace(/^خامه صبحانه$/,'خامه')
    .replace(/^آب جوش(?: برای پخت ماهیچه)?$/,'آب');
-  const factor=unit==='کیلوگرم'?1000:unit==='لیتر'?1000:null;
-  if(factor){nums[0]*=factor;if(nums.length>1)nums[1]*=factor;unit=unit==='کیلوگرم'?'گرم':'میلی‌لیتر'}
-  found.push({name,low:nums[0],high:nums.length>1?nums[1]:nums[0],unit});
+  // وزن تقریبی داخل پرانتز را به‌جای شمارش عددی مبنا قرار بده.
+  const paren=rest.match(/\(\s*(?:حدود\s*)?([۰-۹0-9]+(?:[٫.][۰-۹0-9]+)?)\s*(گرم|کیلوگرم|میلی‌لیتر)\s*\)/);
+  if(unit==='عدد'&&paren&&['پیاز','سیب‌زمینی','گوجه‌فرنگی','فلفل دلمه‌ای','هویج'].includes(name)){
+   nums=[fa(paren[1])*(paren[2]==='کیلوگرم'?1000:1)];unit='گرم';
+  }
+  // یکسان‌سازی واحدها برای جلوگیری از چند ردیف برای یک ماده.
+  if(unit==='کیلوگرم'||unit==='لیتر'){const f=1000;nums=nums.map(x=>x*f);unit=unit==='کیلوگرم'?'گرم':'میلی‌لیتر'}
+  if(unit==='عدد'){
+   const each={پیاز:100,'سیب‌زمینی':150,'گوجه‌فرنگی':120,'فلفل دلمه‌ای':150,هویج:80};
+   if(each[name]){nums=nums.map(x=>x*each[name]);unit='گرم'}
+  }
+  if(unit==='قاشق غذاخوری'||unit==='قاشق چای‌خوری'||unit==='قاشق مرباخوری'){
+   const tbsp=unit==='قاشق غذاخوری',tsp=unit==='قاشق چای‌خوری',ml=tbsp?15:tsp?5:10;
+   const liquid=['روغن پخت‌وپز','روغن سرخ‌کردنی','روغن زیتون','آب','آب‌لیمو','آب‌غوره','گلاب','زعفران دم‌کرده','زعفران دم‌کرده غلیظ'];
+   if(liquid.includes(name)){nums=nums.map(x=>x*ml);unit='میلی‌لیتر'}
+   else{
+    const perTsp={'نمک':5,'شکر':4,'رب گوجه‌فرنگی':5,'زردچوبه':2,'فلفل سیاه':2,'فلفل':2,'دارچین':2,'زیره':2,'تخم گشنیز':2,'آویشن':1,'نعناع خشک':1,'پودر کاری':2,'شنبلیله خشک':1,'بیکینگ‌پودر':4,'آرد نخودچی':3,'آرد':3,'آرد برنج':3};
+    if(perTsp[name]){const factor=tbsp?3:tsp?1:2;nums=nums.map(x=>x*perTsp[name]*factor);unit='گرم'}
+   }
+  }
+  if(unit==='پیمانه'){
+   const density={'برنج':180,'برنج نیم‌دانه':180,'آرد':125,'آرد برنج':160,'آرد نخودچی':100,'شکر':200,'عدس':190,'عدس خشک':190,'نخود خشک':190,'لپه خشک':190,'لوبیا چیتی خشک':190,'آب':240,'شیر':240,'روغن پخت‌وپز':220};
+   if(paren&&['گرم','کیلوگرم'].includes(paren[2])){nums=[fa(paren[1])*(paren[2]==='کیلوگرم'?1000:1)];unit='گرم'}
+   else if(density[name]){nums=nums.map(x=>x*density[name]);unit='گرم'}
+   else if(name==='آب'||name==='شیر'){nums=nums.map(x=>x*240);unit='میلی‌لیتر'}
+  }
+  out.push({name,low:nums[0],high:nums.length>1?nums[1]:nums[0],unit});
  }
- return found;
+ return out;
 }
 function monthShopping(){
  const m=Number(month.value),days=monthDays(m),totals={},missingFoods=new Set(),unparsed=new Set(),foodCounts={};
