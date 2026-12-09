@@ -93,9 +93,9 @@ function parseRecipeIngredient(line){
   if(colon<0) continue;
   let name=part.slice(0,colon).trim();
   const rest=part.slice(colon+1).trim();
-  const m=rest.match(/[۰-۹0-9]+(?:[٫.][۰-۹0-9]+)?(?:\\s*(?:تا|–|-)\\s*[۰-۹0-9]+(?:[٫.][۰-۹0-9]+)?)?/);
+  const m=rest.match(/[۰-۹0-9]+(?:[٫.][۰-۹0-9]+)?(?:\s*(?:تا|–|-)\s*[۰-۹0-9]+(?:[٫.][۰-۹0-9]+)?)?/);
   if(!m) continue;
-  let nums=m[0].split(/\\s*(?:تا|–|-)\\s*/).map(x=>Number(faNumber(x)));
+  let nums=m[0].split(/\s*(?:تا|–|-)\s*/).map(x=>Number(faNumber(x)));
   let unitText=rest.slice(m.index+m[0].length).trim();
   const unitMatch=unitText.match(/^(کیلوگرم|گرم|میلی‌لیتر|میلی لیتر|لیتر|قاشق غذاخوری|قاشق چای‌خوری|قاشق چایخوری|قاشق مرباخوری|پیمانه|عدد|حبه|تکه|برگ|ورق|ورقه|شاخه|قوطی|بسته)/);
   if(!unitMatch) continue;
@@ -103,10 +103,10 @@ function parseRecipeIngredient(line){
   // اگر پیمانه همراه وزن تقریبی در پرانتز آمده، وزن را مبنا قرار می‌دهیم؛
   // قاشق‌ها و پیمانه‌های بدون وزن را به میلی‌لیتر تبدیل نمی‌کنیم.
   if(unit==='پیمانه'){
-   const weight=rest.match(/\\(\\s*(?:حدود\\s*)?([۰-۹0-9]+(?:[٫.][۰-۹0-9]+)?)\\s*(گرم|کیلوگرم)\\s*\\)/);
+   const weight=rest.match(/\(\s*(?:حدود\s*)?([۰-۹0-9]+(?:[٫.][۰-۹0-9]+)?)\s*(گرم|کیلوگرم)\s*\)/);
    if(weight){nums=[Number(faNumber(weight[1]))];if(weight[2]==='کیلوگرم')nums[0]*=1000;unit='گرم'}
   }
-  name=name.replace(/\\s+(خردشده|ریزخردشده|رنده‌شده|ورقه‌شده|متوسط|بزرگ|کوچک|سرصاف|فشرده)$/,'').trim();
+  name=name.replace(/\s+(خردشده|ریزخردشده|رنده‌شده|ورقه‌شده|متوسط|بزرگ|کوچک|سرصاف|فشرده)$/,'').trim();
   name=name.replace(/^گوشت ماهیچه گوسفندی(?: با استخوان)?$/,'گوشت ماهیچه گوسفندی')
    .replace(/^گوشت گوسفندی خورشتی.*$/,'گوشت خورشتی').replace(/^گوشت خورشتی.*$/,'گوشت خورشتی')
    .replace(/^روغن مایع$/,'روغن پخت‌وپز').replace(/^روغن$/,'روغن پخت‌وپز')
