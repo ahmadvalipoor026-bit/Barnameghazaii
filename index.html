@@ -104,7 +104,7 @@ function parseRecipeIngredient(line){
   name=name.replace(/^گوشت ماهیچه گوسفندی(?: با استخوان)?$/,'گوشت ماهیچه گوسفندی')
    .replace(/^گوشت گوسفندی خورشتی.*$/,'گوشت خورشتی').replace(/^گوشت خورشتی.*$/,'گوشت خورشتی')
    .replace(/^روغن مایع$/,'روغن پخت‌وپز').replace(/^روغن$/,'روغن پخت‌وپز')
-   .replace(/^برنج ایرانی$/,'برنج').replace(/^رب گوجه$/,'رب گوجه‌فرنگی')
+   .replace(/^برنج ایرانی$/,'برنج').replace(/^برنج نیم‌دانه$/,'برنج').replace(/^رب گوجه$/,'رب گوجه‌فرنگی')
    .replace(/^گوجه$/,'گوجه‌فرنگی').replace(/^پیاز متوسط$/,'پیاز')
    .replace(/^سیب‌زمینی متوسط$/,'سیب‌زمینی')
    .replace(/^گوشت چرخ‌کرده مخلوط$/,'گوشت چرخ‌کرده')
@@ -157,6 +157,7 @@ function monthShopping(){
      const parsed=parseRecipeIngredient(part);
      if(!parsed.length){if(!/ترکیب پیشنهادی|برای ترشی بیشتر|اختیاری|در صورت نیاز|به دلخواه/.test(part))unparsed.add(food.name+' — '+part.trim());return}
      parsed.forEach(item=>{
+     if(item.name==='آب')return;
      const key=item.name+'|'+item.unit;
      if(!totals[key])totals[key]={name:item.name,low:0,high:0,unit:item.unit};
      totals[key].low+=item.low;totals[key].high+=item.high;
