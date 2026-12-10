@@ -10,12 +10,13 @@
 </style></head>
 <body><main class="wrap">
 <header class="hero"><h1>سفره‌چین 🍲</h1><p>برنامه غذایی خلاقانه و متنوع برای خانواده چهار نفره</p></header>
-<section class="panel"><div class="fields"><div class="field"><label for="month">ماه شمسی</label><select id="month"></select></div><div class="field"><label for="day">روز ماه</label><select id="day"></select></div><button class="btn" id="show">نمایش برنامه</button></div><div style="margin-top:14px;display:flex;justify-content:center"><button class="btn" id="dailyShopping" style="min-width:160px">لیست خرید امروز</button><button class="btn" id="shopping" style="min-width:160px">لیست خرید ماه</button></div></section>
+<section class="panel"><div class="fields"><div class="field"><label for="month">ماه شمسی</label><select id="month"></select></div><div class="field"><label for="day">روز ماه</label><select id="day"></select></div><button class="btn" id="show">نمایش برنامه</button><button class="btn soft" id="editProfile" type="button">تنظیمات خانواده</button></div><div style="margin-top:14px;display:flex;justify-content:center"><button class="btn" id="dailyShopping" style="min-width:160px">لیست خرید امروز</button><button class="btn" id="shopping" style="min-width:160px">لیست خرید ماه</button></div></section>
 <section class="panel"><div class="head"><div><div class="muted">برنامه غذایی</div><h2 id="dateHeading">برنامه روزانه</h2></div><button class="btn soft" id="save">ذخیره این روز</button></div><div class="meals" id="meals"></div></section>
 <section class="panel reminder"><h3>⏰ یادآوری آماده‌سازی برای فردا</h3><div id="reminderText" class="empty">برای مشاهده یادآوری، تاریخ را انتخاب کنید.</div></section>
 <section class="panel"><h3 style="margin-top:0">روزهای ذخیره‌شده</h3><div id="history" class="history"><span class="empty">هنوز روزی ذخیره نشده است.</span></div></section>
 <div class="foot">بیش از 97 غذای اصلی از غذاهای ایرانی، محلی، فست‌فود، پیتزا، پاستا و غذاهای بین‌المللی · اطلاعات ذخیره‌شده فقط در همین مرورگر و دستگاه نگهداری می‌شود.</div></main>
 <div class="modal" id="modal"><article class="dialog"><div class="dialogtop"><h2 id="recipeTitle"></h2><button class="close" id="close">×</button></div><div id="recipeBody"></div></article></div>
+<div class="modal" id="profileModal"><article class="dialog"><div class="dialogtop"><h2>شخصی‌سازی سفره‌چین</h2><button class="close" id="profileClose" type="button">×</button></div><p class="muted">این اطلاعات فقط در همین مرورگر ذخیره می‌شود. موارد پزشکی را با نظر پزشک یا متخصص تغذیه تنظیم کن.</p><form id="profileForm"><div class="field"><label for="profileSize">تعداد کل اعضای خانواده</label><input id="profileSize" type="number" min="1" max="20" value="4" required></div><div class="fields" style="margin-top:10px"><div class="field"><label for="profileAdults">تعداد بزرگسالان</label><input id="profileAdults" type="number" min="0" max="20" value="2" required></div><div class="field"><label for="profileChildren">تعداد کودکان</label><input id="profileChildren" type="number" min="0" max="20" value="2" required></div></div><div class="field"><label for="profileAges">سن کودکان (با ویرگول جدا کن)</label><input id="profileAges" placeholder="مثلاً ۱۱، ۹"></div><h3>حساسیت‌های غذایی اعضای خانواده</h3><div id="allergyChoices" class="fields" style="grid-template-columns:repeat(2,1fr)"><label><input type="checkbox" value="لبنیات"> لبنیات</label><label><input type="checkbox" value="تخم‌مرغ"> تخم‌مرغ</label><label><input type="checkbox" value="آجیل و مغزها"> آجیل و مغزها</label><label><input type="checkbox" value="گلوتن و گندم"> گلوتن و گندم</label><label><input type="checkbox" value="ماهی و غذاهای دریایی"> ماهی و غذاهای دریایی</label><label><input type="checkbox" value="سویا"> سویا</label><label><input type="checkbox" value="کنجد"> کنجد</label><label><input type="checkbox" value="سایر"> سایر</label></div><div class="field"><label for="profileAllergyOther">حساسیت‌های دیگر / توضیحات</label><input id="profileAllergyOther" placeholder="در صورت وجود"></div><h3>شرایط پزشکی (برای هر یک از اعضا که شامل می‌شود)</h3><div id="conditionChoices" class="fields" style="grid-template-columns:repeat(2,1fr)"><label><input type="checkbox" value="دیابت"> دیابت</label><label><input type="checkbox" value="فشار خون بالا"> فشار خون بالا</label><label><input type="checkbox" value="بیماری کلیوی"> بیماری کلیوی</label><label><input type="checkbox" value="چربی خون بالا"> چربی خون بالا</label><label><input type="checkbox" value="بیماری قلبی"> بیماری قلبی</label><label><input type="checkbox" value="سلیاک"> سلیاک</label><label><input type="checkbox" value="ریفلاکس یا مشکلات گوارشی"> ریفلاکس یا مشکلات گوارشی</label><label><input type="checkbox" value="سایر"> سایر</label></div><div class="field"><label for="profileConditionOther">توضیحات پزشکی دیگر</label><input id="profileConditionOther" placeholder="در صورت وجود"></div><div class="field"><label for="profileDiet">رژیم یا الگوی غذایی خانواده</label><select id="profileDiet"><option value="بدون رژیم خاص">بدون رژیم خاص</option><option>کم‌نمک</option><option>کم‌قند</option><option>گیاه‌خواری</option><option>بدون گلوتن</option><option>کاهش وزن</option><option>افزایش وزن</option><option>رژیم تجویزشده توسط متخصص</option></select></div><div class="field"><label for="profileLikes">غذاها یا مواد غذایی مورد علاقه</label><textarea id="profileLikes" rows="2" placeholder="مثلاً غذاهای سنتی، مرغ، ماهی..."></textarea></div><div class="field"><label for="profileDislikes">غذاها یا مواد غذایی نامطلوب</label><textarea id="profileDislikes" rows="2" placeholder="مثلاً قارچ، بادمجان..."></textarea></div><div class="field"><label for="profileNotes">توضیحات تکمیلی</label><textarea id="profileNotes" rows="2" placeholder="بودجه، محدودیت زمانی آشپزی و موارد دیگر"></textarea></div><button class="btn" type="submit" style="width:100%;margin-top:14px">ذخیره اطلاعات خانواده</button></form></article></div>
 <div class="modal" id="shoppingModal"><article class="dialog"><div class="dialogtop"><h2 id="shoppingTitle">لیست خرید ماهانه</h2><button class="close" id="shoppingClose">×</button></div><div id="shoppingBody"></div></article></div>
 <script>
 const months=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
@@ -102,6 +103,8 @@ function setMealChoice(index,type,name=''){
  localStorage.setItem('sofrehchin_overrides',JSON.stringify(all));
  render();
 }
+function householdProfile(){try{return JSON.parse(localStorage.getItem('sofrehchin_profile')||'null')}catch(e){return null}}
+function householdSize(){const p=householdProfile();return p&&Number(p.size)>0?Math.min(20,Number(p.size)):4}
 function render(){
  let m=Number(month.value),d=Number(day.value),items=menuAt();
  $('dateHeading').textContent=months[m-1]+'، روز '+d;
@@ -109,7 +112,7 @@ function render(){
  $('meals').innerHTML=items.map((r,i)=>{
   const o=today[i]||{},isSkip=o.type==='skip',isCustom=o.type==='custom';
   const shown=isSkip?'امروز این وعده را درست نمی‌کنیم':r.name;
-  return '<article class="meal"><span class="tag">'+labels[i]+'</span><h3>'+escapeHTML(shown)+'</h3><div class="muted">'+(isSkip?'از برنامه و لیست خرید حذف شده':isCustom?'جایگزین غذای پیشنهادی':'مناسب چهار نفر')+'</div>'+
+  return '<article class="meal"><span class="tag">'+labels[i]+'</span><h3>'+escapeHTML(shown)+'</h3><div class="muted">'+(isSkip?'از برنامه و لیست خرید حذف شده':isCustom?'جایگزین غذای پیشنهادی':'مناسب '+householdSize()+' نفر')+'</div>'+
   '<label class="meal-choice-label" for="choice-'+i+'">تغییر این وعده</label><select class="meal-choice" id="choice-'+i+'" data-choice="'+i+'"><option value="default" '+(!isSkip&&!isCustom?'selected':'')+'>همین غذای پیشنهادی</option><option value="skip" '+(isSkip?'selected':'')+'>امروز درست نمی‌کنیم</option><option value="custom" '+(isCustom?'selected':'')+'>غذای دیگری درست می‌کنیم</option></select>'+
   '<div class="custom-meal" style="display:'+(isCustom?'block':'none')+'"><input class="custom-meal-name" data-custom="'+i+'" placeholder="مثلاً پیتزا خانگی" value="'+(isCustom?escapeHTML(o.name||''):'')+'"><button class="btn soft" data-apply="'+i+'">ثبت غذای جایگزین</button></div>'+
   (!isSkip?'<button class="btn soft" data-recipe="'+i+'">مشاهده دستور پخت</button>':'')+'</article>';
@@ -134,15 +137,16 @@ const breakfastDetailedRecipes={"نان و پنیر و گردو":{"ingredients":
 "لوبیا چیتی صبحانه":{"ingredients":["لوبیا چیتی خشک: ۲۲۰ گرم","پیاز: ۶۰ گرم","رب گوجه‌فرنگی: ۲۰ گرم","روغن پخت‌وپز: ۱۰ میلی‌لیتر","آب: ۹۰۰ میلی‌لیتر","نان بربری: ۱ عدد کوچک"],"steps":["لوبیا را از شب قبل بخیسانید و آب آن را عوض کنید.","پیاز را تفت دهید، رب را اضافه کنید و کمی تفت دهید.","لوبیا و آب را اضافه کنید و با حرارت کم بپزید تا کاملاً نرم شود."],"tip":"نمک را در نیمه پایانی پخت اضافه کنید.","time":"حدود ۹۰ دقیقه به‌علاوه خیساندن","servings":4},
 "فرنی شیر":{"ingredients":["شیر: ۱۰۰۰ میلی‌لیتر","آرد برنج: ۶۰ گرم","شکر: ۳۰ گرم","گلاب: ۱۵ میلی‌لیتر","دارچین: ۲ گرم"],"steps":["آرد برنج را در شیر سرد حل کنید تا گلوله نماند.","روی حرارت کم مرتب هم بزنید تا غلیظ شود.","شکر و گلاب را اضافه کنید و پس از دو دقیقه از روی حرارت بردارید."],"tip":"حرارت کم و هم‌زدن پیوسته مانع گلوله‌شدن فرنی می‌شود.","time":"۲۰ دقیقه","servings":4}
 };
+function scaledIngredientText(line,servings){if(servings===4)return line;const digits={'۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9','٫':'.'};return String(line).replace(/[۰-۹]+(?:[٫.][۰-۹]+)?/g,raw=>{const n=Number(raw.replace(/[۰-۹٫.]/g,c=>digits[c]||c));if(!Number.isFinite(n))return raw;const v=Math.round(n*servings/4*10)/10;return String(v).replace('.', '٫').replace(/[0-9]/g,c=>'۰۱۲۳۴۵۶۷۸۹'[Number(c)])})}
 function showRecipe(r,label){
  const d=label==='صبحانه'?(breakfastDetailedRecipes[r.name]||detailedRecipes[r.name]):(detailedRecipes[r.name]||breakfastDetailedRecipes[r.name]);
- const ingredients=d?d.ingredients:r.ingredients;
+ const ingredients=(d?d.ingredients:r.ingredients).map(x=>scaledIngredientText(x,householdSize()));
  const steps=d?d.steps:r.steps;
  const tip=d?d.tip:r.tip;
  const time=d?d.time:"زمان تقریبی این غذا هنوز دقیق‌سازی نشده است.";
  const servings=d&&d.servings?d.servings:4;
  $('recipeTitle').textContent=label+' · '+r.name;
- $('recipeBody').innerHTML='<div class="tip"><b>مقدار مواد برای '+servings+' نفر</b><p>مواد را پیش از شروع اندازه‌گیری کنید و مراحل را به ترتیب انجام دهید.</p></div><h3>مواد لازم</h3><ul>'+ingredients.map(x=>'<li>'+x+'</li>').join('')+'</ul><h3>زمان تقریبی</h3><p>'+time+'</p><h3>طرز تهیه، مرحله به مرحله</h3><ol>'+steps.map(x=>'<li style="margin-bottom:12px">'+x+'</li>').join('')+'</ol><div class="tip"><b>فوت‌وفن و نکته‌های مهم:</b> '+tip+'</div>'+(!d?'<p class="muted">دستور اختصاصی و اندازه‌گیری‌شدهٔ این غذا هنوز تکمیل نشده است؛ این نسخه را دستور قطعی خرید یا پخت در نظر نگیرید.</p>':'');
+ $('recipeBody').innerHTML='<div class="tip"><b>مقدار مواد برای '+householdSize()+' نفر</b><p>مقادیر بر پایه دستور چهار نفره با تعداد اعضای خانواده تنظیم شده‌اند.</p></div><h3>مواد لازم</h3><ul>'+ingredients.map(x=>'<li>'+x+'</li>').join('')+'</ul><h3>زمان تقریبی</h3><p>'+time+'</p><h3>طرز تهیه، مرحله به مرحله</h3><ol>'+steps.map(x=>'<li style="margin-bottom:12px">'+x+'</li>').join('')+'</ol><div class="tip"><b>فوت‌وفن و نکته‌های مهم:</b> '+tip+'</div>'+(!d?'<p class="muted">دستور اختصاصی و اندازه‌گیری‌شدهٔ این غذا هنوز تکمیل نشده است؛ این نسخه را دستور قطعی خرید یا پخت در نظر نگیرید.</p>':'');
  $('modal').classList.add('open')
 }
 function renderReminder(){let tasks=[...new Set(menuAt(1).filter(Boolean).map(x=>x.prep).filter(Boolean))];$('reminderText').innerHTML=tasks.length?'<ul>'+tasks.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'برای غذاهای فردا پیش‌نیاز زمان‌بر خاصی نیست؛ مواد اولیه را بررسی کنید.'}
@@ -215,7 +219,7 @@ function parseRecipeIngredient(line){
  return out;
 }
 function collectShoppingForDays(m,dayList){
- const totals={},missingFoods=new Set(),unparsed=new Set(),foodCounts={};
+ const totals={},missingFoods=new Set(),unparsed=new Set(),foodCounts={},scale=householdSize()/4;
  dayList.forEach(d=>{
   effectiveMenu(m,d).forEach((food,mealIndex)=>{
    if(!food)return;
@@ -230,7 +234,7 @@ function collectShoppingForDays(m,dayList){
      const key=item.name+'|'+item.unit;
      if(!totals[key])totals[key]={name:item.name,low:0,high:0,unit:item.unit};
      if(item.name==='روغن سرخ‌کردنی'){totals[key].low=Math.max(totals[key].low,item.low);totals[key].high=Math.max(totals[key].high,item.high)}
-     else{totals[key].low+=item.low;totals[key].high+=item.high}
+     else{totals[key].low+=item.low*scale;totals[key].high+=item.high*scale}
     });
    }));
   });
@@ -259,10 +263,11 @@ function renderShoppingList(title,dayList,mode){
  const rows=Object.values(totals).sort((a,b)=>a.name.localeCompare(b.name,'fa'));
  const fmt=n=>Number(n.toFixed(1)).toLocaleString('fa-IR');
  const eggTotal=totals['تخم‌مرغ|عدد']?totals['تخم‌مرغ|عدد'].low:0;
- const eggNote=mode==='month'?'<p><b>جمع تخم‌مرغ کل ماه: '+fmt(eggTotal)+' عدد.</b> '+(eggTotal<=40?'این مقدار در محدوده مصرف ماهانه اعلام‌شده شماست.':'این مقدار از سقف ۴۰ عدد بیشتر است و باید برنامه اصلاح شود.')+'</p>':'';
+ const eggLimit=10*householdSize();
+ const eggNote=mode==='month'?'<p><b>جمع تخم‌مرغ کل ماه: '+fmt(eggTotal)+' عدد.</b> '+(eggTotal<=eggLimit?'این مقدار در محدوده برآورد متناسب با تعداد اعضای خانواده است.':'این مقدار از برآورد '+eggLimit+' عدد بیشتر است و بهتر است بررسی شود.')+'</p>':'';
  const foodsSummary=Object.entries(foodCounts).sort((a,b)=>a[0].localeCompare(b[0],'fa')).map(([name,count])=>name+' ('+count+' وعده)').join('، ');
  $('shoppingTitle').textContent=title;
- $('shoppingBody').innerHTML='<p>'+(mode==='month'?'فهرست مواد لازم برای تمام '+days+' روز ماه '+months[m-1]:'فهرست مواد لازم برای وعده‌های روز '+dayList[0]+' '+months[m-1])+'؛ برای خانواده چهار نفره. تیک بزن فقط چیزهایی را که باید بخری. بدون تیک یعنی در خانه موجود است.</p>'+eggNote+
+ $('shoppingBody').innerHTML='<p>'+(mode==='month'?'فهرست مواد لازم برای تمام '+days+' روز ماه '+months[m-1]:'فهرست مواد لازم برای وعده‌های روز '+dayList[0]+' '+months[m-1])+'؛ برای خانواده '+householdSize()+' نفره. مقدارها متناسب با تعداد اعضا محاسبه شده‌اند. تیک بزن فقط چیزهایی را که باید بخری. بدون تیک یعنی در خانه موجود است.</p>'+eggNote+
  '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button class="btn" id="shareShopping">اشتراک‌گذاری اقلام تیک‌خورده</button><button class="btn soft" id="checkAllShopping">تیک‌زدن همه</button><button class="btn soft" id="clearShoppingChecks">پاک‌کردن تیک‌ها</button></div>'+
  '<h3>موادی که باید بررسی کنی</h3>'+(rows.length?'<ul>'+rows.map((x,i)=>'<li style="margin:8px 0"><label><input type="checkbox" data-buy data-item="'+escapeHTML(x.name+': '+(x.low===x.high?fmt(x.low):fmt(x.low)+' تا '+fmt(x.high))+' '+x.unit)+'"> '+escapeHTML(x.name)+': <b>'+(x.low===x.high?fmt(x.low):fmt(x.low)+' تا '+fmt(x.high))+' '+x.unit+'</b></label></li>').join('')+'</ul>':'<p class="empty">برای این تاریخ قلم قابل محاسبه‌ای پیدا نشد.</p>')+
  (mode==='month'?'<h3>غذاهای برنامهٔ این ماه</h3>':'<h3>وعده‌های امروز</h3>')+'<p class="muted">'+(foodsSummary||'همه وعده‌ها حذف شده‌اند.')+'</p>'+
@@ -284,6 +289,11 @@ function dailyShopping(){
 function saved(){try{return JSON.parse(localStorage.getItem('sofrehchin')||'{}')}catch(e){return {}}}
 function save(){let s=saved(),k=String(month.value).padStart(2,'0')+'-'+String(day.value).padStart(2,'0');s[k]={m:Number(month.value),d:Number(day.value),foods:menuAt().map(x=>x?x.name:'—')};localStorage.setItem('sofrehchin',JSON.stringify(s));renderHistory();$('save').textContent='ذخیره شد ✓'}
 function renderHistory(){let s=saved(),ks=Object.keys(s).sort();$('history').innerHTML=ks.length?ks.map(k=>'<button data-day="'+k+'">'+months[s[k].m-1]+' '+s[k].d+' · '+s[k].foods[1]+'</button>').join(''):'<span class="empty">هنوز روزی ذخیره نشده است.</span>';document.querySelectorAll('[data-day]').forEach(b=>b.addEventListener('click',()=>{let [m,d]=b.dataset.day.split('-').map(Number);month.value=String(m);fillDays();day.value=String(d);render();window.scrollTo({top:0,behavior:'smooth'})}))}
+function checkedValues(containerId){return [...document.querySelectorAll('#'+containerId+' input[type=checkbox]:checked')].map(x=>x.value)}
+function setCheckedValues(containerId,values){document.querySelectorAll('#'+containerId+' input[type=checkbox]').forEach(x=>x.checked=(values||[]).includes(x.value))}
+function openProfile(){const p=householdProfile()||{};$('profileSize').value=p.size||4;$('profileAdults').value=p.adults??2;$('profileChildren').value=p.children??2;$('profileAges').value=p.ages||'';$('profileAllergyOther').value=p.allergyOther||'';$('profileConditionOther').value=p.conditionOther||'';$('profileDiet').value=p.diet||'بدون رژیم خاص';$('profileLikes').value=p.likes||'';$('profileDislikes').value=p.dislikes||'';$('profileNotes').value=p.notes||'';setCheckedValues('allergyChoices',p.allergies);setCheckedValues('conditionChoices',p.conditions);$('profileModal').classList.add('open')}
+$('profileForm').addEventListener('submit',e=>{e.preventDefault();const size=Number($('profileSize').value),adults=Number($('profileAdults').value),children=Number($('profileChildren').value);if(size<1||size>20||adults<0||children<0||adults+children!==size){alert('تعداد کل اعضا باید با مجموع بزرگسالان و کودکان برابر باشد.');return}const p={size,adults,children,ages:$('profileAges').value.trim(),allergies:checkedValues('allergyChoices'),allergyOther:$('profileAllergyOther').value.trim(),conditions:checkedValues('conditionChoices'),conditionOther:$('profileConditionOther').value.trim(),diet:$('profileDiet').value,likes:$('profileLikes').value.trim(),dislikes:$('profileDislikes').value.trim(),notes:$('profileNotes').value.trim(),updatedAt:new Date().toISOString()};localStorage.setItem('sofrehchin_profile',JSON.stringify(p));$('profileModal').classList.remove('open');render();alert('اطلاعات خانواده ذخیره شد. مقدار مواد لیست خرید و دستورها بر اساس تعداد اعضا تنظیم می‌شود.')});
+$('editProfile').addEventListener('click',openProfile);$('profileClose').addEventListener('click',()=>$('profileModal').classList.remove('open'));$('profileModal').addEventListener('click',e=>{if(e.target===$('profileModal'))$('profileModal').classList.remove('open')});
 $('show').addEventListener('click',render);$('dailyShopping').addEventListener('click',dailyShopping);$('shopping').addEventListener('click',monthShopping);$('shoppingClose').addEventListener('click',()=>$('shoppingModal').classList.remove('open'));$('shoppingModal').addEventListener('click',e=>{if(e.target===$('shoppingModal'))$('shoppingModal').classList.remove('open')});$('save').addEventListener('click',save);$('close').addEventListener('click',()=>$('modal').classList.remove('open'));$('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').classList.remove('open')});
 let initialMonth=1,initialDay=1;
 try{let parts=new Intl.DateTimeFormat('en-u-ca-persian',{month:'numeric',day:'numeric'}).formatToParts(new Date()),m=Number(parts.find(x=>x.type==='month').value),d=Number(parts.find(x=>x.type==='day').value);if(m>=1&&m<=12){initialMonth=m;initialDay=d}}catch(e){}
@@ -292,4 +302,5 @@ month.value=String(savedMonth>=1&&savedMonth<=12?savedMonth:initialMonth);
 fillDays();day.value=String(Math.min(initialDay,monthDays(Number(month.value))));
 updateShoppingButton();
 render();
+if(!householdProfile())openProfile();
 </script></body></html>
