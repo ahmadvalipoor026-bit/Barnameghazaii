@@ -86,7 +86,7 @@ function effectiveMenu(m,d){
   if(o.type==='custom'){
    const name=String(o.name||'').trim();
    if(!name)return food;
-   return dishes.find(x=>x.name===name)||breakfast.find(x=>x.name===name)||{name,ingredients:[],steps:[],tip:'برای این غذای جایگزین هنوز دستور و مواد اولیه ثبت نشده است.'};
+   return dishes.find(x=>x.name===name)||breakfast.find(x=>x.name===name)||{name,ingredients:[],steps:[],tip:'برای این غذای جایگزین هنوز دستور و مواد اولیه ثبت نشده است.',customNoRecipe:true};
   }
   return food;
  });
@@ -144,7 +144,7 @@ function showRecipe(r,label){
  $('recipeBody').innerHTML='<div class="tip"><b>مقدار مواد برای '+servings+' نفر</b><p>مواد را پیش از شروع اندازه‌گیری کنید و مراحل را به ترتیب انجام دهید.</p></div><h3>مواد لازم</h3><ul>'+ingredients.map(x=>'<li>'+x+'</li>').join('')+'</ul><h3>زمان تقریبی</h3><p>'+time+'</p><h3>طرز تهیه، مرحله به مرحله</h3><ol>'+steps.map(x=>'<li style="margin-bottom:12px">'+x+'</li>').join('')+'</ol><div class="tip"><b>فوت‌وفن و نکته‌های مهم:</b> '+tip+'</div>'+(!d?'<p class="muted">دستور اختصاصی و اندازه‌گیری‌شدهٔ این غذا هنوز تکمیل نشده است؛ این نسخه را دستور قطعی خرید یا پخت در نظر نگیرید.</p>':'');
  $('modal').classList.add('open')
 }
-function renderReminder(){let tasks=[...new Set(menuAt(1).map(x=>x.prep).filter(Boolean))];$('reminderText').innerHTML=tasks.length?'<ul>'+tasks.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'برای غذاهای فردا پیش‌نیاز زمان‌بر خاصی نیست؛ مواد اولیه را بررسی کنید.'}
+function renderReminder(){let tasks=[...new Set(menuAt(1).filter(Boolean).map(x=>x.prep).filter(Boolean))];$('reminderText').innerHTML=tasks.length?'<ul>'+tasks.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'برای غذاهای فردا پیش‌نیاز زمان‌بر خاصی نیست؛ مواد اولیه را بررسی کنید.'}
 function faNumber(value){
  const map={'۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9','٫':'.','٬':''};
  return String(value).replace(/[۰-۹٫٬]/g,c=>map[c]??c);
@@ -218,9 +218,10 @@ function monthShopping(){
  for(let d=1;d<=days;d++){
   const foods=effectiveMenu(m,d);
   foods.forEach((food,mealIndex)=>{
+   if(!food)return;
    foodCounts[food.name]=(foodCounts[food.name]||0)+1;
    const recipe=mealIndex===0?(breakfastDetailedRecipes[food.name]||detailedRecipes[food.name]||food):(detailedRecipes[food.name]||breakfastDetailedRecipes[food.name]||food);
-   if(!recipe||!Array.isArray(recipe.ingredients)){missingFoods.add(food.name);return}
+   if(!recipe||!Array.isArray(recipe.ingredients)||food.customNoRecipe){missingFoods.add(food.name);return}
    recipe.ingredients.forEach(line=>{
     const parts=String(line).split(/[؛;]/);
     parts.forEach(part=>{
