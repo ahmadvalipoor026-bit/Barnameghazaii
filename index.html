@@ -57,7 +57,7 @@ function menuFor(m,d){
  let lunch;
  if(allowPremium&&premiumLunchPool.length) lunch=pick(premiumLunchPool,Math.floor(n/7));
  else lunch=pick(affordableLunchPool,n);
- const dinner=pick(lightDinnerPool,Math.floor(n/2));
+ const dinner=pick(lightDinnerPool,n);
  return [breakfastFor(n),lunch,dinner];
 }
 function menuAt(offset=0){let d=Number(day.value)+offset,m=Number(month.value);while(d>monthDays(m)){d-=monthDays(m);m=m%12+1}while(d<1){m=(m+10)%12+1;d+=monthDays(m)}return menuFor(m,d)}
