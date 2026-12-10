@@ -10,7 +10,7 @@
 </style></head>
 <body><main class="wrap">
 <header class="hero"><h1>سفره‌چین 🍲</h1><p>برنامه غذایی خلاقانه و متنوع برای خانواده چهار نفره</p></header>
-<section class="panel"><div class="fields"><div class="field"><label for="month">ماه شمسی</label><select id="month"></select></div><div class="field"><label for="day">روز ماه</label><select id="day"></select></div><button class="btn" id="show">نمایش برنامه</button></div><div style="margin-top:14px;display:flex;justify-content:center"><button class="btn" id="shopping" style="min-width:190px">لیست خرید ماه</button></div></section>
+<section class="panel"><div class="fields"><div class="field"><label for="month">ماه شمسی</label><select id="month"></select></div><div class="field"><label for="day">روز ماه</label><select id="day"></select></div><button class="btn" id="show">نمایش برنامه</button></div><div style="margin-top:14px;display:flex;justify-content:center"><button class="btn" id="dailyShopping" style="min-width:160px">لیست خرید امروز</button><button class="btn" id="shopping" style="min-width:160px">لیست خرید ماه</button></div></section>
 <section class="panel"><div class="head"><div><div class="muted">برنامه غذایی</div><h2 id="dateHeading">برنامه روزانه</h2></div><button class="btn soft" id="save">ذخیره این روز</button></div><div class="meals" id="meals"></div></section>
 <section class="panel reminder"><h3>⏰ یادآوری آماده‌سازی برای فردا</h3><div id="reminderText" class="empty">برای مشاهده یادآوری، تاریخ را انتخاب کنید.</div></section>
 <section class="panel"><h3 style="margin-top:0">روزهای ذخیره‌شده</h3><div id="history" class="history"><span class="empty">هنوز روزی ذخیره نشده است.</span></div></section>
@@ -213,44 +213,77 @@ function parseRecipeIngredient(line){
  }
  return out;
 }
-function monthShopping(){
- const m=Number(month.value),days=monthDays(m),totals={},missingFoods=new Set(),unparsed=new Set(),foodCounts={};
- for(let d=1;d<=days;d++){
-  const foods=effectiveMenu(m,d);
-  foods.forEach((food,mealIndex)=>{
+function collectShoppingForDays(m,dayList){
+ const totals={},missingFoods=new Set(),unparsed=new Set(),foodCounts={};
+ dayList.forEach(d=>{
+  effectiveMenu(m,d).forEach((food,mealIndex)=>{
    if(!food)return;
    foodCounts[food.name]=(foodCounts[food.name]||0)+1;
    const recipe=mealIndex===0?(breakfastDetailedRecipes[food.name]||detailedRecipes[food.name]||food):(detailedRecipes[food.name]||breakfastDetailedRecipes[food.name]||food);
    if(!recipe||!Array.isArray(recipe.ingredients)||food.customNoRecipe){missingFoods.add(food.name);return}
-   recipe.ingredients.forEach(line=>{
-    const parts=String(line).split(/[؛;]/);
-    parts.forEach(part=>{
-     const parsed=parseRecipeIngredient(part);
-     if(!parsed.length){if(!/ترکیب پیشنهادی|برای ترشی بیشتر|اختیاری|در صورت نیاز|به دلخواه/.test(part))unparsed.add(food.name+' — '+part.trim());return}
-     parsed.forEach(item=>{
+   recipe.ingredients.forEach(line=>String(line).split(/[؛;]/).forEach(part=>{
+    const parsed=parseRecipeIngredient(part);
+    if(!parsed.length){if(!/ترکیب پیشنهادی|برای ترشی بیشتر|اختیاری|در صورت نیاز|به دلخواه/.test(part))unparsed.add(food.name+' — '+part.trim());return}
+    parsed.forEach(item=>{
      if(item.name==='آب')return;
      const key=item.name+'|'+item.unit;
      if(!totals[key])totals[key]={name:item.name,low:0,high:0,unit:item.unit};
-     if(item.name==='روغن سرخ‌کردنی'){totals[key].low=Math.max(totals[key].low,item.low);totals[key].high=Math.max(totals[key].high,item.high)}else{totals[key].low+=item.low;totals[key].high+=item.high}
-     });
+     if(item.name==='روغن سرخ‌کردنی'){totals[key].low=Math.max(totals[key].low,item.low);totals[key].high=Math.max(totals[key].high,item.high)}
+     else{totals[key].low+=item.low;totals[key].high+=item.high}
     });
-   });
+   }));
   });
- }
+ });
+ return {totals,missingFoods,unparsed,foodCounts};
+}
+function shareCheckedShopping(){
+ const checked=[...document.querySelectorAll('#shoppingBody input[data-buy]:checked')];
+ if(!checked.length){alert('اول اقلامی را که باید بخری تیک بزن.');return}
+ const heading=$('shoppingTitle').textContent;
+ const lines=checked.map((el,i)=>(i+1)+'. '+el.dataset.item);
+ const message=heading+'\nمواردی که باید تهیه کنم:\n'+lines.join('\n');
+ if(navigator.share){
+  navigator.share({title:heading,text:message}).catch(err=>{if(err&&err.name!=='AbortError')copyShoppingText(message)});
+ }else copyShoppingText(message);
+}
+function copyShoppingText(message){
+ const area=document.createElement('textarea');area.value=message;area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();
+ let ok=false;try{ok=document.execCommand('copy')}catch(e){}
+ area.remove();
+ if(ok)alert('فهرست اقلام انتخاب‌شده کپی شد؛ می‌توانی آن را در ایتا، بله، تلگرام یا پیامک بچسبانی.');
+ else window.prompt('متن فهرست را کپی و در پیام‌رسان دلخواه ارسال کن:',message);
+}
+function renderShoppingList(title,dayList,mode){
+ const m=Number(month.value),days=dayList.length,{totals,missingFoods,unparsed,foodCounts}=collectShoppingForDays(m,dayList);
  const rows=Object.values(totals).sort((a,b)=>a.name.localeCompare(b.name,'fa'));
  const fmt=n=>Number(n.toFixed(1)).toLocaleString('fa-IR');
  const eggTotal=totals['تخم‌مرغ|عدد']?totals['تخم‌مرغ|عدد'].low:0;
- const eggNote='<p><b>جمع تخم‌مرغ کل ماه: '+fmt(eggTotal)+' عدد.</b> '+(eggTotal<=40?'این مقدار در محدوده مصرف ماهانه اعلام‌شده شماست.':'این مقدار از سقف ۴۰ عدد بیشتر است و باید برنامه اصلاح شود.')+'</p>';
+ const eggNote=mode==='month'?'<p><b>جمع تخم‌مرغ کل ماه: '+fmt(eggTotal)+' عدد.</b> '+(eggTotal<=40?'این مقدار در محدوده مصرف ماهانه اعلام‌شده شماست.':'این مقدار از سقف ۴۰ عدد بیشتر است و باید برنامه اصلاح شود.')+'</p>':'';
  const foodsSummary=Object.entries(foodCounts).sort((a,b)=>a[0].localeCompare(b[0],'fa')).map(([name,count])=>name+' ('+count+' وعده)').join('، ');
- $('shoppingTitle').textContent='لیست خرید کل ماه '+months[m-1];
- $('shoppingBody').innerHTML='<p>این فهرست با بررسی برنامهٔ <b>تمام '+days+' روز ماه '+months[m-1]+'</b> تهیه شده است؛ یعنی صبحانه، ناهار و شام هر روز، برای خانوادهٔ چهار نفره. مقدار مواد غذاهای تکراری با هم جمع شده‌اند و این فهرست روزانه نیست.</p>'+eggNote+'<h3>مواد موردنیاز کل ماه</h3>'+(rows.length?'<ul>'+rows.map(x=>'<li style="margin:8px 0"><label><input type="checkbox"> '+x.name+': <b>'+(x.low===x.high?fmt(x.low):fmt(x.low)+' تا '+fmt(x.high))+' '+x.unit+'</b></label></li>').join('')+'</ul>':'<p class="empty">هنوز مواد قابل محاسبه‌ای برای این ماه وجود ندارد.</p>')+'<h3>غذاهای برنامهٔ این ماه</h3><p class="muted">'+foodsSummary+'</p><div class="tip"><b>محدودیت دقت:</b> '+(missingFoods.size?'برای '+missingFoods.size+' غذای برنامه هنوز دستور کامل و مقدار مواد ثبت نشده و در جمع خرید نیامده‌اند: '+Array.from(missingFoods).join('، ')+'. ':'')+(unparsed.size?'بعضی مواد دستورهای موجود هم مقدار یا واحد قابل‌خواندن نداشتند و محاسبه نشدند. ':'')+'بنابراین جمع بالا فقط بر اساس دستورهای دارای مقدار قابل‌استخراج است و تا تکمیل دستورهای همهٔ غذاها، فهرست کامل خرید ماه محسوب نمی‌شود.</div>';
+ $('shoppingTitle').textContent=title;
+ $('shoppingBody').innerHTML='<p>'+(mode==='month'?'فهرست مواد لازم برای تمام '+days+' روز ماه '+months[m-1]:'فهرست مواد لازم برای وعده‌های روز '+dayList[0]+' '+months[m-1])+'؛ برای خانواده چهار نفره. تیک بزن فقط چیزهایی را که باید بخری. بدون تیک یعنی در خانه موجود است.</p>'+eggNote+
+ '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button class="btn" id="shareShopping">اشتراک‌گذاری اقلام تیک‌خورده</button><button class="btn soft" id="checkAllShopping">تیک‌زدن همه</button><button class="btn soft" id="clearShoppingChecks">پاک‌کردن تیک‌ها</button></div>'+
+ '<h3>موادی که باید بررسی کنی</h3>'+(rows.length?'<ul>'+rows.map((x,i)=>'<li style="margin:8px 0"><label><input type="checkbox" data-buy data-item="'+escapeHTML(x.name+': '+(x.low===x.high?fmt(x.low):fmt(x.low)+' تا '+fmt(x.high))+' '+x.unit)+'"> '+escapeHTML(x.name)+': <b>'+(x.low===x.high?fmt(x.low):fmt(x.low)+' تا '+fmt(x.high))+' '+x.unit+'</b></label></li>').join('')+'</ul>':'<p class="empty">برای این تاریخ قلم قابل محاسبه‌ای پیدا نشد.</p>')+
+ (mode==='month'?'<h3>غذاهای برنامهٔ این ماه</h3>':'<h3>وعده‌های امروز</h3>')+'<p class="muted">'+(foodsSummary||'همه وعده‌ها حذف شده‌اند.')+'</p>'+
+ '<div class="tip"><b>توجه:</b> '+(missingFoods.size?'برای '+missingFoods.size+' غذا دستور کامل یا مواد قابل محاسبه ثبت نشده است: '+Array.from(missingFoods).join('، ')+'. ':'')+(unparsed.size?'بعضی مواد مقدار یا واحد قابل‌خواندن نداشتند. ':'')+'اقلامی که تیک نمی‌زنی به‌عنوان موجود در خانه در نظر گرفته می‌شوند.</div>';
+ $('shareShopping').addEventListener('click',shareCheckedShopping);
+ $('checkAllShopping').addEventListener('click',()=>document.querySelectorAll('#shoppingBody input[data-buy]').forEach(x=>x.checked=true));
+ $('clearShoppingChecks').addEventListener('click',()=>document.querySelectorAll('#shoppingBody input[data-buy]').forEach(x=>x.checked=false));
  $('shoppingModal').classList.add('open');
+}
+function monthShopping(){
+ const m=Number(month.value),days=monthDays(m);
+ renderShoppingList('لیست خرید کل ماه '+months[m-1],Array.from({length:days},(_,i)=>i+1),'month');
+}
+function dailyShopping(){
+ const m=Number(month.value),d=Number(day.value);
+ renderShoppingList('لیست خرید روزانه · '+d+' '+months[m-1],[d],'day');
 }
 
 function saved(){try{return JSON.parse(localStorage.getItem('sofrehchin')||'{}')}catch(e){return {}}}
 function save(){let s=saved(),k=String(month.value).padStart(2,'0')+'-'+String(day.value).padStart(2,'0');s[k]={m:Number(month.value),d:Number(day.value),foods:menuAt().map(x=>x?x.name:'—')};localStorage.setItem('sofrehchin',JSON.stringify(s));renderHistory();$('save').textContent='ذخیره شد ✓'}
 function renderHistory(){let s=saved(),ks=Object.keys(s).sort();$('history').innerHTML=ks.length?ks.map(k=>'<button data-day="'+k+'">'+months[s[k].m-1]+' '+s[k].d+' · '+s[k].foods[1]+'</button>').join(''):'<span class="empty">هنوز روزی ذخیره نشده است.</span>';document.querySelectorAll('[data-day]').forEach(b=>b.addEventListener('click',()=>{let [m,d]=b.dataset.day.split('-').map(Number);month.value=String(m);fillDays();day.value=String(d);render();window.scrollTo({top:0,behavior:'smooth'})}))}
-$('show').addEventListener('click',render);$('shopping').addEventListener('click',monthShopping);$('shoppingClose').addEventListener('click',()=>$('shoppingModal').classList.remove('open'));$('shoppingModal').addEventListener('click',e=>{if(e.target===$('shoppingModal'))$('shoppingModal').classList.remove('open')});$('save').addEventListener('click',save);$('close').addEventListener('click',()=>$('modal').classList.remove('open'));$('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').classList.remove('open')});
+$('show').addEventListener('click',render);$('dailyShopping').addEventListener('click',dailyShopping);$('shopping').addEventListener('click',monthShopping);$('shoppingClose').addEventListener('click',()=>$('shoppingModal').classList.remove('open'));$('shoppingModal').addEventListener('click',e=>{if(e.target===$('shoppingModal'))$('shoppingModal').classList.remove('open')});$('save').addEventListener('click',save);$('close').addEventListener('click',()=>$('modal').classList.remove('open'));$('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').classList.remove('open')});
 let initialMonth=1,initialDay=1;
 try{let parts=new Intl.DateTimeFormat('en-u-ca-persian',{month:'numeric',day:'numeric'}).formatToParts(new Date()),m=Number(parts.find(x=>x.type==='month').value),d=Number(parts.find(x=>x.type==='day').value);if(m>=1&&m<=12){initialMonth=m;initialDay=d}}catch(e){}
 const savedMonth=Number(localStorage.getItem('sofrehchin_selected_month'));
