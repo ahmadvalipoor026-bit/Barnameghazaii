@@ -46,6 +46,20 @@ function pick(a,n){return a[((n%a.length)+a.length)%a.length]}
 const premiumMealNames=new Set(['باقالی‌پلو با ماهیچه','میگو پفکی','ماهی شکم‌پر','فسنجان','خورش خلال کرمانشاهی','قیمه نثار','چلو کباب کوبیده','مرغ شکم‌پر','بیف استراگانف','پیتزا چهار پنیر','پیتزا گوشت و قارچ','لازانیا گوشت','فیش‌اندچیپس','کوفته تبریزی']);
 const lightDinnerNames=['آش رشته','آش دوغ','آش جو','اشکنه','کشک بادمجان','میرزاقاسمی','یتیمچه','خوراک لوبیا چیتی','دال عدس','عدسی قارچ','سمبوسه سیب‌زمینی','فلافل خانگی','فلافل لبنانی','ساندویچ مرغ','ساندویچ تن ماهی','ساندویچ فلافل','سالاد سزار با مرغ','خوراک مرغ و سبزیجات','رپ مرغ و سبزیجات','راتاتویی','خوراک مرغ و قارچ'];
 const lightDinnerPool=lightDinnerNames.map(n=>dishes.find(x=>x.name===n)).filter(Boolean);
+const dinnerCategoryNames=[
+ ['آش رشته','آش دوغ','آش جو','اشکنه'],
+ ['کشک بادمجان','میرزاقاسمی','یتیمچه','راتاتویی'],
+ ['خوراک لوبیا چیتی','دال عدس','عدسی قارچ'],
+ ['خوراک مرغ و سبزیجات','سالاد سزار با مرغ','خوراک مرغ و قارچ'],
+ ['سمبوسه سیب‌زمینی','فلافل خانگی','فلافل لبنانی'],
+ ['ساندویچ مرغ','ساندویچ تن ماهی','ساندویچ فلافل','رپ مرغ و سبزیجات']
+];
+const dinnerCategoryPools=dinnerCategoryNames.map(names=>names.map(name=>lightDinnerPool.find(x=>x.name===name)).filter(Boolean)).filter(pool=>pool.length);
+function dinnerFor(n){
+ const categoryIndex=((n%dinnerCategoryPools.length)+dinnerCategoryPools.length)%dinnerCategoryPools.length;
+ const categoryDay=Math.floor(n/dinnerCategoryPools.length);
+ return pick(dinnerCategoryPools[categoryIndex],categoryDay);
+}
 const affordableLunchPool=dishes.filter(x=>!premiumMealNames.has(x.name)&&!lightDinnerNames.includes(x.name));
 const premiumLunchPool=dishes.filter(x=>premiumMealNames.has(x.name));
 const eggBreakfastNames=['املت گوجه','کوکو سیب‌زمینی','املت قارچ و پنیر','کوکو سبزی'];
@@ -57,7 +71,7 @@ function menuFor(m,d){
  let lunch;
  if(allowPremium&&premiumLunchPool.length) lunch=pick(premiumLunchPool,Math.floor(n/7));
  else lunch=pick(affordableLunchPool,n);
- const dinner=pick(lightDinnerPool,n);
+ const dinner=dinnerFor(n);
  return [breakfastFor(n),lunch,dinner];
 }
 function menuAt(offset=0){let d=Number(day.value)+offset,m=Number(month.value);while(d>monthDays(m)){d-=monthDays(m);m=m%12+1}while(d<1){m=(m+10)%12+1;d+=monthDays(m)}return menuFor(m,d)}
