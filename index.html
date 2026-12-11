@@ -6,6 +6,90 @@
 :root{--green:#176b55;--pale:#eaf4ee;--ink:#24382f;--muted:#718078;--line:#e2ebe4}
 *{box-sizing:border-box}body{margin:0;background:#f4f7f3;color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.85}.wrap{max-width:950px;margin:auto;padding:18px 14px 50px}.hero{background:linear-gradient(120deg,#145b49,#319273);color:white;padding:25px;border-radius:22px}.hero h1{margin:0;font-size:30px}.hero p{margin:5px 0 0}.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:16px;box-shadow:0 8px 25px #173e2810}.fields{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}.field label{display:block;color:var(--muted);font-size:13px;margin-bottom:5px}select{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:white;font:inherit}.btn{background:var(--green);color:white;border:0;border-radius:11px;padding:11px 18px;font:inherit;cursor:pointer}.soft{background:var(--pale);color:var(--green)}.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.head h2{margin:0}.meals{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:15px}.meal{border:1px solid var(--line);border-radius:15px;padding:15px}.tag{display:inline-block;background:var(--pale);color:var(--green);border-radius:20px;padding:2px 10px;font-size:12px}.meal h3{margin:8px 0 0}.muted{color:var(--muted);font-size:13px}.meal button{width:100%;margin-top:12px}.meal-choice-label{display:block;font-size:12px;color:var(--muted);margin-top:12px}.meal-choice,.custom-meal-name{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;margin-top:5px;font:inherit;background:white}.custom-meal{margin-top:8px}.reminder{background:#fff8e9;border-color:#f1dfb8}.reminder h3{margin:0;color:#855d1d}.history{display:flex;gap:8px;flex-wrap:wrap}.history button{border:0;border-radius:9px;padding:8px 12px;background:var(--pale);color:var(--green);cursor:pointer}.modal{display:none;position:fixed;inset:0;background:#10251dcc;z-index:5;align-items:center;justify-content:center;padding:15px}.modal.open{display:flex}.dialog{background:white;border-radius:18px;padding:20px;width:min(760px,100%);max-height:90vh;overflow:auto}.dialog li{padding-right:3px}.dialog ul,.dialog ol{padding-right:24px}.dialogtop{display:flex;justify-content:space-between;align-items:center}.dialogtop h2{margin:0}.close{border:0;border-radius:50%;width:36px;height:36px;font-size:22px}.dialog h3{color:var(--green);margin-bottom:5px}.tip{background:var(--pale);padding:12px;border-radius:12px}.empty{color:var(--muted);font-size:14px}.foot{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
 @media(max-width:680px){.meals{grid-template-columns:1fr}.fields{grid-template-columns:1fr 1fr}.fields .btn{grid-column:1/-1}}
+
+/* Sofrehchin modern visual refresh */
+:root{--green:#146b59;--green2:#218b73;--ink:#172f2a;--muted:#758781;--line:#e4ece8;--pale:#eaf5f0;--gold:#eab96a;--surface:#fff;--shadow:0 18px 48px rgba(24,66,54,.09)}
+html{scroll-behavior:smooth}body{background:radial-gradient(ellipse at 12% 4%,#e1f3eb 0,transparent 34%),radial-gradient(ellipse at 95% 18%,#f8ead8 0,transparent 28%),#f5f8f6;color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.18;background-image:radial-gradient(#5d9d86 1px,transparent 1px);background-size:24px 24px;mask-image:linear-gradient(to bottom,black,transparent 70%)}
+.wrap{max-width:1080px;padding:24px 18px 60px;position:relative}
+.hero{position:relative;overflow:hidden;border-radius:30px;padding:36px 34px;background:linear-gradient(125deg,#104e43 0%,#16745f 55%,#35a183 100%);box-shadow:0 20px 50px #155f4c35;animation:heroIn .8s cubic-bezier(.2,.8,.2,1) both}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.hero:before{width:260px;height:260px;left:-65px;top:-125px;background:#ffffff12;box-shadow:0 0 0 35px #ffffff08,0 0 0 70px #ffffff05}
+.hero:after{width:110px;height:110px;right:36%;bottom:-78px;background:#f4d18c26}
+.hero h1{font-size:clamp(30px,5vw,44px);letter-spacing:-1px;position:relative;z-index:1}
+.hero p{opacity:.82;position:relative;z-index:1}
+.hero #installApp{background:#ffffffeb;color:#145e4e;border-radius:999px;box-shadow:0 8px 20px #092f2728;position:relative;z-index:2}
+.panel{border:1px solid #e8efeb;border-radius:24px;padding:22px;margin-top:18px;box-shadow:var(--shadow);background:#ffffffed;backdrop-filter:blur(12px);animation:panelIn .55s both}
+.panel:nth-of-type(2){animation-delay:.06s}.panel:nth-of-type(3){animation-delay:.12s}.panel:nth-of-type(4){animation-delay:.18s}
+.btn{border-radius:14px;padding:12px 19px;font-weight:700;transition:transform .2s,box-shadow .2s,background .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px #176b5525}
+.btn:active{transform:scale(.98)}
+.soft{background:#edf6f1;color:var(--green)}
+select,input,textarea{font:inherit}
+select,.field input,.field textarea{border:1px solid #dfe9e3;border-radius:13px;padding:12px 13px;background:#fbfdfb;transition:border-color .2s,box-shadow .2s}
+select:focus,input:focus,textarea:focus{outline:none;border-color:#45a58a;box-shadow:0 0 0 4px #45a58a20}
+.meal{border:1px solid #e6eee9;border-radius:20px;padding:18px;background:linear-gradient(155deg,#fff,#fbfdfb);transition:transform .22s,box-shadow .22s}
+.meal:hover{transform:translateY(-4px);box-shadow:0 14px 28px #174b3612}
+.tag{background:#e8f5ee;color:#176b55;font-weight:700}
+.modal{background:#102c25b8;backdrop-filter:blur(9px);padding:12px}
+.dialog{border-radius:26px;box-shadow:0 28px 90px #071d1850}
+.close{background:#f1f5f2;color:#29453d;cursor:pointer;transition:transform .2s,background .2s}
+.close:hover{transform:rotate(90deg);background:#e5f1eb}
+.profile-dialog{width:min(820px,100%);max-height:94dvh;padding:0;overflow:auto;overscroll-behavior:contain}
+.profile-cover{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:14px;padding:22px 24px;background:linear-gradient(115deg,#124f43,#23866e);color:white}
+.profile-cover-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:16px;background:#ffffff20;font-size:26px}
+.profile-cover h2{margin:2px 0;font-size:clamp(19px,4vw,25px)}
+.profile-cover p{margin:0;color:#d4e9e1;font-size:12px}
+.profile-cover .close{margin-right:auto;flex:none;background:#ffffff20;color:white;width:40px;height:40px}
+.profile-kicker{font-size:9px;letter-spacing:1.6px;color:#c5e8dc}
+.profile-form{padding:18px 22px 24px}
+.profile-section{padding:20px 0;border-bottom:1px solid #edf1ee}
+.section-title{display:flex;gap:12px;align-items:center;margin-bottom:17px}
+.section-title>span{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:12px;background:#e8f5ef;color:#18745d;font-weight:800;font-size:12px}
+.section-title h3{margin:0;color:#183e33;font-size:18px}
+.section-title p{margin:2px 0 0;color:#84918b;font-size:12px}
+.profile-grid{display:grid;gap:12px}.profile-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.profile-grid.two{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:16px}
+.profile-field{display:flex;flex-direction:column;gap:7px;min-width:0}
+.profile-field>span{font-size:12px;font-weight:700;color:#5e7169}
+.profile-field input,.profile-field select{width:100%;min-width:0}
+.profile-field small{font-size:11px;color:#8b9892}
+.age-field{margin-top:14px;max-width:340px}
+.choice-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.choice{position:relative;display:flex;align-items:center;gap:8px;min-height:54px;padding:10px;border:1px solid #e6eee9;border-radius:14px;background:#fbfdfb;font-size:12px;cursor:pointer;transition:.2s}
+.choice:has(input:checked){border-color:#48a68b;background:#eaf6f0;color:#145d4b;box-shadow:inset 0 0 0 1px #48a68b}
+.choice input{accent-color:#19765f;width:17px;height:17px;margin:0;flex:none}
+.choice span{font-size:17px}
+.member-assignment{margin-top:17px;padding:14px;border-radius:16px;background:#f5f8f6}
+.member-assignment strong,.preference-columns strong{font-size:13px;color:#29483d}
+.member-assignment p,.preference-columns p{margin:2px 0 10px;color:#84918b;font-size:11px}
+.member-checks{display:flex;flex-wrap:wrap;gap:7px}
+.member-chip{cursor:pointer}.member-chip input{position:absolute;opacity:0}
+.member-chip span{display:inline-block;padding:7px 11px;border:1px solid #dfe9e3;border-radius:999px;background:white;color:#61746c;font-size:11px;transition:.2s}
+.member-chip input:checked+span{background:#176b55;border-color:#176b55;color:white}
+.preference-columns{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.preference-columns>div{padding:14px;border:1px solid #e8efeb;border-radius:16px}
+.mini-choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mini-choice-grid label{display:flex;align-items:center;gap:6px;font-size:11px;color:#50645b}
+.mini-choice-grid input{accent-color:#176b55;width:16px;height:16px}
+.profile-disclaimer{margin:17px 0;padding:13px 15px;border-radius:14px;background:#fff8e9;color:#806333;font-size:11px;line-height:1.9}
+.profile-save{position:sticky;bottom:0;display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:8px;padding:15px 20px;border-radius:16px;background:linear-gradient(110deg,#145d4d,#239477);box-shadow:0 10px 24px #176b552c}
+.profile-save b{font-size:20px}
+@keyframes heroIn{from{opacity:0;transform:translateY(14px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes panelIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:680px){
+ .wrap{padding:12px 11px 40px}.hero{padding:25px 20px;border-radius:23px}.panel{padding:16px;border-radius:20px}
+ .profile-dialog{width:100%;max-height:96dvh;border-radius:22px}
+ .profile-cover{padding:16px}.profile-form{padding:12px 15px 20px}
+ .profile-grid.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .profile-grid.two{grid-template-columns:1fr}
+ .profile-field input,.profile-field select{padding:11px 8px;font-size:13px}
+ .choice-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .choice{min-height:48px;padding:8px;font-size:11px}
+ .preference-columns{grid-template-columns:1fr}
+ .mini-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .section-title h3{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style></head>
 <body><main class="wrap">
 <header class="hero"><h1>سفره‌چین 🍲</h1><p>برنامه غذایی خلاقانه و متنوع برای خانواده</p><button class="btn soft" id="installApp" type="button" style="margin-top:12px">نصب سفره‌چین روی گوشی</button></header>
@@ -15,7 +99,32 @@
 <section class="panel"><h3 style="margin-top:0">روزهای ذخیره‌شده</h3><div id="history" class="history"><span class="empty">هنوز روزی ذخیره نشده است.</span></div></section>
 <div class="foot">بیش از 97 غذای اصلی از غذاهای ایرانی، محلی، فست‌فود، پیتزا، پاستا و غذاهای بین‌المللی · اطلاعات ذخیره‌شده فقط در همین مرورگر و دستگاه نگهداری می‌شود.</div></main>
 <div class="modal" id="modal"><article class="dialog"><div class="dialogtop"><h2 id="recipeTitle"></h2><button class="close" id="close">×</button></div><div id="recipeBody"></div></article></div>
-<div class="modal" id="profileModal"><article class="dialog"><div class="dialogtop"><h2>شخصی‌سازی سفره‌چین</h2><button class="close" id="profileClose" type="button">×</button></div><p class="muted">این اطلاعات فقط در همین مرورگر ذخیره می‌شود. موارد پزشکی را با نظر پزشک یا متخصص تغذیه تنظیم کن.</p><form id="profileForm"><div class="field"><label for="profileSize">تعداد کل اعضای خانواده</label><input id="profileSize" type="number" min="1" max="20" value="4" required></div><div class="fields" style="margin-top:10px"><div class="field"><label for="profileAdults">تعداد بزرگسالان</label><input id="profileAdults" type="number" min="0" max="20" value="2" required></div><div class="field"><label for="profileChildren">تعداد کودکان</label><input id="profileChildren" type="number" min="0" max="20" value="2" required></div></div><div class="field"><label for="profileAges">سن کودکان (با ویرگول جدا کن)</label><input id="profileAges" placeholder="مثلاً ۱۱، ۹"></div><h3>حساسیت‌های غذایی اعضای خانواده</h3><div id="allergyChoices" class="fields" style="grid-template-columns:repeat(2,1fr)"><label><input type="checkbox" value="لبنیات"> لبنیات</label><label><input type="checkbox" value="تخم‌مرغ"> تخم‌مرغ</label><label><input type="checkbox" value="آجیل و مغزها"> آجیل و مغزها</label><label><input type="checkbox" value="گلوتن و گندم"> گلوتن و گندم</label><label><input type="checkbox" value="ماهی و غذاهای دریایی"> ماهی و غذاهای دریایی</label><label><input type="checkbox" value="سویا"> سویا</label><label><input type="checkbox" value="کنجد"> کنجد</label><label><input type="checkbox" value="سایر"> سایر</label></div><div class="field"><label for="profileAllergyWho">حساسیت‌ها مربوط به کدام عضو/اعضاست؟</label><input id="profileAllergyWho" placeholder="مثلاً کودک اول یا مادر"></div><div class="field"><label for="profileAllergyOther">حساسیت‌های دیگر / توضیحات</label><input id="profileAllergyOther" placeholder="در صورت وجود"></div><h3>شرایط پزشکی (برای هر یک از اعضا که شامل می‌شود)</h3><div id="conditionChoices" class="fields" style="grid-template-columns:repeat(2,1fr)"><label><input type="checkbox" value="دیابت"> دیابت</label><label><input type="checkbox" value="فشار خون بالا"> فشار خون بالا</label><label><input type="checkbox" value="بیماری کلیوی"> بیماری کلیوی</label><label><input type="checkbox" value="چربی خون بالا"> چربی خون بالا</label><label><input type="checkbox" value="بیماری قلبی"> بیماری قلبی</label><label><input type="checkbox" value="سلیاک"> سلیاک</label><label><input type="checkbox" value="ریفلاکس یا مشکلات گوارشی"> ریفلاکس یا مشکلات گوارشی</label><label><input type="checkbox" value="سایر"> سایر</label></div><div class="field"><label for="profileConditionWho">شرایط پزشکی مربوط به کدام عضو/اعضاست؟</label><input id="profileConditionWho" placeholder="مثلاً پدر یا کودک دوم"></div><div class="field"><label for="profileConditionOther">توضیحات پزشکی دیگر</label><input id="profileConditionOther" placeholder="در صورت وجود"></div><div class="field"><label for="profileDiet">رژیم یا الگوی غذایی خانواده</label><select id="profileDiet"><option value="بدون رژیم خاص">بدون رژیم خاص</option><option>کم‌نمک</option><option>کم‌قند</option><option>گیاه‌خواری</option><option>بدون گلوتن</option><option>کاهش وزن</option><option>افزایش وزن</option><option>رژیم تجویزشده توسط متخصص</option></select></div><div class="field"><label for="profileLikes">غذاها یا مواد غذایی مورد علاقه</label><textarea id="profileLikes" rows="2" placeholder="مثلاً غذاهای سنتی، مرغ، ماهی..."></textarea></div><div class="field"><label for="profileDislikes">غذاها یا مواد غذایی نامطلوب</label><textarea id="profileDislikes" rows="2" placeholder="مثلاً قارچ، بادمجان..."></textarea></div><div class="field"><label for="profileNotes">توضیحات تکمیلی</label><textarea id="profileNotes" rows="2" placeholder="بودجه، محدودیت زمانی آشپزی و موارد دیگر"></textarea></div><button class="btn" type="submit" style="width:100%;margin-top:14px">ذخیره اطلاعات خانواده</button></form></article></div>
+<div class="modal" id="profileModal"><article class="dialog profile-dialog">
+<div class="profile-cover"><div class="profile-cover-icon">✦</div><div><span class="profile-kicker">SOFREHCHIN · SMART PROFILE</span><h2>سفره‌چین، مطابق خانواده شما</h2><p>چند انتخاب ساده؛ برنامه‌ای هماهنگ‌تر با نیازهای خانه</p></div><button class="close" id="profileClose" type="button" aria-label="بستن">×</button></div>
+<form id="profileForm" class="profile-form">
+<section class="profile-section"><div class="section-title"><span>01</span><div><h3>اعضای خانواده</h3><p>تعداد را مشخص کن تا مقدار مواد غذایی دقیق‌تر محاسبه شود.</p></div></div>
+<div class="profile-grid three"><label class="profile-field"><span>تعداد کل اعضا</span><input id="profileSize" type="number" min="1" max="20" value="4" required></label><label class="profile-field"><span>بزرگسالان</span><input id="profileAdults" type="number" min="0" max="20" value="2" required></label><label class="profile-field"><span>کودکان</span><input id="profileChildren" type="number" min="0" max="20" value="2" required></label></div>
+<label class="profile-field age-field"><span>سن کودکان</span><input id="profileAges" inputmode="numeric" placeholder="مثلاً ۱۱، ۹"><small>فقط سن‌ها را با ویرگول جدا کن؛ این بخش برای شناخت ترکیب سنی خانواده است.</small></label>
+</section>
+<section class="profile-section"><div class="section-title"><span>02</span><div><h3>حساسیت‌های غذایی</h3><p>هر موردی را که واقعاً برای یکی از اعضا وجود دارد انتخاب کن.</p></div></div>
+<div id="allergyChoices" class="choice-grid">
+<label class="choice"><input type="checkbox" value="لبنیات"><span>🥛</span> لبنیات</label><label class="choice"><input type="checkbox" value="تخم‌مرغ"><span>🥚</span> تخم‌مرغ</label><label class="choice"><input type="checkbox" value="آجیل و مغزها"><span>🥜</span> آجیل و مغزها</label><label class="choice"><input type="checkbox" value="گلوتن و گندم"><span>🌾</span> گلوتن و گندم</label><label class="choice"><input type="checkbox" value="ماهی و غذاهای دریایی"><span>🐟</span> ماهی و دریایی</label><label class="choice"><input type="checkbox" value="سویا"><span>🫘</span> سویا</label><label class="choice"><input type="checkbox" value="کنجد"><span>🌱</span> کنجد</label><label class="choice"><input type="checkbox" value="سایر"><span>＋</span> سایر / نامشخص</label>
+</div><div class="member-assignment"><strong>این حساسیت‌ها مربوط به چه کسانی است؟</strong><p>برای هر مورد، افراد مربوط را انتخاب کن.</p><div id="allergyMembers" class="member-checks"></div></div>
+</section>
+<section class="profile-section"><div class="section-title"><span>03</span><div><h3>شرایط پزشکی</h3><p>فقط موارد تشخیص‌داده‌شده را علامت بزن.</p></div></div>
+<div id="conditionChoices" class="choice-grid">
+<label class="choice"><input type="checkbox" value="دیابت"><span>🩸</span> دیابت</label><label class="choice"><input type="checkbox" value="فشار خون بالا"><span>💓</span> فشار خون</label><label class="choice"><input type="checkbox" value="بیماری کلیوی"><span>🩺</span> بیماری کلیوی</label><label class="choice"><input type="checkbox" value="چربی خون بالا"><span>🫀</span> چربی خون</label><label class="choice"><input type="checkbox" value="بیماری قلبی"><span>❤️</span> بیماری قلبی</label><label class="choice"><input type="checkbox" value="سلیاک"><span>🌾</span> سلیاک</label><label class="choice"><input type="checkbox" value="ریفلاکس یا مشکلات گوارشی"><span>🍵</span> مشکلات گوارشی</label><label class="choice"><input type="checkbox" value="سایر"><span>＋</span> سایر / نامشخص</label>
+</div><div class="member-assignment"><strong>این شرایط مربوط به چه کسانی است؟</strong><p>اعضای مرتبط را انتخاب کن.</p><div id="conditionMembers" class="member-checks"></div></div>
+</section>
+<section class="profile-section"><div class="section-title"><span>04</span><div><h3>سلیقه و سبک غذا</h3><p>به‌جای توضیح نوشتاری، از گزینه‌های مشخص استفاده کن.</p></div></div>
+<label class="profile-field"><span>الگوی غذایی</span><select id="profileDiet"><option value="بدون رژیم خاص">بدون رژیم خاص</option><option>کم‌نمک</option><option>کم‌قند</option><option>گیاه‌خواری</option><option>بدون گلوتن</option><option>کاهش وزن</option><option>افزایش وزن</option><option>رژیم تجویزشده توسط متخصص</option></select></label>
+<div class="preference-columns"><div><strong>غذاهای محبوب</strong><p>دسته‌هایی که دوست دارید بیشتر ببینید.</p><div id="likesChoices" class="mini-choice-grid"><label><input type="checkbox" value="غذاهای سنتی ایرانی"> سنتی ایرانی</label><label><input type="checkbox" value="مرغ و غذاهای پروتئینی"> مرغ و پروتئینی</label><label><input type="checkbox" value="ماهی و غذاهای دریایی"> ماهی و دریایی</label><label><input type="checkbox" value="پیتزا و فست‌فود"> پیتزا و فست‌فود</label><label><input type="checkbox" value="پاستا و غذاهای فرنگی"> پاستا و فرنگی</label><label><input type="checkbox" value="غذاهای گیاهی"> غذاهای گیاهی</label></div></div>
+<div><strong>غذاهای نامطلوب</strong><p>مواردی که ترجیح می‌دهید کمتر در برنامه باشند.</p><div id="dislikesChoices" class="mini-choice-grid"><label><input type="checkbox" value="بادمجان"> بادمجان</label><label><input type="checkbox" value="قارچ"> قارچ</label><label><input type="checkbox" value="ماهی"> ماهی</label><label><input type="checkbox" value="غذاهای تند"> غذای تند</label><label><input type="checkbox" value="غذاهای ترش"> غذای ترش</label><label><input type="checkbox" value="غذاهای گوشتی"> غذاهای گوشتی</label></div></div></div>
+<div class="profile-grid two"><label class="profile-field"><span>بودجه معمول غذا</span><select id="profileBudget"><option value="اقتصادی">اقتصادی</option><option value="متعادل" selected>متعادل</option><option value="آزاد">محدودیت خاصی نداریم</option></select></label><label class="profile-field"><span>زمان معمول آشپزی</span><select id="profileTime"><option value="کمتر از ۳۰ دقیقه">کمتر از ۳۰ دقیقه</option><option value="۳۰ تا ۶۰ دقیقه" selected>۳۰ تا ۶۰ دقیقه</option><option value="بیش از یک ساعت">بیش از یک ساعت</option></select></label></div>
+</section>
+<div class="profile-disclaimer">ⓘ انتخاب‌ها برای دسته‌بندی و شخصی‌سازی برنامه‌اند؛ این نسخه هنوز مواد دستورها را به‌طور خودکار با بیماری‌ها و حساسیت‌ها تطبیق نمی‌دهد. برای رژیم درمانی، نظر پزشک یا متخصص تغذیه ملاک است.</div>
+<button class="btn profile-save" type="submit"><span>ذخیره تنظیمات خانواده</span><b>←</b></button>
+</form></article></div>
 <div class="modal" id="shoppingModal"><article class="dialog"><div class="dialogtop"><h2 id="shoppingTitle">لیست خرید ماهانه</h2><button class="close" id="shoppingClose">×</button></div><div id="shoppingBody"></div></article></div>
 <script>
 const months=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
@@ -292,8 +401,44 @@ function save(){let s=saved(),k=String(month.value).padStart(2,'0')+'-'+String(d
 function renderHistory(){let s=saved(),ks=Object.keys(s).sort();$('history').innerHTML=ks.length?ks.map(k=>'<button data-day="'+k+'">'+months[s[k].m-1]+' '+s[k].d+' · '+s[k].foods[1]+'</button>').join(''):'<span class="empty">هنوز روزی ذخیره نشده است.</span>';document.querySelectorAll('[data-day]').forEach(b=>b.addEventListener('click',()=>{let [m,d]=b.dataset.day.split('-').map(Number);month.value=String(m);fillDays();day.value=String(d);render();window.scrollTo({top:0,behavior:'smooth'})}))}
 function checkedValues(containerId){return [...document.querySelectorAll('#'+containerId+' input[type=checkbox]:checked')].map(x=>x.value)}
 function setCheckedValues(containerId,values){document.querySelectorAll('#'+containerId+' input[type=checkbox]').forEach(x=>x.checked=(values||[]).includes(x.value))}
-function openProfile(){const p=householdProfile()||{};$('profileSize').value=p.size||4;$('profileAdults').value=p.adults??2;$('profileChildren').value=p.children??2;$('profileAges').value=p.ages||'';$('profileAllergyWho').value=p.allergyWho||'';$('profileAllergyOther').value=p.allergyOther||'';$('profileConditionWho').value=p.conditionWho||'';$('profileConditionOther').value=p.conditionOther||'';$('profileDiet').value=p.diet||'بدون رژیم خاص';$('profileLikes').value=p.likes||'';$('profileDislikes').value=p.dislikes||'';$('profileNotes').value=p.notes||'';setCheckedValues('allergyChoices',p.allergies);setCheckedValues('conditionChoices',p.conditions);$('profileModal').classList.add('open')}
-$('profileForm').addEventListener('submit',e=>{e.preventDefault();const size=Number($('profileSize').value),adults=Number($('profileAdults').value),children=Number($('profileChildren').value);if(size<1||size>20||adults<0||children<0||adults+children!==size){alert('تعداد کل اعضا باید با مجموع بزرگسالان و کودکان برابر باشد.');return}const p={size,adults,children,ages:$('profileAges').value.trim(),allergies:checkedValues('allergyChoices'),allergyWho:$('profileAllergyWho').value.trim(),allergyOther:$('profileAllergyOther').value.trim(),conditions:checkedValues('conditionChoices'),conditionWho:$('profileConditionWho').value.trim(),conditionOther:$('profileConditionOther').value.trim(),diet:$('profileDiet').value,likes:$('profileLikes').value.trim(),dislikes:$('profileDislikes').value.trim(),notes:$('profileNotes').value.trim(),updatedAt:new Date().toISOString()};localStorage.setItem('sofrehchin_profile',JSON.stringify(p));$('profileModal').classList.remove('open');render();alert('اطلاعات خانواده ذخیره شد. مقدار مواد لیست خرید و دستورها بر اساس تعداد اعضا تنظیم می‌شود.')});
+function familyMemberOptions(){
+ const adults=Number($('profileAdults').value)||0,children=Number($('profileChildren').value)||0,ages=String($('profileAges').value||'').split(/[،,]/).map(x=>x.trim()).filter(Boolean);
+ const opts=[{value:'همه اعضا',label:'همه اعضای خانواده'},{value:'بزرگسالان',label:'همه بزرگسالان'}];
+ for(let i=1;i<=adults;i++)opts.push({value:'بزرگسال '+i,label:'بزرگسال '+i});
+ for(let i=1;i<=children;i++)opts.push({value:'کودک '+i,label:'کودک '+i+(ages[i-1]?' · '+ages[i-1]+' ساله':'')});
+ return opts;
+}
+function renderMemberOptions(id,selected=[]){
+ const box=$(id);if(!box)return;
+ box.innerHTML=familyMemberOptions().map(o=>'<label class="member-chip"><input type="checkbox" value="'+escapeHTML(o.value)+'" '+(selected.includes(o.value)?'checked':'')+'><span>'+escapeHTML(o.label)+'</span></label>').join('');
+}
+function openProfile(){
+ const p=householdProfile()||{};
+ $('profileSize').value=p.size||4;$('profileAdults').value=p.adults??2;$('profileChildren').value=p.children??2;$('profileAges').value=p.ages||'';
+ $('profileDiet').value=p.diet||'بدون رژیم خاص';$('profileBudget').value=p.budget||'متعادل';$('profileTime').value=p.cookingTime||'۳۰ تا ۶۰ دقیقه';
+ setCheckedValues('allergyChoices',p.allergies);setCheckedValues('conditionChoices',p.conditions);
+ setCheckedValues('likesChoices',Array.isArray(p.likes)?p.likes:[]);setCheckedValues('dislikesChoices',Array.isArray(p.dislikes)?p.dislikes:[]);
+ renderMemberOptions('allergyMembers',p.allergyMembers||((p.allergyWho||'')?[p.allergyWho]:[]));
+ renderMemberOptions('conditionMembers',p.conditionMembers||((p.conditionWho||'')?[p.conditionWho]:[]));
+ $('profileModal').classList.add('open');
+}
+['profileAdults','profileChildren','profileAges'].forEach(id=>$(id).addEventListener('change',()=>{
+ const a=checkedValues('allergyMembers'),c=checkedValues('conditionMembers');
+ renderMemberOptions('allergyMembers',a);renderMemberOptions('conditionMembers',c);
+}));
+$('profileForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const size=Number($('profileSize').value),adults=Number($('profileAdults').value),children=Number($('profileChildren').value);
+ if(size<1||size>20||adults<0||children<0||adults+children!==size){alert('تعداد کل اعضا باید با مجموع بزرگسالان و کودکان برابر باشد.');return}
+ const p={size,adults,children,ages:$('profileAges').value.replace(/[^0-9۰-۹،, ]/g,'').trim(),
+ allergies:checkedValues('allergyChoices'),allergyMembers:checkedValues('allergyMembers'),
+ conditions:checkedValues('conditionChoices'),conditionMembers:checkedValues('conditionMembers'),
+ diet:$('profileDiet').value,likes:checkedValues('likesChoices'),dislikes:checkedValues('dislikesChoices'),
+ budget:$('profileBudget').value,cookingTime:$('profileTime').value,updatedAt:new Date().toISOString()};
+ localStorage.setItem('sofrehchin_profile',JSON.stringify(p));
+ $('profileModal').classList.remove('open');render();
+ alert('تنظیمات خانواده ذخیره شد. انتخاب‌های جدید در همین دستگاه نگهداری می‌شوند.');
+});
 $('editProfile').addEventListener('click',openProfile);$('profileClose').addEventListener('click',()=>$('profileModal').classList.remove('open'));$('profileModal').addEventListener('click',e=>{if(e.target===$('profileModal'))$('profileModal').classList.remove('open')});
 $('show').addEventListener('click',render);$('dailyShopping').addEventListener('click',dailyShopping);$('shopping').addEventListener('click',monthShopping);$('shoppingClose').addEventListener('click',()=>$('shoppingModal').classList.remove('open'));$('shoppingModal').addEventListener('click',e=>{if(e.target===$('shoppingModal'))$('shoppingModal').classList.remove('open')});$('save').addEventListener('click',save);$('close').addEventListener('click',()=>$('modal').classList.remove('open'));$('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').classList.remove('open')});
 let initialMonth=1,initialDay=1;
