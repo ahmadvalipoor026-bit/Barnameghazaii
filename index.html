@@ -93,7 +93,7 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:#45a58a;box-sh
 </style></head>
 <body><main class="wrap">
 <header class="hero"><h1>سفره‌چین 🍲</h1><p>برنامه غذایی خلاقانه و متنوع برای خانواده</p><button class="btn soft" id="installApp" type="button" style="margin-top:12px">نصب سفره‌چین روی گوشی</button></header>
-<section class="panel"><div class="fields"><div class="field"><label for="month">ماه شمسی</label><select id="month"></select></div><div class="field"><label for="day">روز ماه</label><select id="day"></select></div><button class="btn" id="show">نمایش برنامه</button><button class="btn soft" id="editProfile" type="button">تنظیمات خانواده</button></div><div style="margin-top:14px;display:flex;justify-content:center"><button class="btn" id="dailyShopping" style="min-width:160px">لیست خرید امروز</button><button class="btn" id="shopping" style="min-width:160px">لیست خرید ماه</button></div></section>
+<section class="panel"><div class="fields"><div class="field"><label for="month">ماه شمسی</label><select id="month"></select></div><div class="field"><label for="day">روز ماه</label><select id="day"></select></div><button class="btn" id="show">نمایش برنامه</button><button class="btn soft" id="editProfile" type="button">تنظیمات خانواده</button></div><div class="history" style="justify-content:space-between;margin-top:12px"><button type="button" id="previousDay">روز قبل ◂</button><button type="button" id="todayDay">امروز</button><button type="button" id="nextDay">▸ روز بعد</button></div><div style="margin-top:14px;display:flex;justify-content:center"><button class="btn" id="dailyShopping" style="min-width:160px">لیست خرید امروز</button><button class="btn" id="shopping" style="min-width:160px">لیست خرید ماه</button></div></section>
 <section class="panel"><div class="head"><div><div class="muted">برنامه غذایی</div><h2 id="dateHeading">برنامه روزانه</h2></div><button class="btn soft" id="save">ذخیره این روز</button></div><div class="meals" id="meals"></div><div id="profileNotice" class="tip" style="margin-top:14px;display:none"></div></section>
 <section class="panel reminder"><h3>⏰ یادآوری آماده‌سازی برای فردا</h3><div id="reminderText" class="empty">برای مشاهده یادآوری، تاریخ را انتخاب کنید.</div></section>
 <section class="panel"><h3 style="margin-top:0">روزهای ذخیره‌شده</h3><div id="history" class="history"><span class="empty">هنوز روزی ذخیره نشده است.</span></div></section>
@@ -248,7 +248,6 @@ function menuFor(m,d){
  const dinner=pickCompatible(categoryPool.length?categoryPool:allSafeDinners,n,p)||{name:'شام متناسب پیدا نشد',ingredients:[],steps:[],tip:'برای این تنظیمات شام شناخته‌شده‌ای در فهرست نیست؛ تنظیمات را بازبینی کن.',customNoRecipe:true};
  return [bf,lunch,dinner];
 }
-function menuAt(offset=0){let d=Number(day.value)+offset,m=Number(month.value);while(d>monthDays(m)){d-=monthDays(m);m=m%12+1}while(d<1){m=(m+10)%12+1;d+=monthDays(m)}return menuFor(m,d)}
 function overrides(){try{return JSON.parse(localStorage.getItem('sofrehchin_overrides')||'{}')}catch(e){return {}}}
 function dayKey(m,d){return String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0')}
 function escapeHTML(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -529,6 +528,16 @@ $('profileForm').addEventListener('submit',e=>{
  alert('تنظیمات خانواده ذخیره شد. انتخاب‌های جدید در همین دستگاه نگهداری می‌شوند.');
 });
 $('editProfile').addEventListener('click',openProfile);$('profileClose').addEventListener('click',()=>$('profileModal').classList.remove('open'));$('profileModal').addEventListener('click',e=>{if(e.target===$('profileModal'))$('profileModal').classList.remove('open')});
+function moveSelectedDay(delta){
+ let m=Number(month.value),d=Number(day.value)+delta;
+ if(d<1){m=m===1?12:m-1;d=monthDays(m)}
+ if(d>monthDays(m)){d=1;m=m===12?1:m+1}
+ month.value=String(m);fillDays();day.value=String(d);localStorage.setItem('sofrehchin_selected_month',String(m));updateShoppingButton();render();
+}
+function selectToday(){
+ try{const p=new Intl.DateTimeFormat('en-u-ca-persian',{month:'numeric',day:'numeric'}).formatToParts(new Date()),m=Number(p.find(x=>x.type==='month').value),d=Number(p.find(x=>x.type==='day').value);if(m>=1&&m<=12){month.value=String(m);fillDays();day.value=String(d);localStorage.setItem('sofrehchin_selected_month',String(m));updateShoppingButton();render()}}catch(e){alert('تاریخ امروز در این مرورگر قابل تشخیص نیست.')}
+}
+$('previousDay').addEventListener('click',()=>moveSelectedDay(-1));$('nextDay').addEventListener('click',()=>moveSelectedDay(1));$('todayDay').addEventListener('click',selectToday);
 $('show').addEventListener('click',render);$('dailyShopping').addEventListener('click',dailyShopping);$('shopping').addEventListener('click',monthShopping);$('shoppingClose').addEventListener('click',()=>$('shoppingModal').classList.remove('open'));$('shoppingModal').addEventListener('click',e=>{if(e.target===$('shoppingModal'))$('shoppingModal').classList.remove('open')});$('save').addEventListener('click',save);$('close').addEventListener('click',()=>$('modal').classList.remove('open'));$('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').classList.remove('open')});
 let initialMonth=1,initialDay=1;
 try{let parts=new Intl.DateTimeFormat('en-u-ca-persian',{month:'numeric',day:'numeric'}).formatToParts(new Date()),m=Number(parts.find(x=>x.type==='month').value),d=Number(parts.find(x=>x.type==='day').value);if(m>=1&&m<=12){initialMonth=m;initialDay=d}}catch(e){}
