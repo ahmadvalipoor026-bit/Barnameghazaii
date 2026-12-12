@@ -103,8 +103,8 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:#45a58a;box-sh
 <div class="profile-cover"><div class="profile-cover-icon">✦</div><div><span class="profile-kicker">SOFREHCHIN · SMART PROFILE</span><h2>سفره‌چین، مطابق خانواده شما</h2><p>چند انتخاب ساده؛ برنامه‌ای هماهنگ‌تر با نیازهای خانه</p></div><button class="close" id="profileClose" type="button" aria-label="بستن">×</button></div>
 <form id="profileForm" class="profile-form">
 <section class="profile-section"><div class="section-title"><span>01</span><div><h3>اعضای خانواده</h3><p>تعداد را مشخص کن تا مقدار مواد غذایی دقیق‌تر محاسبه شود.</p></div></div>
-<div class="profile-grid three"><label class="profile-field"><span>تعداد کل اعضا</span><input id="profileSize" type="number" min="1" max="20" value="4" required></label><label class="profile-field"><span>بزرگسالان</span><input id="profileAdults" type="number" min="0" max="20" value="2" required></label><label class="profile-field"><span>کودکان</span><input id="profileChildren" type="number" min="0" max="20" value="2" required></label></div>
-<label class="profile-field age-field"><span>سن کودکان</span><input id="profileAges" inputmode="numeric" placeholder="مثلاً ۱۱، ۹"><small>فقط سن‌ها را با ویرگول جدا کن؛ این بخش برای شناخت ترکیب سنی خانواده است.</small></label>
+<div class="profile-grid two"><label class="profile-field"><span>بزرگسالان · ۱۸ سال به بالا</span><input id="profileAdults" type="number" min="0" max="20" value="2" required></label><label class="profile-field"><span>نوجوانان · ۱۲ تا ۱۷ سال</span><input id="profileTeens" type="number" min="0" max="20" value="0" required></label><label class="profile-field"><span>کودکان · ۶ تا ۱۱ سال</span><input id="profileChildren" type="number" min="0" max="20" value="2" required></label><label class="profile-field"><span>خردسالان · ۲ تا ۵ سال</span><input id="profileToddlers" type="number" min="0" max="20" value="0" required></label></div>
+<div class="member-assignment" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong>مجموع اعضا: <span id="totalMembersLabel">۴ نفر</span></strong><strong id="equivalentPortionLabel">معادل ۳٫۳ سهم بزرگسال</strong></div>
 </section>
 <section class="profile-section"><div class="section-title"><span>02</span><div><h3>حساسیت‌های غذایی</h3><p>هر موردی را که واقعاً برای یکی از اعضا وجود دارد انتخاب کن.</p></div></div>
 <div id="allergyChoices" class="choice-grid">
@@ -122,7 +122,7 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:#45a58a;box-sh
 <div><strong>غذاهای نامطلوب</strong><p>مواردی که ترجیح می‌دهید کمتر در برنامه باشند.</p><div id="dislikesChoices" class="mini-choice-grid"><label><input type="checkbox" value="بادمجان"> بادمجان</label><label><input type="checkbox" value="قارچ"> قارچ</label><label><input type="checkbox" value="ماهی"> ماهی</label><label><input type="checkbox" value="غذاهای تند"> غذای تند</label><label><input type="checkbox" value="غذاهای ترش"> غذای ترش</label><label><input type="checkbox" value="غذاهای گوشتی"> غذاهای گوشتی</label></div></div></div>
 <div class="profile-grid two"><label class="profile-field"><span>بودجه معمول غذا</span><select id="profileBudget"><option value="اقتصادی">اقتصادی</option><option value="متعادل" selected>متعادل</option><option value="آزاد">محدودیت خاصی نداریم</option></select></label><label class="profile-field"><span>زمان معمول آشپزی</span><select id="profileTime"><option value="کمتر از ۳۰ دقیقه">کمتر از ۳۰ دقیقه</option><option value="۳۰ تا ۶۰ دقیقه" selected>۳۰ تا ۶۰ دقیقه</option><option value="بیش از یک ساعت">بیش از یک ساعت</option></select></label></div>
 </section>
-<div class="profile-disclaimer">ⓘ انتخاب‌ها برای دسته‌بندی و شخصی‌سازی برنامه‌اند؛ این نسخه هنوز مواد دستورها را به‌طور خودکار با بیماری‌ها و حساسیت‌ها تطبیق نمی‌دهد. برای رژیم درمانی، نظر پزشک یا متخصص تغذیه ملاک است.</div>
+<div class="profile-disclaimer">ⓘ حساسیت‌های ثبت‌شده برای حذف غذاهایی که مواد حساسیت‌زا در دستور شناخته‌شده‌شان دیده می‌شود استفاده می‌شوند؛ این کار تضمین نبود آلودگی متقاطع یا مواد اعلام‌نشده نیست. برای حساسیت شدید، برچسب همه محصولات و روش آماده‌سازی را جداگانه بررسی کن. بیماری‌ها و رژیم‌های درمانی به‌صورت تشخیص پزشکی یا محاسبه درمانی خودکار اعمال نمی‌شوند.</div>
 <button class="btn profile-save" type="submit"><span>ذخیره تنظیمات خانواده</span><b>←</b></button>
 </form></article></div>
 <div class="modal" id="shoppingModal"><article class="dialog"><div class="dialogtop"><h2 id="shoppingTitle">لیست خرید ماهانه</h2><button class="close" id="shoppingClose">×</button></div><div id="shoppingBody"></div></article></div>
@@ -176,13 +176,55 @@ const eggBreakfastNames=['املت گوجه','املت قارچ و پنیر'];
 const eggBreakfastPool=eggBreakfastNames.map(n=>breakfastMenu.find(x=>x.name===n)).filter(Boolean);
 const nonEggBreakfastPool=breakfastMenu.filter(x=>!eggBreakfastNames.includes(x.name));
 function breakfastFor(n){return n%5===0?pick(eggBreakfastPool,Math.floor(n/5)):pick(nonEggBreakfastPool,n)}
+function normalizedFoodName(v){return String(v||'').normalize('NFC').replace(/[\u200c\s]+/g,'').replace(/ي/g,'ی').replace(/ك/g,'ک')}
+function foodRecipeText(food){
+ const r=detailedRecipes[food.name]||breakfastDetailedRecipes[food.name]||food;
+ return r&&Array.isArray(r.ingredients)?food.name+' '+r.ingredients.join(' '):'';
+}
+function isFoodCompatible(food,p){
+ if(!food||!p)return true;
+ const allergies=p.allergies||[],diet=p.diet||'بدون رژیم خاص',dislikes=p.dislikes||[];
+ const hasRecipe=!!(detailedRecipes[food.name]||breakfastDetailedRecipes[food.name]);
+ const text=foodRecipeText(food);
+ if(allergies.length&&!hasRecipe)return false; // دستور نامشخص را برای حساسیت، ایمن فرض نمی‌کنیم.
+ const tests={
+  'لبنیات':/شیر|ماست|پنیر|خامه|کشک|دوغ|کره|بستنی|بشامل/,
+  'تخم‌مرغ':/تخم.?مرغ|املت|کوکو|مایونز/,
+  'آجیل و مغزها':/گردو|بادام|پسته|فندق|بادام.?زمینی/,
+  'گلوتن و گندم':/نان|آرد گندم|پاستا|ماکارونی|لازانیا|رشته|سمبوسه|باگت|بلغور|جو پرک/,
+  'ماهی و غذاهای دریایی':/ماهی|میگو|تن ماهی|فیش.?اند.?چیپس|صدف/,
+  'سویا':/سویا/,
+  'کنجد':/کنجد|ارده/
+ };
+ for(const a of allergies){if(tests[a]&&tests[a].test(text))return false}
+ if(diet==='گیاه‌خواری'&&/گوشت|مرغ|ماهی|میگو|سوسیس|ژامبون|کباب|ماهیچه|تن ماهی/.test(text))return false;
+ if(diet==='بدون گلوتن'&&tests['گلوتن و گندم'].test(text))return false;
+ if(dislikes.includes('بادمجان')&&/بادمجان|میرزاقاسمی|یتیمچه|راتاتویی/.test(text))return false;
+ if(dislikes.includes('قارچ')&&/قارچ/.test(text))return false;
+ if(dislikes.includes('ماهی')&&/ماهی|میگو|فیش/.test(text))return false;
+ if(dislikes.includes('غذاهای تند')&&/بندری|کاری|فلفل قرمز/.test(text))return false;
+ if(dislikes.includes('غذاهای ترش')&&/ترش|غوره|لیموعمانی|آلو/.test(text))return false;
+ if(dislikes.includes('غذاهای گوشتی')&&/گوشت|ماهیچه|چرخ‌کرده|مرغ|ماهی/.test(text))return false;
+ return true;
+}
+function pickCompatible(pool,n,p){
+ const valid=pool.filter(x=>isFoodCompatible(x,p));
+ return valid.length?pick(valid,n):null;
+}
 function menuFor(m,d){
- const n=yearDayIndex(m,d),allowPremium=n%7===5;
- let lunch;
- if(allowPremium&&premiumLunchPool.length) lunch=pick(premiumLunchPool,Math.floor(n/7));
- else lunch=pick(affordableLunchPool,n);
- const dinner=dinnerFor(n);
- return [breakfastFor(n),lunch,dinner];
+ const n=yearDayIndex(m,d),p=householdProfile()||{},allowPremium=n%7===5&&p.budget!=='اقتصادی';
+ const breakfastPool=breakfastMenu.filter(x=>isFoodCompatible(x,p));
+ const eggPool=breakfastPool.filter(x=>eggBreakfastNames.includes(x.name));
+ const nonEggPool=breakfastPool.filter(x=>!eggBreakfastNames.includes(x.name));
+ const bfPool=n%5===0&&eggPool.length?eggPool:nonEggPool;
+ const bf=pickCompatible(bfPool.length?bfPool:breakfastPool,n,p)||{name:'صبحانه متناسب پیدا نشد',ingredients:[],steps:[],tip:'تنظیمات حساسیت یا رژیم را بررسی کن.',customNoRecipe:true};
+ const lunchPool=(allowPremium?premiumLunchPool:affordableLunchPool).filter(x=>isFoodCompatible(x,p));
+ const lunch=pickCompatible(lunchPool,n,p)||pickCompatible(affordableLunchPool,n,p)||{name:'ناهار متناسب پیدا نشد',ingredients:[],steps:[],tip:'تنظیمات حساسیت یا رژیم را بررسی کن.',customNoRecipe:true};
+ const categoryIndex=((n%dinnerCategoryPools.length)+dinnerCategoryPools.length)%dinnerCategoryPools.length;
+ const categoryPool=dinnerCategoryPools[categoryIndex].filter(x=>isFoodCompatible(x,p));
+ const allSafeDinners=lightDinnerPool.filter(x=>isFoodCompatible(x,p));
+ const dinner=pickCompatible(categoryPool.length?categoryPool:allSafeDinners,n,p)||{name:'شام متناسب پیدا نشد',ingredients:[],steps:[],tip:'برای این تنظیمات شام شناخته‌شده‌ای در فهرست نیست؛ تنظیمات را بازبینی کن.',customNoRecipe:true};
+ return [bf,lunch,dinner];
 }
 function menuAt(offset=0){let d=Number(day.value)+offset,m=Number(month.value);while(d>monthDays(m)){d-=monthDays(m);m=m%12+1}while(d<1){m=(m+10)%12+1;d+=monthDays(m)}return menuFor(m,d)}
 function overrides(){try{return JSON.parse(localStorage.getItem('sofrehchin_overrides')||'{}')}catch(e){return {}}}
@@ -212,7 +254,15 @@ function setMealChoice(index,type,name=''){
  render();
 }
 function householdProfile(){try{return JSON.parse(localStorage.getItem('sofrehchin_profile')||'null')}catch(e){return null}}
-function householdSize(){const p=householdProfile();return p&&Number(p.size)>0?Math.min(20,Number(p.size)):4}
+function familyStats(p=householdProfile()){
+ p=p||{};const adults=Math.max(0,Number(p.adults??2)||0),teens=Math.max(0,Number(p.teens)||0),kids=Math.max(0,Number(p.children??2)||0),toddlers=Math.max(0,Number(p.toddlers)||0);
+ const totalCount=adults+teens+kids+toddlers;
+ const adultEquivalent=adults+teens*.9+kids*.65+toddlers*.4;
+ return {adults,teens,kids,toddlers,totalCount,adultEquivalent:adultEquivalent||4};
+}
+function householdSize(){const p=householdProfile();return p?Math.max(1,Math.min(20,familyStats(p).totalCount||Number(p.size)||4)):4}
+function shoppingScaleFactor(){return familyStats().adultEquivalent/4}
+function faDigits(n){return Number(n).toLocaleString('fa-IR',{maximumFractionDigits:1})}
 function renderProfileNotice(){const p=householdProfile(),el=$('profileNotice');if(!p){el.style.display='none';return}const tags=[...(p.allergies||[]).map(x=>'حساسیت: '+x),...(p.conditions||[]).map(x=>'شرایط پزشکی: '+x)];if(p.allergyOther)tags.push('حساسیت دیگر: '+p.allergyOther);if(p.conditionOther)tags.push('شرایط دیگر: '+p.conditionOther);el.style.display=tags.length?'block':'none';el.innerHTML=tags.length?'<b>یادآوری پروفایل خانواده:</b> '+tags.map(escapeHTML).join('، ')+'<p style="margin:6px 0 0">این نسخه هنوز مواد هر دستور را به‌صورت خودکار با حساسیت‌ها یا بیماری‌ها تطبیق نمی‌دهد؛ پیش از پخت، ترکیبات را بررسی و رژیم درمانی را طبق نظر متخصص رعایت کن.</p>':''}
 function render(){
  let m=Number(month.value),d=Number(day.value),items=menuAt();
@@ -250,13 +300,13 @@ const breakfastDetailedRecipes={"نان و پنیر و گردو":{"ingredients":
 function scaledIngredientText(line,servings){if(servings===4)return line;const digits={'۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9','٫':'.'};return String(line).replace(/[۰-۹]+(?:[٫.][۰-۹]+)?/g,raw=>{const n=Number(raw.replace(/[۰-۹٫.]/g,c=>digits[c]||c));if(!Number.isFinite(n))return raw;const v=Math.round(n*servings/4*10)/10;return String(v).replace('.', '٫').replace(/[0-9]/g,c=>'۰۱۲۳۴۵۶۷۸۹'[Number(c)])})}
 function showRecipe(r,label){
  const d=label==='صبحانه'?(breakfastDetailedRecipes[r.name]||detailedRecipes[r.name]):(detailedRecipes[r.name]||breakfastDetailedRecipes[r.name]);
- const ingredients=(d?d.ingredients:r.ingredients).map(x=>scaledIngredientText(x,householdSize()));
+ const ingredients=(d?d.ingredients:r.ingredients).map(x=>scaledIngredientText(x,shoppingScaleFactor()*4));
  const steps=d?d.steps:r.steps;
  const tip=d?d.tip:r.tip;
  const time=d?d.time:"زمان تقریبی این غذا هنوز دقیق‌سازی نشده است.";
  const servings=d&&d.servings?d.servings:4;
  $('recipeTitle').textContent=label+' · '+r.name;
- $('recipeBody').innerHTML='<div class="tip"><b>مقدار مواد برای '+householdSize()+' نفر</b><p>مقادیر بر پایه دستور چهار نفره با تعداد اعضای خانواده تنظیم شده‌اند.</p></div><h3>مواد لازم</h3><ul>'+ingredients.map(x=>'<li>'+x+'</li>').join('')+'</ul><h3>زمان تقریبی</h3><p>'+time+'</p><h3>طرز تهیه، مرحله به مرحله</h3><ol>'+steps.map(x=>'<li style="margin-bottom:12px">'+x+'</li>').join('')+'</ol><div class="tip"><b>فوت‌وفن و نکته‌های مهم:</b> '+tip+'</div>'+(!d?'<p class="muted">دستور اختصاصی و اندازه‌گیری‌شدهٔ این غذا هنوز تکمیل نشده است؛ این نسخه را دستور قطعی خرید یا پخت در نظر نگیرید.</p>':'');
+ $('recipeBody').innerHTML='<div class="tip"><b>مقدار مواد برای '+householdSize()+' نفر</b><p>مقادیر بر پایه سهم تقریبی سنی خانواده (معادل '+faDigits(familyStats().adultEquivalent)+' سهم بزرگسال) تنظیم شده‌اند.</p></div><h3>مواد لازم</h3><ul>'+ingredients.map(x=>'<li>'+x+'</li>').join('')+'</ul><h3>زمان تقریبی</h3><p>'+time+'</p><h3>طرز تهیه، مرحله به مرحله</h3><ol>'+steps.map(x=>'<li style="margin-bottom:12px">'+x+'</li>').join('')+'</ol><div class="tip"><b>فوت‌وفن و نکته‌های مهم:</b> '+tip+'</div>'+(!d?'<p class="muted">دستور اختصاصی و اندازه‌گیری‌شدهٔ این غذا هنوز تکمیل نشده است؛ این نسخه را دستور قطعی خرید یا پخت در نظر نگیرید.</p>':'');
  $('modal').classList.add('open')
 }
 function renderReminder(){let tasks=[...new Set(menuAt(1).filter(Boolean).map(x=>x.prep).filter(Boolean))];$('reminderText').innerHTML=tasks.length?'<ul>'+tasks.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'برای غذاهای فردا پیش‌نیاز زمان‌بر خاصی نیست؛ مواد اولیه را بررسی کنید.'}
@@ -329,7 +379,7 @@ function parseRecipeIngredient(line){
  return out;
 }
 function collectShoppingForDays(m,dayList){
- const totals={},missingFoods=new Set(),unparsed=new Set(),foodCounts={},scale=householdSize()/4;
+ const totals={},missingFoods=new Set(),unparsed=new Set(),foodCounts={},scale=shoppingScaleFactor();
  dayList.forEach(d=>{
   effectiveMenu(m,d).forEach((food,mealIndex)=>{
    if(!food)return;
@@ -377,7 +427,7 @@ function renderShoppingList(title,dayList,mode){
  const eggNote=mode==='month'?'<p><b>جمع تخم‌مرغ کل ماه: '+fmt(eggTotal)+' عدد.</b> '+(eggTotal<=eggLimit?'این مقدار در محدوده برآورد متناسب با تعداد اعضای خانواده است.':'این مقدار از برآورد '+eggLimit+' عدد بیشتر است و بهتر است بررسی شود.')+'</p>':'';
  const foodsSummary=Object.entries(foodCounts).sort((a,b)=>a[0].localeCompare(b[0],'fa')).map(([name,count])=>name+' ('+count+' وعده)').join('، ');
  $('shoppingTitle').textContent=title;
- $('shoppingBody').innerHTML='<p>'+(mode==='month'?'فهرست مواد لازم برای تمام '+days+' روز ماه '+months[m-1]:'فهرست مواد لازم برای وعده‌های روز '+dayList[0]+' '+months[m-1])+'؛ برای خانواده '+householdSize()+' نفره. مقدارها متناسب با تعداد اعضا محاسبه شده‌اند. تیک بزن فقط چیزهایی را که باید بخری. بدون تیک یعنی در خانه موجود است.</p>'+eggNote+
+ $('shoppingBody').innerHTML='<p>'+(mode==='month'?'فهرست مواد لازم برای تمام '+days+' روز ماه '+months[m-1]:'فهرست مواد لازم برای وعده‌های روز '+dayList[0]+' '+months[m-1])+'؛ برای خانواده '+householdSize()+' نفره و معادل '+faDigits(familyStats().adultEquivalent)+' سهم بزرگسال. مقدارها بر اساس گروه سنی تخمین زده شده‌اند؛ تیک بزن فقط چیزهایی را که باید بخری. بدون تیک یعنی در خانه موجود است.</p>'+eggNote+
  '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button class="btn" id="shareShopping">اشتراک‌گذاری اقلام تیک‌خورده</button><button class="btn soft" id="checkAllShopping">تیک‌زدن همه</button><button class="btn soft" id="clearShoppingChecks">پاک‌کردن تیک‌ها</button></div>'+
  '<h3>موادی که باید بررسی کنی</h3>'+(rows.length?'<ul>'+rows.map((x,i)=>'<li style="margin:8px 0"><label><input type="checkbox" data-buy data-item="'+escapeHTML(x.name+': '+(x.low===x.high?fmt(x.low):fmt(x.low)+' تا '+fmt(x.high))+' '+x.unit)+'"> '+escapeHTML(x.name)+': <b>'+(x.low===x.high?fmt(x.low):fmt(x.low)+' تا '+fmt(x.high))+' '+x.unit+'</b></label></li>').join('')+'</ul>':'<p class="empty">برای این تاریخ قلم قابل محاسبه‌ای پیدا نشد.</p>')+
  (mode==='month'?'<h3>غذاهای برنامهٔ این ماه</h3>':'<h3>وعده‌های امروز</h3>')+'<p class="muted">'+(foodsSummary||'همه وعده‌ها حذف شده‌اند.')+'</p>'+
@@ -402,35 +452,44 @@ function renderHistory(){let s=saved(),ks=Object.keys(s).sort();$('history').inn
 function checkedValues(containerId){return [...document.querySelectorAll('#'+containerId+' input[type=checkbox]:checked')].map(x=>x.value)}
 function setCheckedValues(containerId,values){document.querySelectorAll('#'+containerId+' input[type=checkbox]').forEach(x=>x.checked=(values||[]).includes(x.value))}
 function familyMemberOptions(){
- const adults=Number($('profileAdults').value)||0,children=Number($('profileChildren').value)||0,ages=String($('profileAges').value||'').split(/[،,]/).map(x=>x.trim()).filter(Boolean);
- const opts=[{value:'همه اعضا',label:'همه اعضای خانواده'},{value:'بزرگسالان',label:'همه بزرگسالان'}];
- for(let i=1;i<=adults;i++)opts.push({value:'بزرگسال '+i,label:'بزرگسال '+i});
- for(let i=1;i<=children;i++)opts.push({value:'کودک '+i,label:'کودک '+i+(ages[i-1]?' · '+ages[i-1]+' ساله':'')});
+ const groups=[['بزرگسال',Number($('profileAdults').value)||0,'۱۸ سال به بالا'],['نوجوان',Number($('profileTeens').value)||0,'۱۲ تا ۱۷ سال'],['کودک',Number($('profileChildren').value)||0,'۶ تا ۱۱ سال'],['خردسال',Number($('profileToddlers').value)||0,'۲ تا ۵ سال']];
+ const opts=[{value:'همه اعضا',label:'همه اعضای خانواده'}];
+ groups.forEach(([name,count,age])=>{if(count)opts.push({value:name+'ان',label:'همه '+name+'ها'});for(let i=1;i<=count;i++)opts.push({value:name+' '+i,label:name+' '+i+' · '+age})});
  return opts;
 }
 function renderMemberOptions(id,selected=[]){
  const box=$(id);if(!box)return;
  box.innerHTML=familyMemberOptions().map(o=>'<label class="member-chip"><input type="checkbox" value="'+escapeHTML(o.value)+'" '+(selected.includes(o.value)?'checked':'')+'><span>'+escapeHTML(o.label)+'</span></label>').join('');
 }
+function updateFamilySummary(){
+ const a=Number($('profileAdults').value)||0,t=Number($('profileTeens').value)||0,k=Number($('profileChildren').value)||0,u=Number($('profileToddlers').value)||0;
+ const total=a+t+k+u,eq=a+t*.9+k*.65+u*.4;
+ $('totalMembersLabel').textContent=faDigits(total)+' نفر';
+ $('equivalentPortionLabel').textContent='معادل '+faDigits(eq)+' سهم بزرگسال';
+}
 function openProfile(){
- const p=householdProfile()||{};
- $('profileSize').value=p.size||4;$('profileAdults').value=p.adults??2;$('profileChildren').value=p.children??2;$('profileAges').value=p.ages||'';
+ const p=householdProfile()||{},ages=String(p.ages||'').split(/[،,]/).map(x=>Number(faNumber(x.trim()))).filter(Number.isFinite);
+ let teens=p.teens??ages.filter(x=>x>=12&&x<=17).length;
+ let toddlers=p.toddlers??ages.filter(x=>x>=2&&x<=5).length;
+ let kids=p.children??ages.filter(x=>x>=6&&x<=11).length;
+ if(p.children!==undefined&&p.teens===undefined&&p.toddlers===undefined){kids=Math.max(0,Number(p.children)-ages.filter(x=>x>=12||x<6).length)}
+ $('profileAdults').value=p.adults??2;$('profileTeens').value=teens;$('profileChildren').value=kids;$('profileToddlers').value=toddlers;
  $('profileDiet').value=p.diet||'بدون رژیم خاص';$('profileBudget').value=p.budget||'متعادل';$('profileTime').value=p.cookingTime||'۳۰ تا ۶۰ دقیقه';
  setCheckedValues('allergyChoices',p.allergies);setCheckedValues('conditionChoices',p.conditions);
  setCheckedValues('likesChoices',Array.isArray(p.likes)?p.likes:[]);setCheckedValues('dislikesChoices',Array.isArray(p.dislikes)?p.dislikes:[]);
  renderMemberOptions('allergyMembers',p.allergyMembers||((p.allergyWho||'')?[p.allergyWho]:[]));
  renderMemberOptions('conditionMembers',p.conditionMembers||((p.conditionWho||'')?[p.conditionWho]:[]));
- $('profileModal').classList.add('open');
+ updateFamilySummary();$('profileModal').classList.add('open');
 }
-['profileAdults','profileChildren','profileAges'].forEach(id=>$(id).addEventListener('change',()=>{
+['profileAdults','profileTeens','profileChildren','profileToddlers'].forEach(id=>$(id).addEventListener('input',()=>{
  const a=checkedValues('allergyMembers'),c=checkedValues('conditionMembers');
- renderMemberOptions('allergyMembers',a);renderMemberOptions('conditionMembers',c);
+ renderMemberOptions('allergyMembers',a);renderMemberOptions('conditionMembers',c);updateFamilySummary();
 }));
 $('profileForm').addEventListener('submit',e=>{
  e.preventDefault();
- const size=Number($('profileSize').value),adults=Number($('profileAdults').value),children=Number($('profileChildren').value);
- if(size<1||size>20||adults<0||children<0||adults+children!==size){alert('تعداد کل اعضا باید با مجموع بزرگسالان و کودکان برابر باشد.');return}
- const p={size,adults,children,ages:$('profileAges').value.replace(/[^0-9۰-۹،, ]/g,'').trim(),
+ const adults=Number($('profileAdults').value),teens=Number($('profileTeens').value),children=Number($('profileChildren').value),toddlers=Number($('profileToddlers').value),size=adults+teens+children+toddlers;
+ if(size<1||size>20||[adults,teens,children,toddlers].some(x=>!Number.isInteger(x)||x<0)){alert('مجموع اعضا باید بین ۱ تا ۲۰ نفر و تعداد هر گروه عدد صحیح و غیرمنفی باشد.');return}
+ const p={size,adults,teens,children,toddlers,
  allergies:checkedValues('allergyChoices'),allergyMembers:checkedValues('allergyMembers'),
  conditions:checkedValues('conditionChoices'),conditionMembers:checkedValues('conditionMembers'),
  diet:$('profileDiet').value,likes:checkedValues('likesChoices'),dislikes:checkedValues('dislikesChoices'),
