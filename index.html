@@ -449,15 +449,17 @@ function copyShoppingText(message){
 function renderShoppingList(title,dayList,mode){
  const m=Number(month.value),days=dayList.length,{totals,missingFoods,unparsed,foodCounts}=collectShoppingForDays(m,dayList);
  const rows=Object.values(totals).sort((a,b)=>a.name.localeCompare(b.name,'fa'));
+ const shoppingGroups=[['پروتئین و لبنیات',/گوشت|مرغ|ماهی|تن ماهی|میگو|تخم‌مرغ|شیر|پنیر|ماست|کشک|خامه|سوسیس|ژامبون/],['میوه و سبزیجات',/پیاز|سیب‌زمینی|گوجه|خیار|بادمجان|قارچ|سبزی|کاهو|فلفل|هویج|کدو|سیر|لیمو|آلو|ریحان|نعناع|ذرت|زیتون/],['حبوبات، غلات و خشکبار',/برنج|آرد|پاستا|ماکارونی|عدس|لوبیا|لپه|نخود|نان|گردو|کشمش|زرشک|جو|رشته/],['ادویه، روغن و چاشنی',/.*/]];
+ const groupedRows=shoppingGroups.map(([title,rx],i)=>({title,items:rows.filter(x=>i===shoppingGroups.length-1?!shoppingGroups.slice(0,-1).some(g=>g[1].test(x.name)):rx.test(x.name))})).filter(g=>g.items.length);
  const fmt=n=>Number(n.toFixed(1)).toLocaleString('fa-IR');
  const eggTotal=totals['تخم‌مرغ|عدد']?totals['تخم‌مرغ|عدد'].low:0;
- const eggLimit=10*householdSize();
+ const eggLimit=10*familyStats().adultEquivalent;
  const eggNote=mode==='month'?'<p><b>جمع تخم‌مرغ کل ماه: '+fmt(eggTotal)+' عدد.</b> '+(eggTotal<=eggLimit?'این مقدار در محدوده برآورد متناسب با تعداد اعضای خانواده است.':'این مقدار از برآورد '+eggLimit+' عدد بیشتر است و بهتر است بررسی شود.')+'</p>':'';
  const foodsSummary=Object.entries(foodCounts).sort((a,b)=>a[0].localeCompare(b[0],'fa')).map(([name,count])=>name+' ('+count+' وعده)').join('، ');
  $('shoppingTitle').textContent=title;
  $('shoppingBody').innerHTML='<p>'+(mode==='month'?'فهرست مواد لازم برای تمام '+days+' روز ماه '+months[m-1]:'فهرست مواد لازم برای وعده‌های روز '+dayList[0]+' '+months[m-1])+'؛ برای خانواده '+householdSize()+' نفره و معادل '+faDigits(familyStats().adultEquivalent)+' سهم بزرگسال. مقدارها بر اساس گروه سنی تخمین زده شده‌اند؛ تیک بزن فقط چیزهایی را که باید بخری. بدون تیک یعنی در خانه موجود است.</p>'+eggNote+
  '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button class="btn" id="shareShopping">اشتراک‌گذاری اقلام تیک‌خورده</button><button class="btn soft" id="checkAllShopping">تیک‌زدن همه</button><button class="btn soft" id="clearShoppingChecks">پاک‌کردن تیک‌ها</button></div>'+
- '<h3>موادی که باید بررسی کنی</h3>'+(rows.length?'<ul>'+rows.map((x,i)=>'<li style="margin:8px 0"><label><input type="checkbox" data-buy data-item="'+escapeHTML(x.name+': '+(x.low===x.high?fmt(x.low):fmt(x.low)+' تا '+fmt(x.high))+' '+x.unit)+'"> '+escapeHTML(x.name)+': <b>'+(x.low===x.high?fmt(x.low):fmt(x.low)+' تا '+fmt(x.high))+' '+x.unit+'</b></label></li>').join('')+'</ul>':'<p class="empty">برای این تاریخ قلم قابل محاسبه‌ای پیدا نشد.</p>')+
+ '<h3>مواد لازم به تفکیک گروه</h3>'+(rows.length?groupedRows.map(g=>'<h4 style="margin:14px 0 5px;color:var(--green)">'+g.title+'</h4><ul>'+g.items.map(x=>'<li style="margin:8px 0"><label><input type="checkbox" data-buy data-item="'+escapeHTML(x.name+': '+(x.low===x.high?fmt(x.low):fmt(x.low)+' تا '+fmt(x.high))+' '+x.unit)+'"> '+escapeHTML(x.name)+': <b>'+(x.low===x.high?fmt(x.low):fmt(x.low)+' تا '+fmt(x.high))+' '+x.unit+'</b></label></li>').join('')+'</ul>').join(''):'<p class="empty">برای این تاریخ قلم قابل محاسبه‌ای پیدا نشد.</p>')+
  (mode==='month'?'<h3>غذاهای برنامهٔ این ماه</h3>':'<h3>وعده‌های امروز</h3>')+'<p class="muted">'+(foodsSummary||'همه وعده‌ها حذف شده‌اند.')+'</p>'+
  '<div class="tip"><b>توجه:</b> '+(missingFoods.size?'برای '+missingFoods.size+' غذا دستور کامل یا مواد قابل محاسبه ثبت نشده است: '+Array.from(missingFoods).join('، ')+'. ':'')+(unparsed.size?'بعضی مواد مقدار یا واحد قابل‌خواندن نداشتند. ':'')+'اقلامی که تیک نمی‌زنی به‌عنوان موجود در خانه در نظر گرفته می‌شوند.</div>';
  $('shareShopping').addEventListener('click',shareCheckedShopping);
