@@ -227,6 +227,13 @@ function foodHealthCautions(food,p=householdProfile()||{}){
  if(c.includes('سایر'))out.push('شرایط پزشکی دیگر: سازگاری این غذا را با توصیه پزشک یا متخصص تغذیه بررسی کنید.');
  return [...new Set(out)];
 }
+function recipeDurationMinutes(food){
+ const r=detailedRecipes[food.name]||breakfastDetailedRecipes[food.name]||food,t=String(r.time||'');
+ const hour=t.match(/([۰-۹0-9]+(?:[٫.][۰-۹0-9]+)?)\s*ساعت/),minute=t.match(/([۰-۹0-9]+(?:[٫.][۰-۹0-9]+)?)\s*دقیقه/);
+ let total=0;if(hour)total+=Number(faNumber(hour[1]))*60;if(minute)total+=Number(faNumber(minute[1]));
+ if(!hour&&!minute){const m=t.match(/[۰-۹0-9]+/);if(m)total=Number(faNumber(m[0]))}
+ return total>0?total:null;
+}
 function personalizedPool(pool,p){
  let valid=pool.filter(x=>isFoodCompatible(x,p));
  const likes=p&&p.likes||[];
@@ -243,9 +250,9 @@ function personalizedPool(pool,p){
   if(patterns.length){const preferred=valid.filter(f=>patterns.some(rx=>rx.test(f.name+' '+(f.category||''))));if(preferred.length)valid=preferred}
  }
  const time=p&&p.cookingTime;
- if(time==='کمتر از ۳۰ دقیقه'){
-  const quick=valid.filter(f=>{const r=detailedRecipes[f.name]||breakfastDetailedRecipes[f.name];if(!r||!r.time)return false;const m=String(r.time).match(/[۰-۹0-9]+/);return m&&Number(faNumber(m[0]))<=30});
-  if(quick.length)valid=quick;
+ if(time){
+  const timed=valid.filter(f=>{const mins=recipeDurationMinutes(f);return mins!==null&&(time==='کمتر از ۳۰ دقیقه'?mins<=30:time==='۳۰ تا ۶۰ دقیقه'?mins>30&&mins<=60:mins>60)});
+  if(timed.length)valid=timed;
  }
  return valid;
 }
