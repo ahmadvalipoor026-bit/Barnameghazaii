@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#176b55"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="سفره‌چین"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./icon.svg"><title>سفره‌چین | برنامه غذایی خانواده</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#146b59"><meta name="description" content="برنامه غذایی روزانه خانواده، دستور پخت و فهرست خرید ماهانه و روزانه"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="سفره‌چین"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./icon.svg"><title>سفره‌چین | برنامه غذایی خانواده</title>
 <style>
 :root{--green:#176b55;--pale:#eaf4ee;--ink:#24382f;--muted:#718078;--line:#e2ebe4}
 *{box-sizing:border-box}body{margin:0;background:#f4f7f3;color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.85}.wrap{max-width:950px;margin:auto;padding:18px 14px 50px}.hero{background:linear-gradient(120deg,#145b49,#319273);color:white;padding:25px;border-radius:22px}.hero h1{margin:0;font-size:30px}.hero p{margin:5px 0 0}.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:16px;box-shadow:0 8px 25px #173e2810}.fields{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}.field label{display:block;color:var(--muted);font-size:13px;margin-bottom:5px}select{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:white;font:inherit}.btn{background:var(--green);color:white;border:0;border-radius:11px;padding:11px 18px;font:inherit;cursor:pointer}.soft{background:var(--pale);color:var(--green)}.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.head h2{margin:0}.meals{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:15px}.meal{border:1px solid var(--line);border-radius:15px;padding:15px}.tag{display:inline-block;background:var(--pale);color:var(--green);border-radius:20px;padding:2px 10px;font-size:12px}.meal h3{margin:8px 0 0}.muted{color:var(--muted);font-size:13px}.meal button{width:100%;margin-top:12px}.meal-choice-label{display:block;font-size:12px;color:var(--muted);margin-top:12px}.meal-choice,.custom-meal-name{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;margin-top:5px;font:inherit;background:white}.custom-meal{margin-top:8px}.reminder{background:#fff8e9;border-color:#f1dfb8}.reminder h3{margin:0;color:#855d1d}.history{display:flex;gap:8px;flex-wrap:wrap}.history button{border:0;border-radius:9px;padding:8px 12px;background:var(--pale);color:var(--green);cursor:pointer}.modal{display:none;position:fixed;inset:0;background:#10251dcc;z-index:5;align-items:center;justify-content:center;padding:15px}.modal.open{display:flex}.dialog{background:white;border-radius:18px;padding:20px;width:min(760px,100%);max-height:90vh;overflow:auto}.dialog li{padding-right:3px}.dialog ul,.dialog ol{padding-right:24px}.dialogtop{display:flex;justify-content:space-between;align-items:center}.dialogtop h2{margin:0}.close{border:0;border-radius:50%;width:36px;height:36px;font-size:22px}.dialog h3{color:var(--green);margin-bottom:5px}.tip{background:var(--pale);padding:12px;border-radius:12px}.empty{color:var(--muted);font-size:14px}.foot{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
@@ -91,11 +91,11 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:#45a58a;box-sh
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 /* Refined recipe and health guidance */
-.meal{position:relative;overflow:hidden}.meal:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:linear-gradient(180deg,var(--gold),var(--green2));opacity:.8}.meal .btn{margin-top:12px}.health-caution{margin:12px 0;padding:12px 14px;border:1px solid #f0dfb8;border-radius:14px;background:#fff9eb;color:#735a2d;font-size:12px;line-height:1.9}.health-caution ul{margin:5px 0 0;padding-right:18px}#profileNotice{border:1px solid #e8dfc7;background:#fffaf0;color:#6b5936}#recipeBody{line-height:2}#recipeBody h3{margin-top:22px}#recipeBody li{padding-right:3px}#installApp{min-height:44px}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #e7bd72;outline-offset:2px}@media(min-width:681px){.meals{gap:16px}.meal{padding:22px}}@media(max-width:680px){.history{gap:7px;flex-wrap:wrap}.history button{flex:1;min-width:88px}.meal{padding:15px}.health-caution{font-size:11px}}
+.meal{position:relative;overflow:hidden}.meal:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:linear-gradient(180deg,var(--gold),var(--green2));opacity:.8}.meal .btn{margin-top:12px}#connectionStatus{animation:panelIn .25s ease both}.health-caution{margin:12px 0;padding:12px 14px;border:1px solid #f0dfb8;border-radius:14px;background:#fff9eb;color:#735a2d;font-size:12px;line-height:1.9}.health-caution ul{margin:5px 0 0;padding-right:18px}#profileNotice{border:1px solid #e8dfc7;background:#fffaf0;color:#6b5936}#recipeBody{line-height:2}#recipeBody h3{margin-top:22px}#recipeBody li{padding-right:3px}#installApp{min-height:44px}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #e7bd72;outline-offset:2px}@media(min-width:681px){.meals{gap:16px}.meal{padding:22px}}@media(max-width:680px){.history{gap:7px;flex-wrap:wrap}.history button{flex:1;min-width:88px}.meal{padding:15px}.health-caution{font-size:11px}}
 
 </style></head>
 <body><main class="wrap">
-<header class="hero"><h1>سفره‌چین 🍲</h1><p>برنامه غذایی خلاقانه و متنوع برای خانواده</p><button class="btn soft" id="installApp" type="button" style="margin-top:12px">نصب سفره‌چین روی گوشی</button></header>
+<header class="hero"><h1>سفره‌چین 🍲</h1><p>برنامه غذایی خلاقانه و متنوع برای خانواده</p><button class="btn soft" id="installApp" type="button" style="margin-top:12px">نصب سفره‌چین روی گوشی</button><div id="connectionStatus" role="status" aria-live="polite" style="display:none;margin-top:12px;padding:8px 12px;border-radius:12px;background:#fff2d9;color:#735a2d;font-size:12px">اتصال اینترنت قطع است؛ اگر برنامه قبلاً بارگذاری شده باشد، بخش‌های ذخیره‌شده همچنان در دسترس‌اند.</div></header>
 <section class="panel"><div class="fields"><div class="field"><label for="month">ماه شمسی</label><select id="month"></select></div><div class="field"><label for="day">روز ماه</label><select id="day"></select></div><button class="btn" id="show">نمایش برنامه</button><button class="btn soft" id="editProfile" type="button">تنظیمات خانواده</button></div><div class="history" style="justify-content:space-between;margin-top:12px"><button type="button" id="previousDay">روز قبل ◂</button><button type="button" id="todayDay">امروز</button><button type="button" id="nextDay">▸ روز بعد</button></div><div style="margin-top:14px;display:flex;justify-content:center"><button class="btn" id="dailyShopping" style="min-width:160px">لیست خرید امروز</button><button class="btn" id="shopping" style="min-width:160px">لیست خرید ماه</button></div></section>
 <section class="panel"><div class="head"><div><div class="muted">برنامه غذایی</div><h2 id="dateHeading">برنامه روزانه</h2></div><button class="btn soft" id="save">ذخیره این روز</button></div><div class="meals" id="meals"></div><div id="profileNotice" class="tip" style="margin-top:14px;display:none"></div></section>
 <section class="panel reminder"><h3>⏰ یادآوری آماده‌سازی برای فردا</h3><div id="reminderText" class="empty">برای مشاهده یادآوری، تاریخ را انتخاب کنید.</div></section>
@@ -574,23 +574,28 @@ if(!householdProfile())openProfile();
 // نصب برنامه روی صفحه اصلی (PWA)
 let deferredInstallPrompt=null;
 const installAppButton=$('installApp');
+const alreadyInstalled=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+if(alreadyInstalled){installAppButton.textContent='سفره‌چین نصب شده ✓';installAppButton.disabled=true}
 window.addEventListener('beforeinstallprompt',event=>{
  event.preventDefault();
  deferredInstallPrompt=event;
- installAppButton.textContent='نصب سفره‌چین';
+ if(!alreadyInstalled)installAppButton.textContent='نصب سفره‌چین';
 });
 installAppButton.addEventListener('click',async()=>{
+ if(alreadyInstalled){return}
  if(deferredInstallPrompt){
-  deferredInstallPrompt.prompt();
-  await deferredInstallPrompt.userChoice;
+  try{deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice}catch(error){console.warn('Install prompt was not completed',error)}
   deferredInstallPrompt=null;
   installAppButton.textContent='نصب سفره‌چین روی گوشی';
  }else{
-  alert('برای نصب، منوی مرورگر را باز کن و گزینه «افزودن به صفحه اصلی» یا «Install app» را انتخاب کن. در آیفون: دکمه Share و سپس Add to Home Screen.');
+  alert('اندروید: منوی مرورگر را باز کن و «Install app» یا «افزودن به صفحه اصلی» را بزن. آیفون و آیپد: در Safari دکمه Share و سپس «Add to Home Screen» را انتخاب کن. نصب فقط در نشانی امن HTTPS فعال است.');
  }
 });
 window.addEventListener('appinstalled',()=>{installAppButton.textContent='سفره‌چین نصب شد ✓';installAppButton.disabled=true});
+const connectionStatus=$('connectionStatus');
+function updateConnectionStatus(){if(connectionStatus)connectionStatus.style.display=navigator.onLine?'none':'block'}
+window.addEventListener('online',updateConnectionStatus);window.addEventListener('offline',updateConnectionStatus);updateConnectionStatus();
 if('serviceWorker' in navigator){
- window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('Service worker registration failed',err)));
+ window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').then(reg=>reg.update().catch(()=>{})).catch(err=>console.warn('Service worker registration failed',err)));
 }
 </script></body></html>
