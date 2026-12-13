@@ -306,7 +306,13 @@ function familyStats(p=householdProfile()){
 function householdSize(){const p=householdProfile();return p?Math.max(1,Math.min(20,familyStats(p).totalCount||Number(p.size)||4)):4}
 function shoppingScaleFactor(){return familyStats().adultEquivalent/4}
 function faDigits(n){return Number(n).toLocaleString('fa-IR',{maximumFractionDigits:1})}
-function renderProfileNotice(){const p=householdProfile(),el=$('profileNotice');if(!p){el.style.display='none';return}const tags=[...(p.allergies||[]).map(x=>'حساسیت: '+x),...(p.conditions||[]).map(x=>'شرایط پزشکی: '+x)];el.style.display=tags.length?'block':'none';el.innerHTML=tags.length?'<b>یادآوری تنظیمات خانواده:</b> '+tags.map(escapeHTML).join('، ')+'<p style="margin:6px 0 0">حساسیت‌های ثبت‌شده حتی اگر مربوط به یک عضو باشند، برای غذای مشترک خانواده در کل برنامه اعمال می‌شوند تا وعده مشترک حاوی ماده شناخته‌شده نباشد. دستورهای ناقص در حالت حساسیت پیشنهاد نمی‌شوند. این بررسی ممکن است مواد پنهان یا آلودگی متقاطع را تشخیص ندهد. برای بیماری‌ها هشدارهای احتیاطی نمایش داده می‌شود، اما برنامه جایگزین رژیم درمانی یا نظر پزشک نیست.</p>':''}
+function renderProfileNotice(){
+ const p=householdProfile(),el=$('profileNotice');if(!p){el.style.display='none';return}
+ const memberTags=(p.members||[]).filter(m=>(m.allergies||[]).length||(m.conditions||[]).length).map(m=>m.key+' — '+[...(m.allergies||[]).map(x=>'حساسیت: '+x),...(m.conditions||[]).map(x=>'شرایط: '+x)].join('، '));
+ const tags=memberTags.length?memberTags:[...(p.allergies||[]).map(x=>'حساسیت: '+x),...(p.conditions||[]).map(x=>'شرایط پزشکی: '+x)];
+ el.style.display=tags.length?'block':'none';
+ el.innerHTML=tags.length?'<b>یادآوری تنظیمات اعضای خانواده:</b><ul style="margin:6px 0;padding-right:20px">'+tags.map(x=>'<li>'+escapeHTML(x)+'</li>').join('')+'</ul><p style="margin:6px 0 0">اگر حتی یک عضو حساسیت داشته باشد، غذای مشترک خانواده از نظر آن ماده محدود می‌شود. دستورهای ناقص در حالت حساسیت پیشنهاد نمی‌شوند. این بررسی ممکن است مواد پنهان یا آلودگی متقاطع را تشخیص ندهد. برای بیماری‌ها هشدارهای احتیاطی نمایش داده می‌شود، اما برنامه جایگزین رژیم درمانی یا نظر پزشک نیست.</p>':'';
+}
 function render(){
  let m=Number(month.value),d=Number(day.value),items=menuAt();
  $('dateHeading').textContent=months[m-1]+'، روز '+d;
