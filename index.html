@@ -243,7 +243,11 @@ function personalizedPool(pool,p){
    ['غذاهای گیاهی',/بادمجان|قارچ|یتیمچه|راتاتویی|عدسی|دال عدس|لوبیا|آش|سبزی|کشک/]
   ];
   const patterns=rules.filter(([label])=>likes.includes(label)).map(x=>x[1]);
-  if(patterns.length){const preferred=valid.filter(f=>patterns.some(rx=>rx.test(f.name+' '+(f.category||''))));if(preferred.length)valid=preferred}
+  if(patterns.length){
+   // علاقه‌ها فقط اولویت انتخاب هستند؛ نباید بقیه غذاهای مجاز را از چرخه حذف کنند.
+   const preferred=valid.filter(f=>patterns.some(rx=>rx.test(f.name+' '+(f.category||''))));
+   if(preferred.length){const preferredSet=new Set(preferred.map(f=>f.name));valid=[...preferred,...valid.filter(f=>!preferredSet.has(f.name))]}
+  }
  }
  const time=p&&p.cookingTime;
  if(time){
