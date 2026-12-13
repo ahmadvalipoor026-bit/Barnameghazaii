@@ -91,7 +91,8 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:#45a58a;box-sh
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 /* Refined recipe and health guidance */
-.meal{position:relative;overflow:hidden}.meal:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:linear-gradient(180deg,var(--gold),var(--green2));opacity:.8}.meal .btn{margin-top:12px}#connectionStatus{animation:panelIn .25s ease both}.health-caution{margin:12px 0;padding:12px 14px;border:1px solid #f0dfb8;border-radius:14px;background:#fff9eb;color:#735a2d;font-size:12px;line-height:1.9}.health-caution ul{margin:5px 0 0;padding-right:18px}#profileNotice{border:1px solid #e8dfc7;background:#fffaf0;color:#6b5936}#recipeBody{line-height:2}#recipeBody h3{margin-top:22px}#recipeBody li{padding-right:3px}#installApp{min-height:44px}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #e7bd72;outline-offset:2px}@media(min-width:681px){.meals{gap:16px}.meal{padding:22px}}@media(max-width:680px){.history{gap:7px;flex-wrap:wrap}.history button{flex:1;min-width:88px}.meal{padding:15px}.health-caution{font-size:11px}}
+.meal{position:relative;overflow:hidden}.meal:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:linear-gradient(180deg,var(--gold),var(--green2));opacity:.8}.meal .btn{margin-top:12px}#connectionStatus{animation:panelIn .25s ease both}.member-profile-list{display:grid;gap:12px}.member-profile-card{padding:15px;border:1px solid #e3ece6;border-radius:17px;background:linear-gradient(145deg,#fff,#f8fbf8)}.member-profile-heading{display:flex;align-items:center;gap:10px;margin-bottom:12px}.member-number{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:#e6f3eb;color:#176b55;font-weight:800}.member-profile-columns{display:grid;grid-template-columns:1fr 1fr;gap:14px}.member-profile-columns strong{display:block;font-size:12px;margin-bottom:8px;color:#476259}.member-option-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.member-option{display:flex;align-items:center;gap:6px;padding:7px 8px;border:1px solid #e8efeb;border-radius:10px;background:#fff;font-size:11px}.member-option input{accent-color:#176b55;width:15px;height:15px;flex-shrink:0}@media(max-width:680px){.member-profile-columns{grid-template-columns:1fr;gap:10px}.member-profile-card{padding:12px}}
+.health-caution{margin:12px 0;padding:12px 14px;border:1px solid #f0dfb8;border-radius:14px;background:#fff9eb;color:#735a2d;font-size:12px;line-height:1.9}.health-caution ul{margin:5px 0 0;padding-right:18px}#profileNotice{border:1px solid #e8dfc7;background:#fffaf0;color:#6b5936}#recipeBody{line-height:2}#recipeBody h3{margin-top:22px}#recipeBody li{padding-right:3px}#installApp{min-height:44px}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #e7bd72;outline-offset:2px}@media(min-width:681px){.meals{gap:16px}.meal{padding:22px}}@media(max-width:680px){.history{gap:7px;flex-wrap:wrap}.history button{flex:1;min-width:88px}.meal{padding:15px}.health-caution{font-size:11px}}
 
 </style></head>
 <body><main class="wrap">
@@ -109,15 +110,8 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:#45a58a;box-sh
 <div class="profile-grid two"><label class="profile-field"><span>بزرگسالان · ۱۸ سال به بالا</span><input id="profileAdults" type="number" min="0" max="20" value="2" required></label><label class="profile-field"><span>نوجوانان · ۱۲ تا ۱۷ سال</span><input id="profileTeens" type="number" min="0" max="20" value="0" required></label><label class="profile-field"><span>کودکان · ۶ تا ۱۱ سال</span><input id="profileChildren" type="number" min="0" max="20" value="2" required></label><label class="profile-field"><span>خردسالان · ۲ تا ۵ سال</span><input id="profileToddlers" type="number" min="0" max="20" value="0" required></label></div>
 <div class="member-assignment" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong>مجموع اعضا: <span id="totalMembersLabel">۴ نفر</span></strong><strong id="equivalentPortionLabel">معادل ۳٫۳ سهم بزرگسال</strong></div>
 </section>
-<section class="profile-section"><div class="section-title"><span>02</span><div><h3>حساسیت‌های غذایی</h3><p>هر موردی را که واقعاً برای یکی از اعضا وجود دارد انتخاب کن.</p></div></div>
-<div id="allergyChoices" class="choice-grid">
-<label class="choice"><input type="checkbox" value="لبنیات"><span>🥛</span> لبنیات</label><label class="choice"><input type="checkbox" value="تخم‌مرغ"><span>🥚</span> تخم‌مرغ</label><label class="choice"><input type="checkbox" value="آجیل و مغزها"><span>🥜</span> آجیل و مغزها</label><label class="choice"><input type="checkbox" value="گلوتن و گندم"><span>🌾</span> گلوتن و گندم</label><label class="choice"><input type="checkbox" value="ماهی و غذاهای دریایی"><span>🐟</span> ماهی و دریایی</label><label class="choice"><input type="checkbox" value="سویا"><span>🫘</span> سویا</label><label class="choice"><input type="checkbox" value="کنجد"><span>🌱</span> کنجد</label><label class="choice"><input type="checkbox" value="سایر"><span>＋</span> سایر / نامشخص</label>
-</div><div class="member-assignment"><strong>این حساسیت‌ها مربوط به چه کسانی است؟</strong><p>برای هر مورد، افراد مربوط را انتخاب کن.</p><div id="allergyMembers" class="member-checks"></div></div>
-</section>
-<section class="profile-section"><div class="section-title"><span>03</span><div><h3>شرایط پزشکی</h3><p>فقط موارد تشخیص‌داده‌شده را علامت بزن.</p></div></div>
-<div id="conditionChoices" class="choice-grid">
-<label class="choice"><input type="checkbox" value="دیابت"><span>🩸</span> دیابت</label><label class="choice"><input type="checkbox" value="فشار خون بالا"><span>💓</span> فشار خون</label><label class="choice"><input type="checkbox" value="بیماری کلیوی"><span>🩺</span> بیماری کلیوی</label><label class="choice"><input type="checkbox" value="چربی خون بالا"><span>🫀</span> چربی خون</label><label class="choice"><input type="checkbox" value="بیماری قلبی"><span>❤️</span> بیماری قلبی</label><label class="choice"><input type="checkbox" value="سلیاک"><span>🌾</span> سلیاک</label><label class="choice"><input type="checkbox" value="ریفلاکس یا مشکلات گوارشی"><span>🍵</span> مشکلات گوارشی</label><label class="choice"><input type="checkbox" value="سایر"><span>＋</span> سایر / نامشخص</label>
-</div><div class="member-assignment"><strong>این شرایط مربوط به چه کسانی است؟</strong><p>اعضای مرتبط را انتخاب کن.</p><div id="conditionMembers" class="member-checks"></div></div>
+<section class="profile-section"><div class="section-title"><span>02</span><div><h3>پرونده جداگانه هر عضو</h3><p>برای هر نفر، حساسیت‌ها و شرایط پزشکی خودش را جداگانه ثبت کن. اگر غذایی برای یک عضو حساسیت‌زا باشد، از برنامه مشترک خانواده کنار گذاشته می‌شود.</p></div></div>
+<div id="memberProfiles" class="member-profile-list"></div>
 </section>
 <section class="profile-section"><div class="section-title"><span>04</span><div><h3>سلیقه و سبک غذا</h3><p>به‌جای توضیح نوشتاری، از گزینه‌های مشخص استفاده کن.</p></div></div>
 <label class="profile-field"><span>الگوی غذایی</span><select id="profileDiet"><option value="بدون رژیم خاص">بدون رژیم خاص</option><option>کم‌نمک</option><option>کم‌قند</option><option>گیاه‌خواری</option><option>بدون گلوتن</option><option>کاهش وزن</option><option>افزایش وزن</option><option>رژیم تجویزشده توسط متخصص</option></select></label>
@@ -510,15 +504,30 @@ function save(){let s=saved(),k=String(month.value).padStart(2,'0')+'-'+String(d
 function renderHistory(){let s=saved(),ks=Object.keys(s).sort();$('history').innerHTML=ks.length?ks.map(k=>'<button data-day="'+k+'">'+months[s[k].m-1]+' '+s[k].d+' · '+s[k].foods[1]+'</button>').join(''):'<span class="empty">هنوز روزی ذخیره نشده است.</span>';document.querySelectorAll('[data-day]').forEach(b=>b.addEventListener('click',()=>{let [m,d]=b.dataset.day.split('-').map(Number);month.value=String(m);fillDays();day.value=String(d);render();window.scrollTo({top:0,behavior:'smooth'})}))}
 function checkedValues(containerId){return [...document.querySelectorAll('#'+containerId+' input[type=checkbox]:checked')].map(x=>x.value)}
 function setCheckedValues(containerId,values){document.querySelectorAll('#'+containerId+' input[type=checkbox]').forEach(x=>x.checked=(values||[]).includes(x.value))}
-function familyMemberOptions(){
+const profileAllergies=['لبنیات','تخم‌مرغ','آجیل و مغزها','گلوتن و گندم','ماهی و غذاهای دریایی','سویا','کنجد','سایر'];
+const profileConditions=['دیابت','فشار خون بالا','بیماری کلیوی','چربی خون بالا','بیماری قلبی','سلیاک','ریفلاکس یا مشکلات گوارشی','سایر'];
+function currentFamilyMembers(){
  const groups=[['بزرگسال',Number($('profileAdults').value)||0,'۱۸ سال به بالا'],['نوجوان',Number($('profileTeens').value)||0,'۱۲ تا ۱۷ سال'],['کودک',Number($('profileChildren').value)||0,'۶ تا ۱۱ سال'],['خردسال',Number($('profileToddlers').value)||0,'۲ تا ۵ سال']];
- const opts=[{value:'همه اعضا',label:'همه اعضای خانواده'}];
- groups.forEach(([name,count,age])=>{if(count)opts.push({value:name+'ان',label:'همه '+name+'ها'});for(let i=1;i<=count;i++)opts.push({value:name+' '+i,label:name+' '+i+' · '+age})});
- return opts;
+ const out=[];groups.forEach(([group,count,age])=>{for(let i=1;i<=count;i++)out.push({key:group+' '+i,label:group+' '+i+' · '+age})});return out;
 }
-function renderMemberOptions(id,selected=[]){
- const box=$(id);if(!box)return;
- box.innerHTML=familyMemberOptions().map(o=>'<label class="member-chip"><input type="checkbox" value="'+escapeHTML(o.value)+'" '+(selected.includes(o.value)?'checked':'')+'><span>'+escapeHTML(o.label)+'</span></label>').join('');
+function renderMemberProfiles(saved=[]){
+ const box=$('memberProfiles');if(!box)return;
+ const old=new Map((saved||[]).map(m=>[m.key,m]));
+ box.innerHTML=currentFamilyMembers().map((member,index)=>{
+  const data=old.get(member.key)||{},all=data.allergies||[],conditions=data.conditions||[];
+  const allergyHtml=profileAllergies.map((x,i)=>'<label class="member-option"><input type="checkbox" data-member-allergy value="'+escapeHTML(x)+'" '+(all.includes(x)?'checked':'')+'><span>'+escapeHTML(x)+'</span></label>').join('');
+  const conditionHtml=profileConditions.map((x,i)=>'<label class="member-option"><input type="checkbox" data-member-condition value="'+escapeHTML(x)+'" '+(conditions.includes(x)?'checked':'')+'><span>'+escapeHTML(x)+'</span></label>').join('');
+  return '<article class="member-profile-card" data-member="'+escapeHTML(member.key)+'"><div class="member-profile-heading"><span class="member-number">'+faDigits(index+1)+'</span><b>'+escapeHTML(member.label)+'</b></div><div class="member-profile-columns"><div><strong>حساسیت‌های غذایی</strong><div class="member-option-grid">'+allergyHtml+'</div></div><div><strong>شرایط پزشکی تشخیص‌داده‌شده</strong><div class="member-option-grid">'+conditionHtml+'</div></div></div></article>';
+ }).join('')||'<p class="empty">ابتدا تعداد اعضای خانواده را در بخش بالا مشخص کن.</p>';
+}
+function readMemberProfiles(){
+ return [...document.querySelectorAll('.member-profile-card')].map(card=>({key:card.dataset.member,allergies:[...card.querySelectorAll('[data-member-allergy]:checked')].map(x=>x.value),conditions:[...card.querySelectorAll('[data-member-condition]:checked')].map(x=>x.value)}));
+}
+function migrateLegacyMembers(p){
+ const current=currentFamilyMembers(),stored=Array.isArray(p.members)?p.members:null;if(stored)return stored;
+ const oldAll=p.allergies||[],oldConditions=p.conditions||[],allWho=p.allergyMembers||[],conditionWho=p.conditionMembers||[];
+ const applies=(member,selected)=>!selected.length||selected.includes('همه اعضا')||selected.includes(member.key)||selected.includes(member.key.split(' ')[0]+'ان');
+ return current.map(member=>({key:member.key,allergies:applies(member,allWho)?oldAll:[],conditions:applies(member,conditionWho)?oldConditions:[]}));
 }
 function updateFamilySummary(){
  const a=Number($('profileAdults').value)||0,t=Number($('profileTeens').value)||0,k=Number($('profileChildren').value)||0,u=Number($('profileToddlers').value)||0;
@@ -534,23 +543,21 @@ function openProfile(){
  if(p.children!==undefined&&p.teens===undefined&&p.toddlers===undefined){kids=Math.max(0,Number(p.children)-ages.filter(x=>x>=12||x<6).length)}
  $('profileAdults').value=p.adults??2;$('profileTeens').value=teens;$('profileChildren').value=kids;$('profileToddlers').value=toddlers;
  $('profileDiet').value=p.diet||'بدون رژیم خاص';$('profileBudget').value=p.budget||'متعادل';$('profileTime').value=p.cookingTime||'۳۰ تا ۶۰ دقیقه';
- setCheckedValues('allergyChoices',p.allergies);setCheckedValues('conditionChoices',p.conditions);
  setCheckedValues('likesChoices',Array.isArray(p.likes)?p.likes:[]);setCheckedValues('dislikesChoices',Array.isArray(p.dislikes)?p.dislikes:[]);
- renderMemberOptions('allergyMembers',p.allergyMembers||((p.allergyWho||'')?[p.allergyWho]:[]));
- renderMemberOptions('conditionMembers',p.conditionMembers||((p.conditionWho||'')?[p.conditionWho]:[]));
+ renderMemberProfiles(migrateLegacyMembers(p));
  updateFamilySummary();$('profileModal').classList.add('open');
 }
 ['profileAdults','profileTeens','profileChildren','profileToddlers'].forEach(id=>$(id).addEventListener('input',()=>{
- const a=checkedValues('allergyMembers'),c=checkedValues('conditionMembers');
- renderMemberOptions('allergyMembers',a);renderMemberOptions('conditionMembers',c);updateFamilySummary();
+ const saved=readMemberProfiles();renderMemberProfiles(saved);updateFamilySummary();
 }));
 $('profileForm').addEventListener('submit',e=>{
  e.preventDefault();
  const adults=Number($('profileAdults').value),teens=Number($('profileTeens').value),children=Number($('profileChildren').value),toddlers=Number($('profileToddlers').value),size=adults+teens+children+toddlers;
  if(size<1||size>20||[adults,teens,children,toddlers].some(x=>!Number.isInteger(x)||x<0)){alert('مجموع اعضا باید بین ۱ تا ۲۰ نفر و تعداد هر گروه عدد صحیح و غیرمنفی باشد.');return}
- const p={size,adults,teens,children,toddlers,
- allergies:checkedValues('allergyChoices'),allergyMembers:checkedValues('allergyMembers'),
- conditions:checkedValues('conditionChoices'),conditionMembers:checkedValues('conditionMembers'),
+ const members=readMemberProfiles(),allergies=[...new Set(members.flatMap(x=>x.allergies))],conditions=[...new Set(members.flatMap(x=>x.conditions))];
+ const p={size,adults,teens,children,toddlers,members,allergies,
+ allergyMembers:members.filter(x=>x.allergies.length).map(x=>x.key),
+ conditions,conditionMembers:members.filter(x=>x.conditions.length).map(x=>x.key),
  diet:$('profileDiet').value,likes:checkedValues('likesChoices'),dislikes:checkedValues('dislikesChoices'),
  budget:$('profileBudget').value,cookingTime:$('profileTime').value,updatedAt:new Date().toISOString()};
  localStorage.setItem('sofrehchin_profile',JSON.stringify(p));
