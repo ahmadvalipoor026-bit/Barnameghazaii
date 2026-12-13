@@ -2,21 +2,35 @@
   "id": "./",
   "name": "سفره‌چین | برنامه غذایی خانواده",
   "short_name": "سفره‌چین",
-  "description": "برنامه غذایی روزانه و لیست خرید خانواده",
+  "description": "برنامه غذایی روزانه، دستور پخت و فهرست خرید خانواده؛ قابل استفاده پس از بارگذاری اولیه به‌صورت آفلاین.",
   "lang": "fa",
   "dir": "rtl",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "portrait",
   "background_color": "#f5f8f6",
   "theme_color": "#146b59",
+  "categories": [
+    "food",
+    "lifestyle"
+  ],
   "icons": [
     {
       "src": "./icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
     }
   ]
 }
