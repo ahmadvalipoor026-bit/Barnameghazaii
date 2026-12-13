@@ -90,6 +90,9 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:#45a58a;box-sh
  .section-title h3{font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+/* Refined recipe and health guidance */
+.meal{position:relative;overflow:hidden}.meal:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:linear-gradient(180deg,var(--gold),var(--green2));opacity:.8}.meal .btn{margin-top:12px}.health-caution{margin:12px 0;padding:12px 14px;border:1px solid #f0dfb8;border-radius:14px;background:#fff9eb;color:#735a2d;font-size:12px;line-height:1.9}.health-caution ul{margin:5px 0 0;padding-right:18px}#profileNotice{border:1px solid #e8dfc7;background:#fffaf0;color:#6b5936}#recipeBody{line-height:2}#recipeBody h3{margin-top:22px}#recipeBody li{padding-right:3px}#installApp{min-height:44px}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #e7bd72;outline-offset:2px}@media(min-width:681px){.meals{gap:16px}.meal{padding:22px}}@media(max-width:680px){.history{gap:7px;flex-wrap:wrap}.history button{flex:1;min-width:88px}.meal{padding:15px}.health-caution{font-size:11px}}
+
 </style></head>
 <body><main class="wrap">
 <header class="hero"><h1>سفره‌چین 🍲</h1><p>برنامه غذایی خلاقانه و متنوع برای خانواده</p><button class="btn soft" id="installApp" type="button" style="margin-top:12px">نصب سفره‌چین روی گوشی</button></header>
@@ -190,15 +193,16 @@ function isFoodCompatible(food,p){
  const tests={
   'لبنیات':/شیر|ماست|پنیر|خامه|کشک|دوغ|کره|بستنی|بشامل/,
   'تخم‌مرغ':/تخم.?مرغ|املت|کوکو|مایونز/,
-  'آجیل و مغزها':/گردو|بادام|پسته|فندق|بادام.?زمینی/,
-  'گلوتن و گندم':/نان|آرد گندم|پاستا|ماکارونی|لازانیا|رشته|سمبوسه|باگت|بلغور|جو پرک/,
+  'آجیل و مغزها':/گردو|بادام|پسته|فندق|بادام.?زمینی|خلال بادام|کره بادام‌زمینی/,
+  'گلوتن و گندم':/نان|خمیر|آرد(?! نخودچی)|پاستا|ماکارونی|لازانیا|رشته|سمبوسه|باگت|بلغور|جو(?: پرک)?|پودر سوخاری|نان تست|تورتیلا|تاکو/,
   'ماهی و غذاهای دریایی':/ماهی|میگو|تن ماهی|فیش.?اند.?چیپس|صدف/,
   'سویا':/سویا/,
   'کنجد':/کنجد|ارده/
  };
  for(const a of allergies){if(tests[a]&&tests[a].test(text))return false}
- if(diet==='گیاه‌خواری'&&/گوشت|مرغ|ماهی|میگو|سوسیس|ژامبون|کباب|ماهیچه|تن ماهی/.test(text))return false;
- if(diet==='بدون گلوتن'&&tests['گلوتن و گندم'].test(text))return false;
+ if(diet==='گیاه‌خواری'&&/گوشت|مرغ|ماهی|میگو|سوسیس|ژامبون|کباب|ماهیچه|تن ماهی|ژلاتین/.test(text))return false;
+ if(diet==='کم‌قند'&&/شکر|عسل|شیره|شربت|فرنی شیرین|خرما|کشمش/.test(text))return false;
+ if((diet==='بدون گلوتن'||(p.conditions||[]).includes('سلیاک'))&&tests['گلوتن و گندم'].test(text))return false;
  if(dislikes.includes('بادمجان')&&/بادمجان|میرزاقاسمی|یتیمچه|راتاتویی/.test(text))return false;
  if(dislikes.includes('قارچ')&&/قارچ/.test(text))return false;
  if(dislikes.includes('ماهی')&&/ماهی|میگو|فیش/.test(text))return false;
@@ -206,6 +210,18 @@ function isFoodCompatible(food,p){
  if(dislikes.includes('غذاهای ترش')&&/ترش|غوره|لیموعمانی|آلو/.test(text))return false;
  if(dislikes.includes('غذاهای گوشتی')&&/گوشت|ماهیچه|چرخ‌کرده|مرغ|ماهی/.test(text))return false;
  return true;
+}
+function foodHealthCautions(food,p=householdProfile()||{}){
+ if(!food||!p||!Array.isArray(p.conditions))return [];
+ const text=foodRecipeText(food),c=p.conditions,out=[];
+ if(c.includes('دیابت')&&/شکر|عسل|شیره|شربت|خرما|کشمش|برنج|نان|پاستا|ماکارونی|سیب‌زمینی|آرد/.test(text))out.push('دیابت: سهم نان، برنج، پاستا و مواد شیرین را مطابق برنامه درمانی فرد تنظیم کنید؛ این غذا به‌طور خودکار کم‌کربوهیدرات نیست.');
+ if((c.includes('فشار خون بالا')||c.includes('بیماری قلبی'))&&/سوسیس|ژامبون|پپرونی|هات‌داگ|کنسرو|سس سویا|خیارشور|پنیر|نمک|رب گوجه/.test(text))out.push('فشار خون/قلب: سدیم سوسیس، پنیر، ترشی و سس‌های آماده می‌تواند بالا باشد؛ برچسب محصول را بررسی و نمک افزوده را محدود کنید.');
+ if(c.includes('چربی خون بالا')&&/خامه|کره|سرخ|روغن|گوشت گوسفند|گوشت گوساله|سوسیس|پنیر/.test(text))out.push('چربی خون: مقدار چربی اشباع و روش سرخ‌کردن را با برنامه غذایی تجویزشده تطبیق دهید.');
+ if(c.includes('بیماری کلیوی'))out.push('بیماری کلیوی: مقدار پروتئین، سدیم، پتاسیم و فسفر باید متناسب با مرحله بیماری و آزمایش‌ها تنظیم شود؛ این برنامه قادر به تعیین ایمنی این وعده برای کلیه نیست.');
+ if(c.includes('ریفلاکس یا مشکلات گوارشی')&&/فلفل|کاری|سرخ|رب گوجه|گوجه|آب‌لیمو|لیموعمانی|غوره|سیر/.test(text))out.push('ریفلاکس/گوارش: ادویه تند، غذاهای چرب و مواد اسیدی ممکن است برای بعضی افراد محرک باشند؛ واکنش فردی را در نظر بگیرید.');
+ if(c.includes('سلیاک'))out.push('سلیاک: فقط مواد اولیه کافی نیست؛ از آلودگی متقاطع و تماس با آرد یا سطوح مشترک نیز جلوگیری کنید.');
+ if(c.includes('سایر'))out.push('شرایط پزشکی دیگر: سازگاری این غذا را با توصیه پزشک یا متخصص تغذیه بررسی کنید.');
+ return [...new Set(out)];
 }
 function personalizedPool(pool,p){
  let valid=pool.filter(x=>isFoodCompatible(x,p));
@@ -285,7 +301,7 @@ function familyStats(p=householdProfile()){
 function householdSize(){const p=householdProfile();return p?Math.max(1,Math.min(20,familyStats(p).totalCount||Number(p.size)||4)):4}
 function shoppingScaleFactor(){return familyStats().adultEquivalent/4}
 function faDigits(n){return Number(n).toLocaleString('fa-IR',{maximumFractionDigits:1})}
-function renderProfileNotice(){const p=householdProfile(),el=$('profileNotice');if(!p){el.style.display='none';return}const tags=[...(p.allergies||[]).map(x=>'حساسیت: '+x),...(p.conditions||[]).map(x=>'شرایط پزشکی: '+x)];el.style.display=tags.length?'block':'none';el.innerHTML=tags.length?'<b>یادآوری تنظیمات خانواده:</b> '+tags.map(escapeHTML).join('، ')+'<p style="margin:6px 0 0">غذاهای دارای مواد حساسیت‌زای شناخته‌شده در دستورهای موجود از پیشنهادها کنار گذاشته می‌شوند؛ دستورهای ناقص نیز در این حالت پیشنهاد نمی‌شوند. این بررسی جایگزین کنترل برچسب محصولات، آلودگی متقاطع یا توصیه پزشک نیست. بیماری‌ها و رژیم درمانی به‌صورت خودکار درمان یا تنظیم پزشکی نمی‌شوند.</p>':''}
+function renderProfileNotice(){const p=householdProfile(),el=$('profileNotice');if(!p){el.style.display='none';return}const tags=[...(p.allergies||[]).map(x=>'حساسیت: '+x),...(p.conditions||[]).map(x=>'شرایط پزشکی: '+x)];el.style.display=tags.length?'block':'none';el.innerHTML=tags.length?'<b>یادآوری تنظیمات خانواده:</b> '+tags.map(escapeHTML).join('، ')+'<p style="margin:6px 0 0">حساسیت‌های ثبت‌شده حتی اگر مربوط به یک عضو باشند، برای غذای مشترک خانواده در کل برنامه اعمال می‌شوند تا وعده مشترک حاوی ماده شناخته‌شده نباشد. دستورهای ناقص در حالت حساسیت پیشنهاد نمی‌شوند. این بررسی ممکن است مواد پنهان یا آلودگی متقاطع را تشخیص ندهد. برای بیماری‌ها هشدارهای احتیاطی نمایش داده می‌شود، اما برنامه جایگزین رژیم درمانی یا نظر پزشک نیست.</p>':''}
 function render(){
  let m=Number(month.value),d=Number(day.value),items=menuAt();
  $('dateHeading').textContent=months[m-1]+'، روز '+d;
@@ -297,6 +313,7 @@ function render(){
   return '<article class="meal"><span class="tag">'+labels[i]+'</span><h3>'+escapeHTML(shown)+'</h3><div class="muted">'+(isSkip?'از برنامه و لیست خرید حذف شده':isCustom?'جایگزین غذای پیشنهادی':'مناسب '+householdSize()+' نفر')+'</div>'+
   '<label class="meal-choice-label" for="choice-'+i+'">تغییر این وعده</label><select class="meal-choice" id="choice-'+i+'" data-choice="'+i+'"><option value="default" '+(!isSkip&&!isCustom?'selected':'')+'>همین غذای پیشنهادی</option><option value="skip" '+(isSkip?'selected':'')+'>امروز درست نمی‌کنیم</option><option value="custom" '+(isCustom?'selected':'')+'>غذای دیگری درست می‌کنیم</option></select>'+
   '<div class="custom-meal" style="display:'+(isCustom?'block':'none')+'"><input class="custom-meal-name" list="foodSuggestions" data-custom="'+i+'" placeholder="نام غذا را تایپ کن و از پیشنهادها انتخاب کن" value="'+(isCustom?escapeHTML(o.name||''):'')+'"><button class="btn soft" data-apply="'+i+'">ثبت غذای جایگزین</button></div>'+
+  (!isSkip&&foodHealthCautions(r).length?'<div class="health-caution"><b>نکته مرتبط با شرایط خانواده</b><ul>'+foodHealthCautions(r).map(x=>'<li>'+escapeHTML(x)+'</li>').join('')+'</ul></div>':'')+
   (!isSkip?'<button class="btn soft" data-recipe="'+i+'">مشاهده دستور پخت</button>':'')+'</article>';
  }).join('');
  let foodList=$('foodSuggestions');if(!foodList){foodList=document.createElement('datalist');foodList.id='foodSuggestions';document.body.appendChild(foodList)}
@@ -333,7 +350,8 @@ function showRecipe(r,label){
  const time=d?d.time:"زمان تقریبی این غذا هنوز دقیق‌سازی نشده است.";
  const servings=d&&d.servings?d.servings:4;
  $('recipeTitle').textContent=label+' · '+r.name;
- $('recipeBody').innerHTML='<div class="tip"><b>مقدار مواد برای '+householdSize()+' نفر</b><p>مقادیر بر پایه سهم تقریبی سنی خانواده (معادل '+faDigits(familyStats().adultEquivalent)+' سهم بزرگسال) تنظیم شده‌اند.</p></div><h3>مواد لازم</h3><ul>'+ingredients.map(x=>'<li>'+x+'</li>').join('')+'</ul><h3>زمان تقریبی</h3><p>'+time+'</p><h3>طرز تهیه، مرحله به مرحله</h3><ol>'+steps.map(x=>'<li style="margin-bottom:12px">'+x+'</li>').join('')+'</ol><div class="tip"><b>فوت‌وفن و نکته‌های مهم:</b> '+tip+'</div>'+(!d?'<p class="muted">دستور اختصاصی و اندازه‌گیری‌شدهٔ این غذا هنوز تکمیل نشده است؛ این نسخه را دستور قطعی خرید یا پخت در نظر نگیرید.</p>':'');
+ const healthNotes=foodHealthCautions(r);
+ $('recipeBody').innerHTML=(healthNotes.length?'<div class="health-caution"><b>نکته مرتبط با شرایط ثبت‌شده خانواده</b><ul>'+healthNotes.map(x=>'<li>'+escapeHTML(x)+'</li>').join('')+'</ul></div>':'')+'<div class="tip"><b>مقدار مواد برای '+householdSize()+' نفر</b><p>مقادیر بر پایه سهم تقریبی سنی خانواده (معادل '+faDigits(familyStats().adultEquivalent)+' سهم بزرگسال) تنظیم شده‌اند.</p></div><h3>مواد لازم</h3><ul>'+ingredients.map(x=>'<li>'+x+'</li>').join('')+'</ul><h3>زمان تقریبی</h3><p>'+time+'</p><h3>طرز تهیه، مرحله به مرحله</h3><ol>'+steps.map(x=>'<li style="margin-bottom:12px">'+x+'</li>').join('')+'</ol><div class="tip"><b>فوت‌وفن و نکته‌های مهم:</b> '+tip+'</div>'+(!d?'<p class="muted">دستور اختصاصی و اندازه‌گیری‌شدهٔ این غذا هنوز تکمیل نشده است؛ این نسخه را دستور قطعی خرید یا پخت در نظر نگیرید.</p>':'');
  $('modal').classList.add('open')
 }
 function renderReminder(){let tasks=[...new Set(menuAt(1).filter(Boolean).map(x=>x.prep).filter(Boolean))];$('reminderText').innerHTML=tasks.length?'<ul>'+tasks.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'برای غذاهای فردا پیش‌نیاز زمان‌بر خاصی نیست؛ مواد اولیه را بررسی کنید.'}
