@@ -174,11 +174,7 @@ const eggBreakfastNames=['املت گوجه','املت قارچ و پنیر'];
 const eggBreakfastPool=eggBreakfastNames.map(n=>breakfastMenu.find(x=>x.name===n)).filter(Boolean);
 const nonEggBreakfastPool=breakfastMenu.filter(x=>!eggBreakfastNames.includes(x.name));
 function breakfastFor(n,p=householdProfile()||{}){
- const valid=personalizedPool(breakfastMenu,p);
- if(!valid.length)return null;
- // چرخهٔ ثابت و متنوع: همهٔ صبحانه‌های مجاز به نوبت انتخاب می‌شوند.
- // انتخاب بر اساس روز سال است تا با بازکردن دوبارهٔ صفحه تغییر نکند.
- return valid[((n%valid.length)+valid.length)%valid.length];
+ return variedMealFor('breakfast',n,p);
 }
 function normalizedFoodName(v){return String(v||'').normalize('NFC').replace(/[\u200c\s]+/g,'').replace(/ي/g,'ی').replace(/ك/g,'ک')}
 function foodRecipeText(food){
@@ -266,15 +262,64 @@ function pickCompatible(pool,n,p){
  const valid=personalizedPool(pool,p||{});
  return valid.length?pick(valid,n):null;
 }
-function menuFor(m,d){
- const n=yearDayIndex(m,d),p=householdProfile()||{},allowPremium=n%7===5&&p.budget!=='اقتصادی';
- const bf=breakfastFor(n,p)||{name:'صبحانه متناسب پیدا نشد',ingredients:[],steps:[],tip:'تنظیمات حساسیت یا رژیم را بررسی کن.',customNoRecipe:true};
- const lunchPool=personalizedPool(allowPremium?premiumLunchPool:affordableLunchPool,p);
- const lunch=pickCompatible(lunchPool,n,p)||pickCompatible(affordableLunchPool,n,p)||{name:'ناهار متناسب پیدا نشد',ingredients:[],steps:[],tip:'تنظیمات حساسیت یا رژیم را بررسی کن.',customNoRecipe:true};
+function mealPoolFor(slot,n,p){
+ if(slot==='breakfast'){
+  let pool=personalizedPool(breakfastMenu,p);
+  // زمان آماده‌سازی یک ترجیح نرم است؛ اگر تنوع صبحانه را به یک گزینه محدود کند، گزینه‌های مجاز دیگر هم وارد چرخه می‌شوند.
+  if(pool.length<3&&p&&p.cookingTime)pool=personalizedPool(breakfastMenu,{...p,cookingTime:''});
+  return pool;
+ }
+ if(slot==='lunch'){
+  const premium=n%7===5&&p.budget!=='اقتصادی';
+  let pool=personalizedPool(premium?premiumLunchPool:affordableLunchPool,p);
+  if(!pool.length)pool=personalizedPool(affordableLunchPool,p);
+  return pool;
+ }
  const categoryIndex=((n%dinnerCategoryPools.length)+dinnerCategoryPools.length)%dinnerCategoryPools.length;
  const categoryPool=personalizedPool(dinnerCategoryPools[categoryIndex],p);
- const allSafeDinners=personalizedPool(lightDinnerPool,p);
- const dinner=pickCompatible(categoryPool.length?categoryPool:allSafeDinners,n,p)||{name:'شام متناسب پیدا نشد',ingredients:[],steps:[],tip:'برای این تنظیمات شام شناخته‌شده‌ای در فهرست نیست؛ تنظیمات را بازبینی کن.',customNoRecipe:true};
+ return categoryPool.length?categoryPool:personalizedPool(lightDinnerPool,p);
+}
+function mealRepeatKey(food,slot){
+ const name=String(food&&food.name||'');
+ if(slot==='breakfast')return normalizedFoodName(name);
+ const groups=[
+  ['فلافل و سمبوسه',/فلافل|سمبوسه/],
+  ['ساندویچ و رپ',/ساندویچ|رپ/],
+  ['پاستا',/پاستا|ماکارونی|لازانیا/],
+  ['پیتزا',/پیتزا/],
+  ['غذای مرغی',/مرغ|جوجه/],
+  ['غذای دریایی',/ماهی|میگو|تن ماهی|فیش/],
+  ['آش و سوپ',/آش|سوپ|اشکنه/]
+ ];
+ const group=groups.find(([,rx])=>rx.test(name));
+ return group?group[0]:normalizedFoodName(name);
+}
+function variedMealFor(slot,n,p){
+ const recent=[];
+ let selected=null;
+ // برنامه از ابتدای سال به ترتیب ساخته می‌شود؛ در نتیجه انتخاب هر روز به روزهای قبل وابسته است، نه به روزی که کاربر صفحه را باز کرده.
+ for(let day=0;day<=n;day++){
+  let pool=mealPoolFor(slot,day,p);
+  if(!pool.length){selected=null;continue}
+  let blocked=new Set(recent.slice(-2).map(x=>mealRepeatKey(x,slot)));
+  let candidates=pool.filter(x=>!blocked.has(mealRepeatKey(x,slot)));
+  if(!candidates.length&&slot==='dinner'){
+   const all=personalizedPool(lightDinnerPool,p);
+   candidates=all.filter(x=>!blocked.has(mealRepeatKey(x,slot)));
+  }
+  if(!candidates.length)candidates=pool.filter(x=>!recent.length||mealRepeatKey(x,slot)!==mealRepeatKey(recent[recent.length-1],slot));
+  if(!candidates.length)candidates=pool;
+  selected=candidates[((day%candidates.length)+candidates.length)%candidates.length];
+  recent.push(selected);
+  if(recent.length>2)recent.shift();
+ }
+ return selected;
+}
+function menuFor(m,d){
+ const n=yearDayIndex(m,d),p=householdProfile()||{};
+ const bf=breakfastFor(n,p)||{name:'صبحانه متناسب پیدا نشد',ingredients:[],steps:[],tip:'تنظیمات حساسیت یا رژیم را بررسی کن.',customNoRecipe:true};
+ const lunch=variedMealFor('lunch',n,p)||{name:'ناهار متناسب پیدا نشد',ingredients:[],steps:[],tip:'تنظیمات حساسیت یا رژیم را بررسی کن.',customNoRecipe:true};
+ const dinner=variedMealFor('dinner',n,p)||{name:'شام متناسب پیدا نشد',ingredients:[],steps:[],tip:'برای این تنظیمات شام شناخته‌شده‌ای در فهرست نیست؛ تنظیمات را بازبینی کن.',customNoRecipe:true};
  return [bf,lunch,dinner];
 }
 function overrides(){try{return JSON.parse(localStorage.getItem('sofrehchin_overrides')||'{}')}catch(e){return {}}}
