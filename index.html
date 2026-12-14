@@ -322,31 +322,51 @@ function mealRepeatKey(food,slot){
  const group=groups.find(([,rx])=>rx.test(name));
  return group?group[0]:normalizedFoodName(name);
 }
+function breakfastFamilyCooldown(key){
+ if(key==='صبحانه خامه‌ای')return 7;
+ if(key==='صبحانه تخم‌مرغی')return 5;
+ if(key==='صبحانه شیرین و ارده‌ای')return 4;
+ if(key==='صبحانه لبنی و پنیر')return 3;
+ if(key==='صبحانه حبوبات و غلات')return 4;
+ return 3;
+}
 function variedMealFor(slot,n,p){
  const recent=[];
  let selected=null;
- // برنامه از ابتدای سال به ترتیب ساخته می‌شود؛ در نتیجه انتخاب هر روز به روزهای قبل وابسته است، نه به روزی که کاربر صفحه را باز کرده.
+ // برنامه از ابتدای سال بازسازی می‌شود تا نتیجه مستقل از روز بازکردن صفحه باشد.
  for(let day=0;day<=n;day++){
   let pool=mealPoolFor(slot,day,p);
   if(!pool.length){selected=null;continue}
-  const recentFamily=new Set(recent.slice(-2).map(x=>mealRepeatKey(x,slot)));
-  const recentNames=new Set(recent.map(x=>normalizedFoodName(x.name)));
-  let candidates=pool.filter(x=>!recentNames.has(normalizedFoodName(x.name))&&!recentFamily.has(mealRepeatKey(x,slot)));
-  // اگر دستهٔ همان روز گزینهٔ کافی نداشت، از کل غذاهای مجاز همان وعده کمک می‌گیریم.
+  const nameGap=slot==='breakfast'?7:5;
+  const familyGap=slot==='breakfast'?0:2;
+  const blockedNames=new Set(recent.filter(x=>day-x.day<=nameGap).map(x=>normalizedFoodName(x.food.name)));
+  const blockedFamilies=new Set(recent.filter(x=>day-x.day<=familyGap).map(x=>mealRepeatKey(x.food,slot)));
+  const allowed=x=>!blockedNames.has(normalizedFoodName(x.name))&&
+   !recent.some(prev=>mealRepeatKey(prev.food,slot)===mealRepeatKey(x,slot)&&
+    day-prev.day<=(slot==='breakfast'?breakfastFamilyCooldown(mealRepeatKey(x,slot)):2));
+  let candidates=pool.filter(allowed);
+  // برای صبحانه، فاصلهٔ گروه‌ها مهم‌تر از تکرار دقیق نام است؛ هیچ گروهی با فاصلهٔ یکی‌درمیان برنمی‌گردد.
+  if(!candidates.length&&slot==='breakfast'){
+   candidates=pool.filter(x=>!recent.some(prev=>
+    mealRepeatKey(prev.food,slot)===mealRepeatKey(x,slot)&&
+    day-prev.day<breakfastFamilyCooldown(mealRepeatKey(x,slot))));
+  }
   if(!candidates.length&&slot==='lunch'){
    const all=personalizedPool([...affordableLunchPool,...premiumLunchPool],p);
-   candidates=all.filter(x=>!recentNames.has(normalizedFoodName(x.name))&&!recentFamily.has(mealRepeatKey(x,slot)));
+   candidates=all.filter(x=>!blockedNames.has(normalizedFoodName(x.name))&&!blockedFamilies.has(mealRepeatKey(x,slot)));
   }
   if(!candidates.length&&slot==='dinner'){
    const all=personalizedPool(lightDinnerPool,p);
-   candidates=all.filter(x=>!recentNames.has(normalizedFoodName(x.name))&&!recentFamily.has(mealRepeatKey(x,slot)));
+   candidates=all.filter(x=>!blockedNames.has(normalizedFoodName(x.name))&&!blockedFamilies.has(mealRepeatKey(x,slot)));
   }
-  // در شرایط محدودیت شدید، اولویت با رعایت محدودیت غذایی است و سپس با جلوگیری از تکرار.
-  if(!candidates.length)candidates=pool.filter(x=>!recentFamily.has(mealRepeatKey(x,slot)));
+  // فقط در محدودیت‌های بسیار شدید، پس از رعایت بیشترین فاصلهٔ ممکن از گزینه‌های باقی‌مانده استفاده می‌شود.
+  if(!candidates.length){
+   candidates=pool.filter(x=>!blockedNames.has(normalizedFoodName(x.name)));
+  }
   if(!candidates.length)candidates=pool;
-  selected=candidates[((day%candidates.length)+candidates.length)%candidates.length];
-  recent.push(selected);
-  if(recent.length>5)recent.shift();
+  selected=candidates[((day*7+Math.floor(day/3))%candidates.length+candidates.length)%candidates.length];
+  recent.push({food:selected,day});
+  if(recent.length>10)recent.shift();
  }
  return selected;
 }
