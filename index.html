@@ -173,7 +173,13 @@ const premiumLunchPool=dishes.filter(x=>premiumMealNames.has(x.name));
 const eggBreakfastNames=['املت گوجه','املت قارچ و پنیر'];
 const eggBreakfastPool=eggBreakfastNames.map(n=>breakfastMenu.find(x=>x.name===n)).filter(Boolean);
 const nonEggBreakfastPool=breakfastMenu.filter(x=>!eggBreakfastNames.includes(x.name));
-function breakfastFor(n){return n%5===0?pick(eggBreakfastPool,Math.floor(n/5)):pick(nonEggBreakfastPool,n)}
+function breakfastFor(n,p=householdProfile()||{}){
+ const valid=personalizedPool(breakfastMenu,p);
+ if(!valid.length)return null;
+ // چرخهٔ ثابت و متنوع: همهٔ صبحانه‌های مجاز به نوبت انتخاب می‌شوند.
+ // انتخاب بر اساس روز سال است تا با بازکردن دوبارهٔ صفحه تغییر نکند.
+ return valid[((n%valid.length)+valid.length)%valid.length];
+}
 function normalizedFoodName(v){return String(v||'').normalize('NFC').replace(/[\u200c\s]+/g,'').replace(/ي/g,'ی').replace(/ك/g,'ک')}
 function foodRecipeText(food){
  const r=detailedRecipes[food.name]||breakfastDetailedRecipes[food.name]||food;
@@ -262,11 +268,7 @@ function pickCompatible(pool,n,p){
 }
 function menuFor(m,d){
  const n=yearDayIndex(m,d),p=householdProfile()||{},allowPremium=n%7===5&&p.budget!=='اقتصادی';
- const breakfastPool=personalizedPool(breakfastMenu,p);
- const eggPool=breakfastPool.filter(x=>eggBreakfastNames.includes(x.name));
- const nonEggPool=breakfastPool.filter(x=>!eggBreakfastNames.includes(x.name));
- const bfPool=n%5===0&&eggPool.length?eggPool:nonEggPool;
- const bf=pickCompatible(bfPool.length?bfPool:breakfastPool,n,p)||{name:'صبحانه متناسب پیدا نشد',ingredients:[],steps:[],tip:'تنظیمات حساسیت یا رژیم را بررسی کن.',customNoRecipe:true};
+ const bf=breakfastFor(n,p)||{name:'صبحانه متناسب پیدا نشد',ingredients:[],steps:[],tip:'تنظیمات حساسیت یا رژیم را بررسی کن.',customNoRecipe:true};
  const lunchPool=personalizedPool(allowPremium?premiumLunchPool:affordableLunchPool,p);
  const lunch=pickCompatible(lunchPool,n,p)||pickCompatible(affordableLunchPool,n,p)||{name:'ناهار متناسب پیدا نشد',ingredients:[],steps:[],tip:'تنظیمات حساسیت یا رژیم را بررسی کن.',customNoRecipe:true};
  const categoryIndex=((n%dinnerCategoryPools.length)+dinnerCategoryPools.length)%dinnerCategoryPools.length;
