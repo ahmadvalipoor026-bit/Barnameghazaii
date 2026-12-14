@@ -301,17 +301,24 @@ function variedMealFor(slot,n,p){
  for(let day=0;day<=n;day++){
   let pool=mealPoolFor(slot,day,p);
   if(!pool.length){selected=null;continue}
-  let blocked=new Set(recent.slice(-2).map(x=>mealRepeatKey(x,slot)));
-  let candidates=pool.filter(x=>!blocked.has(mealRepeatKey(x,slot)));
+  const recentFamily=new Set(recent.slice(-2).map(x=>mealRepeatKey(x,slot)));
+  const recentNames=new Set(recent.map(x=>normalizedFoodName(x.name)));
+  let candidates=pool.filter(x=>!recentNames.has(normalizedFoodName(x.name))&&!recentFamily.has(mealRepeatKey(x,slot)));
+  // اگر دستهٔ همان روز گزینهٔ کافی نداشت، از کل غذاهای مجاز همان وعده کمک می‌گیریم.
+  if(!candidates.length&&slot==='lunch'){
+   const all=personalizedPool([...affordableLunchPool,...premiumLunchPool],p);
+   candidates=all.filter(x=>!recentNames.has(normalizedFoodName(x.name))&&!recentFamily.has(mealRepeatKey(x,slot)));
+  }
   if(!candidates.length&&slot==='dinner'){
    const all=personalizedPool(lightDinnerPool,p);
-   candidates=all.filter(x=>!blocked.has(mealRepeatKey(x,slot)));
+   candidates=all.filter(x=>!recentNames.has(normalizedFoodName(x.name))&&!recentFamily.has(mealRepeatKey(x,slot)));
   }
-  if(!candidates.length)candidates=pool.filter(x=>!recent.length||mealRepeatKey(x,slot)!==mealRepeatKey(recent[recent.length-1],slot));
+  // در شرایط محدودیت شدید، اولویت با رعایت محدودیت غذایی است و سپس با جلوگیری از تکرار.
+  if(!candidates.length)candidates=pool.filter(x=>!recentFamily.has(mealRepeatKey(x,slot)));
   if(!candidates.length)candidates=pool;
   selected=candidates[((day%candidates.length)+candidates.length)%candidates.length];
   recent.push(selected);
-  if(recent.length>2)recent.shift();
+  if(recent.length>5)recent.shift();
  }
  return selected;
 }
