@@ -366,11 +366,9 @@ function variedMealFor(slot,n,p){
   if(!candidates.length&&slot==='dinner'){
    candidates=personalizedPool([...affordableLunchPool,...premiumLunchPool],p).filter(allowed);
   }
-  // فقط اگر محدودیت‌های پروفایل واقعاً گزینه‌ای باقی نگذارند، نزدیک‌ترین گزینهٔ مجاز انتخاب می‌شود.
-  if(!candidates.length){
-   candidates=pool.filter(x=>!blockedNames.has(normalizedFoodName(x.name)));
-  }
-  if(!candidates.length)candidates=pool;
+  // اگر هیچ غذای سازگار با فاصلهٔ خانوادگی باقی نماند، تکرار اجباری نمی‌کنیم.
+  // در این حالت برای همان روز پیام «غذای متناسب پیدا نشد» نمایش داده می‌شود.
+  if(!candidates.length){selected=null;continue}
   selected=candidates[((day*7+Math.floor(day/3))%candidates.length+candidates.length)%candidates.length];
   recent.push({food:selected,day});
   if(recent.length>10)recent.shift();
