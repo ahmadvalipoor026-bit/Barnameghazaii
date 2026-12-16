@@ -296,7 +296,9 @@ function mealPoolFor(slot,n,p){
  if(slot==='dinner'){
   const premium=n%7===5&&p.budget!=='اقتصادی';
   let pool=personalizedPool(premium?premiumLunchPool:affordableLunchPool,p);
-  if(!pool.length)pool=personalizedPool([...affordableLunchPool,...premiumLunchPool],p);
+  // رژیم‌هایی مثل گیاه‌خواری ممکن است تمام غذاهای اصلی را فیلتر کنند؛ در این حالت شام از غذاهای سبکِ دارای گزینهٔ سازگار انتخاب می‌شود.
+  if(!pool.length)pool=personalizedPool([...lightDinnerPool,...affordableLunchPool],p);
+  if(!pool.length&&p.budget!=='اقتصادی')pool=personalizedPool([...lightDinnerPool,...affordableLunchPool,...premiumLunchPool],p);
   return pool;
  }
  return [];
@@ -353,7 +355,7 @@ function variedMealFor(slot,n,p){
  for(let day=0;day<=n;day++){
   let pool=mealPoolFor(slot,day,p);
   if(!pool.length&&slot==='dinner'){
-   const fallback=p&&p.budget==='اقتصادی'?affordableLunchPool:[...affordableLunchPool,...premiumLunchPool];
+   const fallback=p&&p.budget==='اقتصادی'?[...lightDinnerPool,...affordableLunchPool]:[...lightDinnerPool,...affordableLunchPool,...premiumLunchPool];
    pool=personalizedPool(fallback,p||{});
   }
   if(!pool.length){selected=null;continue}
