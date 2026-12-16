@@ -402,9 +402,9 @@ function effectiveMenu(m,d){
    localStorage.setItem('sofrehchin_lunch_dinner_swapped_v1','1');
   }catch(e){}
  }
- // انتقال نسخهٔ دوم: تاریخ‌ها با split خوانده می‌شوند تا خطای الگوی regex تکرار نشود.
- // همهٔ شام‌های خودکارِ ذخیره‌شده به ترتیب تاریخ بازچینی می‌شوند؛ انتخاب‌های دستی در overrides مستقل‌اند.
- if(!localStorage.getItem('sofrehchin_dinner_family_cooldown_v2')){
+ // انتقال نسخهٔ سوم: مهاجرت قبلی ممکن است با نسخهٔ معیوب اجرا شده و پرچم را ثبت کرده باشد؛ این پرچم تازه آن را دوباره اجرا می‌کند.
+ // شام‌های خودکار ذخیره‌شده از نو و به ترتیب تاریخ ساخته می‌شوند؛ انتخاب‌های دستی در overrides مستقل‌اند.
+ if(!localStorage.getItem('sofrehchin_dinner_family_cooldown_v3')){
   const profile=householdProfile()||{};
   Object.keys(plans).sort().forEach(key=>{
    const parts=key.split('-').map(Number);
@@ -417,7 +417,7 @@ function effectiveMenu(m,d){
   });
   try{
    localStorage.setItem('sofrehchin_saved_plans_v1',JSON.stringify(plans));
-   localStorage.setItem('sofrehchin_dinner_family_cooldown_v2','1');
+   localStorage.setItem('sofrehchin_dinner_family_cooldown_v3','1');
   }catch(e){}
  }
  let savedPlan=plans[planKey];
