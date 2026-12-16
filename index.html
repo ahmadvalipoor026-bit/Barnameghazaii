@@ -381,7 +381,18 @@ function overrides(){try{return JSON.parse(localStorage.getItem('sofrehchin_over
 function dayKey(m,d){return String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0')}
 function escapeHTML(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function effectiveMenu(m,d){
- const base=menuFor(m,d).slice(),all=overrides(),dayOverrides=all[dayKey(m,d)]||{};
+ // برنامهٔ پایهٔ هر روز فقط بار اول ساخته می‌شود و بعد در همین دستگاه ثابت می‌ماند.
+ // تغییر الگوریتم یا افزودن صبحانه‌های جدید نباید برنامهٔ روزهای قبلی را جابه‌جا کند.
+ const planKey=String(jalaliYear)+'-'+dayKey(m,d);
+ let plans={};
+ try{plans=JSON.parse(localStorage.getItem('sofrehchin_saved_plans_v1')||'{}')||{}}catch(e){plans={}}
+ let savedPlan=plans[planKey];
+ if(!Array.isArray(savedPlan)){
+  savedPlan=menuFor(m,d);
+  plans[planKey]=savedPlan;
+  try{localStorage.setItem('sofrehchin_saved_plans_v1',JSON.stringify(plans))}catch(e){}
+ }
+ const base=savedPlan.slice(),all=overrides(),dayOverrides=all[dayKey(m,d)]||{};
  return base.map((food,i)=>{
   const o=dayOverrides[i];if(!o)return food;
   if(o.type==='skip')return null;
