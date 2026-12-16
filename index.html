@@ -287,15 +287,19 @@ function mealPoolFor(slot,n,p){
   if(pool.length<3&&p&&p.cookingTime)pool=personalizedPool(breakfastMenu,{...p,cookingTime:''});
   return pool;
  }
+ // چیدمان وعده‌ها برعکس شد: غذاهای سبکِ قبلی برای ناهار و غذاهای اصلیِ قبلی برای شام.
  if(slot==='lunch'){
+  const categoryIndex=((n%dinnerCategoryPools.length)+dinnerCategoryPools.length)%dinnerCategoryPools.length;
+  const categoryPool=personalizedPool(dinnerCategoryPools[categoryIndex],p);
+  return categoryPool.length?categoryPool:personalizedPool(lightDinnerPool,p);
+ }
+ if(slot==='dinner'){
   const premium=n%7===5&&p.budget!=='اقتصادی';
   let pool=personalizedPool(premium?premiumLunchPool:affordableLunchPool,p);
-  if(!pool.length)pool=personalizedPool(affordableLunchPool,p);
+  if(!pool.length)pool=personalizedPool([...affordableLunchPool,...premiumLunchPool],p);
   return pool;
  }
- const categoryIndex=((n%dinnerCategoryPools.length)+dinnerCategoryPools.length)%dinnerCategoryPools.length;
- const categoryPool=personalizedPool(dinnerCategoryPools[categoryIndex],p);
- return categoryPool.length?categoryPool:personalizedPool(lightDinnerPool,p);
+ return [];
 }
 function mealRepeatKey(food,slot){
  const name=String(food&&food.name||'');
@@ -352,11 +356,11 @@ function variedMealFor(slot,n,p){
     day-prev.day<breakfastFamilyCooldown(mealRepeatKey(x,slot))));
   }
   if(!candidates.length&&slot==='lunch'){
-   const all=personalizedPool([...affordableLunchPool,...premiumLunchPool],p);
+   const all=personalizedPool(lightDinnerPool,p);
    candidates=all.filter(x=>!blockedNames.has(normalizedFoodName(x.name))&&!blockedFamilies.has(mealRepeatKey(x,slot)));
   }
   if(!candidates.length&&slot==='dinner'){
-   const all=personalizedPool(lightDinnerPool,p);
+   const all=personalizedPool([...affordableLunchPool,...premiumLunchPool],p);
    candidates=all.filter(x=>!blockedNames.has(normalizedFoodName(x.name))&&!blockedFamilies.has(mealRepeatKey(x,slot)));
   }
   // فقط در محدودیت‌های بسیار شدید، پس از رعایت بیشترین فاصلهٔ ممکن از گزینه‌های باقی‌مانده استفاده می‌شود.
@@ -386,6 +390,17 @@ function effectiveMenu(m,d){
  const planKey=String(jalaliYear)+'-'+dayKey(m,d);
  let plans={};
  try{plans=JSON.parse(localStorage.getItem('sofrehchin_saved_plans_v1')||'{}')||{}}catch(e){plans={}}
+ // منوهای ذخیره‌شدهٔ قبلی نیز فقط یک بار جابه‌جا می‌شوند؛ انتخاب‌های دستی در overrides مستقل می‌مانند.
+ if(!localStorage.getItem('sofrehchin_lunch_dinner_swapped_v1')){
+  Object.keys(plans).forEach(key=>{
+   const plan=plans[key];
+   if(Array.isArray(plan)&&plan.length>=3){const temp=plan[1];plan[1]=plan[2];plan[2]=temp;}
+  });
+  try{
+   localStorage.setItem('sofrehchin_saved_plans_v1',JSON.stringify(plans));
+   localStorage.setItem('sofrehchin_lunch_dinner_swapped_v1','1');
+  }catch(e){}
+ }
  let savedPlan=plans[planKey];
  if(!Array.isArray(savedPlan)){
   savedPlan=menuFor(m,d);
