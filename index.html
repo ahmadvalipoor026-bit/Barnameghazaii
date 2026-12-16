@@ -349,29 +349,41 @@ function mealFamilyCooldown(food,slot){
 function variedMealFor(slot,n,p){
  const recent=[];
  let selected=null;
- // چرخه از ابتدای سال بازسازی می‌شود تا نتیجه به زمان بازکردن برنامه وابسته نباشد.
+ // بازسازی قطعی از ابتدای سال؛ انتخاب بر اساس کمترین تکرار اخیر است، نه اندیس ناپایدار آرایه.
  for(let day=0;day<=n;day++){
   let pool=mealPoolFor(slot,day,p);
+  if(!pool.length&&slot==='dinner'){
+   const fallback=p&&p.budget==='اقتصادی'?affordableLunchPool:[...affordableLunchPool,...premiumLunchPool];
+   pool=personalizedPool(fallback,p||{});
+  }
   if(!pool.length){selected=null;continue}
-  const nameGap=slot==='breakfast'?7:5;
-  const blockedNames=new Set(recent.filter(x=>day-x.day<=nameGap).map(x=>normalizedFoodName(x.food.name)));
-  const allowed=x=>!blockedNames.has(normalizedFoodName(x.name))&&
-   !recent.some(prev=>mealRepeatKey(prev.food,slot)===mealRepeatKey(x,slot)&&
-    day-prev.day<=mealFamilyCooldown(x,slot));
-  let candidates=pool.filter(allowed);
-  // اگر دستهٔ روزانه گزینه نداشت، کل مجموعهٔ مجاز همان وعده بررسی می‌شود؛ فاصلهٔ خانواده همچنان اجباری است.
-  if(!candidates.length&&slot==='lunch'){
-   candidates=personalizedPool(lightDinnerPool,p).filter(allowed);
-  }
-  if(!candidates.length&&slot==='dinner'){
-   candidates=personalizedPool([...affordableLunchPool,...premiumLunchPool],p).filter(allowed);
-  }
-  // اگر هیچ غذای سازگار با فاصلهٔ خانوادگی باقی نماند، تکرار اجباری نمی‌کنیم.
-  // در این حالت برای همان روز پیام «غذای متناسب پیدا نشد» نمایش داده می‌شود.
+  const nameGap=slot==='breakfast'?7:7;
+  const familyAllowed=x=>!recent.some(prev=>
+   mealRepeatKey(prev.food,slot)===mealRepeatKey(x,slot)&&
+   day-prev.day<=mealFamilyCooldown(x,slot)
+  );
+  const exactNameAllowed=(x,gap)=>!recent.some(prev=>
+   normalizedFoodName(prev.food.name)===normalizedFoodName(x.name)&&day-prev.day<=gap
+  );
+  let candidates=pool.filter(x=>familyAllowed(x)&&exactNameAllowed(x,nameGap));
+  // اگر فاصلهٔ نام غذا بیش از حد محدودکننده شد، فقط آن را کمی نرم می‌کنیم؛ فاصلهٔ خانواده همچنان اجباری است.
+  if(!candidates.length)candidates=pool.filter(x=>familyAllowed(x)&&exactNameAllowed(x,2));
   if(!candidates.length){selected=null;continue}
-  selected=candidates[((day*7+Math.floor(day/3))%candidates.length+candidates.length)%candidates.length];
+  const recentWindow=recent.filter(x=>day-x.day<30);
+  const tieScore=(food)=>{
+   let h=(day+1)>>>0;
+   for(const ch of normalizedFoodName(food.name))h=(Math.imul(h,31)+ch.charCodeAt(0))>>>0;
+   return h;
+  };
+  candidates.sort((a,b)=>{
+   const count=(food)=>recentWindow.filter(x=>normalizedFoodName(x.food.name)===normalizedFoodName(food.name)).length;
+   const familyCount=(food)=>recentWindow.filter(x=>mealRepeatKey(x.food,slot)===mealRepeatKey(food,slot)).length;
+   const scoreA=count(a)*4+familyCount(a)*2,scoreB=count(b)*4+familyCount(b)*2;
+   return scoreA-scoreB||tieScore(a)-tieScore(b);
+  });
+  selected=candidates[0];
   recent.push({food:selected,day});
-  if(recent.length>10)recent.shift();
+  if(recent.length>35)recent.shift();
  }
  return selected;
 }
@@ -402,9 +414,9 @@ function effectiveMenu(m,d){
    localStorage.setItem('sofrehchin_lunch_dinner_swapped_v1','1');
   }catch(e){}
  }
- // انتقال نسخهٔ سوم: مهاجرت قبلی ممکن است با نسخهٔ معیوب اجرا شده و پرچم را ثبت کرده باشد؛ این پرچم تازه آن را دوباره اجرا می‌کند.
- // شام‌های خودکار ذخیره‌شده از نو و به ترتیب تاریخ ساخته می‌شوند؛ انتخاب‌های دستی در overrides مستقل‌اند.
- if(!localStorage.getItem('sofrehchin_dinner_family_cooldown_v3')){
+ // انتقال نسخهٔ چهارم: برنامه‌های شام ذخیره‌شده دوباره با الگوریتم متوازن ساخته می‌شوند؛ انتخاب‌های دستی در overrides مستقل می‌مانند.
+ // تمام شام‌های خودکار ذخیره‌شده از نو و بر اساس چرخهٔ متوازن بازسازی می‌شوند؛ انتخاب‌های دستی در overrides حفظ می‌شوند.
+ if(!localStorage.getItem('sofrehchin_dinner_family_cooldown_v4')){
   const profile=householdProfile()||{};
   Object.keys(plans).sort().forEach(key=>{
    const parts=key.split('-').map(Number);
@@ -417,7 +429,7 @@ function effectiveMenu(m,d){
   });
   try{
    localStorage.setItem('sofrehchin_saved_plans_v1',JSON.stringify(plans));
-   localStorage.setItem('sofrehchin_dinner_family_cooldown_v3','1');
+   localStorage.setItem('sofrehchin_dinner_family_cooldown_v4','1');
   }catch(e){}
  }
  let savedPlan=plans[planKey];
