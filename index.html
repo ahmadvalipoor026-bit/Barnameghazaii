@@ -402,21 +402,22 @@ function effectiveMenu(m,d){
    localStorage.setItem('sofrehchin_lunch_dinner_swapped_v1','1');
   }catch(e){}
  }
- // شام‌های ذخیره‌شدهٔ قبلی یک بار با قانون جدیدِ فاصلهٔ خانواده‌ها بازچینی می‌شوند.
- // انتخاب‌های دستی جداگانه در overrides نگهداری می‌شوند و دست‌نخورده می‌مانند.
- if(!localStorage.getItem('sofrehchin_dinner_family_cooldown_v1')){
+ // انتقال نسخهٔ دوم: تاریخ‌ها با split خوانده می‌شوند تا خطای الگوی regex تکرار نشود.
+ // همهٔ شام‌های خودکارِ ذخیره‌شده به ترتیب تاریخ بازچینی می‌شوند؛ انتخاب‌های دستی در overrides مستقل‌اند.
+ if(!localStorage.getItem('sofrehchin_dinner_family_cooldown_v2')){
   const profile=householdProfile()||{};
   Object.keys(plans).sort().forEach(key=>{
-   const match=key.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
-   const plan=plans[key];
-   if(!match||!Array.isArray(plan)||plan.length<3)return;
-   const monthNumber=Number(match[2]),dayNumber=Number(match[3]);
+   const parts=key.split('-').map(Number);
+   if(parts.length!==3||parts[0]!==jalaliYear)return;
+   const monthNumber=parts[1],dayNumber=parts[2],plan=plans[key];
    if(monthNumber<1||monthNumber>12||dayNumber<1||dayNumber>monthDays(monthNumber))return;
-   plan[2]=variedMealFor('dinner',yearDayIndex(monthNumber,dayNumber),profile)||plan[2];
+   if(!Array.isArray(plan)||plan.length<3)return;
+   const revisedDinner=variedMealFor('dinner',yearDayIndex(monthNumber,dayNumber),profile);
+   if(revisedDinner)plan[2]=revisedDinner;
   });
   try{
    localStorage.setItem('sofrehchin_saved_plans_v1',JSON.stringify(plans));
-   localStorage.setItem('sofrehchin_dinner_family_cooldown_v1','1');
+   localStorage.setItem('sofrehchin_dinner_family_cooldown_v2','1');
   }catch(e){}
  }
  let savedPlan=plans[planKey];
