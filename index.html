@@ -334,36 +334,39 @@ function breakfastFamilyCooldown(key){
  if(key==='صبحانه حبوبات و غلات')return 4;
  return 3;
 }
+function mealFamilyCooldown(food,slot){
+ if(slot==='breakfast')return breakfastFamilyCooldown(mealRepeatKey(food,slot));
+ const family=mealRepeatKey(food,slot);
+ if(family==='پیتزا')return 5; // بعد از پیتزا، پنج روز کامل پیتزای دیگری پیشنهاد نمی‌شود.
+ if(family==='پاستا')return 4;
+ if(family==='فلافل و سمبوسه')return 4;
+ if(family==='غذای دریایی')return 4;
+ if(family==='غذای مرغی')return 3;
+ if(family==='ساندویچ و رپ')return 3;
+ if(family==='آش و سوپ')return 3;
+ return 2;
+}
 function variedMealFor(slot,n,p){
  const recent=[];
  let selected=null;
- // برنامه از ابتدای سال بازسازی می‌شود تا نتیجه مستقل از روز بازکردن صفحه باشد.
+ // چرخه از ابتدای سال بازسازی می‌شود تا نتیجه به زمان بازکردن برنامه وابسته نباشد.
  for(let day=0;day<=n;day++){
   let pool=mealPoolFor(slot,day,p);
   if(!pool.length){selected=null;continue}
   const nameGap=slot==='breakfast'?7:5;
-  const familyGap=slot==='breakfast'?0:2;
   const blockedNames=new Set(recent.filter(x=>day-x.day<=nameGap).map(x=>normalizedFoodName(x.food.name)));
-  const blockedFamilies=new Set(recent.filter(x=>day-x.day<=familyGap).map(x=>mealRepeatKey(x.food,slot)));
   const allowed=x=>!blockedNames.has(normalizedFoodName(x.name))&&
    !recent.some(prev=>mealRepeatKey(prev.food,slot)===mealRepeatKey(x,slot)&&
-    day-prev.day<=(slot==='breakfast'?breakfastFamilyCooldown(mealRepeatKey(x,slot)):2));
+    day-prev.day<=mealFamilyCooldown(x,slot));
   let candidates=pool.filter(allowed);
-  // برای صبحانه، فاصلهٔ گروه‌ها مهم‌تر از تکرار دقیق نام است؛ هیچ گروهی با فاصلهٔ یکی‌درمیان برنمی‌گردد.
-  if(!candidates.length&&slot==='breakfast'){
-   candidates=pool.filter(x=>!recent.some(prev=>
-    mealRepeatKey(prev.food,slot)===mealRepeatKey(x,slot)&&
-    day-prev.day<breakfastFamilyCooldown(mealRepeatKey(x,slot))));
-  }
+  // اگر دستهٔ روزانه گزینه نداشت، کل مجموعهٔ مجاز همان وعده بررسی می‌شود؛ فاصلهٔ خانواده همچنان اجباری است.
   if(!candidates.length&&slot==='lunch'){
-   const all=personalizedPool(lightDinnerPool,p);
-   candidates=all.filter(x=>!blockedNames.has(normalizedFoodName(x.name))&&!blockedFamilies.has(mealRepeatKey(x,slot)));
+   candidates=personalizedPool(lightDinnerPool,p).filter(allowed);
   }
   if(!candidates.length&&slot==='dinner'){
-   const all=personalizedPool([...affordableLunchPool,...premiumLunchPool],p);
-   candidates=all.filter(x=>!blockedNames.has(normalizedFoodName(x.name))&&!blockedFamilies.has(mealRepeatKey(x,slot)));
+   candidates=personalizedPool([...affordableLunchPool,...premiumLunchPool],p).filter(allowed);
   }
-  // فقط در محدودیت‌های بسیار شدید، پس از رعایت بیشترین فاصلهٔ ممکن از گزینه‌های باقی‌مانده استفاده می‌شود.
+  // فقط اگر محدودیت‌های پروفایل واقعاً گزینه‌ای باقی نگذارند، نزدیک‌ترین گزینهٔ مجاز انتخاب می‌شود.
   if(!candidates.length){
    candidates=pool.filter(x=>!blockedNames.has(normalizedFoodName(x.name)));
   }
@@ -399,6 +402,23 @@ function effectiveMenu(m,d){
   try{
    localStorage.setItem('sofrehchin_saved_plans_v1',JSON.stringify(plans));
    localStorage.setItem('sofrehchin_lunch_dinner_swapped_v1','1');
+  }catch(e){}
+ }
+ // شام‌های ذخیره‌شدهٔ قبلی یک بار با قانون جدیدِ فاصلهٔ خانواده‌ها بازچینی می‌شوند.
+ // انتخاب‌های دستی جداگانه در overrides نگهداری می‌شوند و دست‌نخورده می‌مانند.
+ if(!localStorage.getItem('sofrehchin_dinner_family_cooldown_v1')){
+  const profile=householdProfile()||{};
+  Object.keys(plans).sort().forEach(key=>{
+   const match=key.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+   const plan=plans[key];
+   if(!match||!Array.isArray(plan)||plan.length<3)return;
+   const monthNumber=Number(match[2]),dayNumber=Number(match[3]);
+   if(monthNumber<1||monthNumber>12||dayNumber<1||dayNumber>monthDays(monthNumber))return;
+   plan[2]=variedMealFor('dinner',yearDayIndex(monthNumber,dayNumber),profile)||plan[2];
+  });
+  try{
+   localStorage.setItem('sofrehchin_saved_plans_v1',JSON.stringify(plans));
+   localStorage.setItem('sofrehchin_dinner_family_cooldown_v1','1');
   }catch(e){}
  }
  let savedPlan=plans[planKey];
