@@ -99,14 +99,14 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:#45a58a;box-sh
 </style></head>
 <body><main class="wrap">
 <header class="hero"><h1>سفره‌چین 🍲</h1><p>برنامه غذایی خلاقانه و متنوع برای خانواده</p><button class="btn soft" id="installApp" type="button" style="margin-top:12px">نصب سفره‌چین روی گوشی</button><div id="connectionStatus" role="status" aria-live="polite" style="display:none;margin-top:12px;padding:8px 12px;border-radius:12px;background:#fff2d9;color:#735a2d;font-size:12px">اتصال اینترنت قطع است؛ اگر برنامه قبلاً بارگذاری شده باشد، بخش‌های ذخیره‌شده همچنان در دسترس‌اند.</div></header>
-<section class="panel"><div class="fields"><div class="field"><label for="month">ماه شمسی</label><select id="month"></select></div><div class="field"><label for="day">روز ماه</label><select id="day"></select></div><button class="btn" id="show">نمایش برنامه</button><button class="btn soft" id="editProfile" type="button">تعداد اعضای خانواده</button></div><div class="history" style="justify-content:space-between;margin-top:12px"><button type="button" id="previousDay">روز قبل ◂</button><button type="button" id="todayDay">امروز</button><button type="button" id="nextDay">▸ روز بعد</button></div><div style="margin-top:14px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap"><button class="btn" id="dailyShopping" style="min-width:160px">لیست خرید امروز</button><button class="btn" id="shopping" style="min-width:160px">لیست خرید ماه</button></div></section>
+<section class="panel"><div class="fields"><div class="field"><label for="month">ماه شمسی</label><select id="month"></select></div><div class="field"><label for="day">روز ماه</label><select id="day"></select></div><button class="btn" id="show">نمایش برنامه</button></div><div class="history" style="justify-content:space-between;margin-top:12px"><button type="button" id="previousDay">روز قبل ◂</button><button type="button" id="todayDay">امروز</button><button type="button" id="nextDay">▸ روز بعد</button></div><div style="margin-top:14px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap"><button class="btn" id="dailyShopping" style="min-width:160px">لیست خرید امروز</button><button class="btn" id="shopping" style="min-width:160px">لیست خرید ماه</button></div></section>
 <section class="panel"><div class="head"><div><div class="muted">برنامه غذایی</div><h2 id="dateHeading">برنامه روزانه</h2></div></div><div class="meals" id="meals"></div><div id="profileNotice" class="tip" style="margin-top:14px;display:none"></div></section>
 <section class="panel reminder"><h3>⏰ یادآوری آماده‌سازی برای فردا</h3><div id="reminderText" class="empty">برای مشاهده یادآوری، تاریخ را انتخاب کنید.</div></section>
 
 <div class="foot">بیش از 97 غذای اصلی از غذاهای ایرانی، محلی، فست‌فود، پیتزا، پاستا و غذاهای بین‌المللی · اطلاعات ذخیره‌شده فقط در همین مرورگر و دستگاه نگهداری می‌شود.</div></main>
 <div class="modal" id="modal"><article class="dialog"><div class="dialogtop"><h2 id="recipeTitle"></h2><button class="close" id="close">×</button></div><div id="recipeBody"></div></article></div>
 <div class="modal" id="profileModal"><article class="dialog profile-dialog">
-<div class="profile-cover"><div class="profile-cover-icon">✦</div><div><span class="profile-kicker">SOFREHCHIN · PERSONAL PLAN</span><h2>برنامه غذایی خانواده شما</h2><p>ترکیب اعضای خانواده را انتخاب کنید؛ اطلاعات فقط روی همین گوشی ذخیره می‌شود.</p></div><button class="close" id="profileClose" type="button" aria-label="بستن">×</button></div>
+<div class="profile-cover"><div class="profile-cover-icon">✦</div><div><span class="profile-kicker">SOFREHCHIN · PERSONAL PLAN</span><h2>شروع برنامه غذایی</h2><p>برای شروع، تعداد اعضای خانواده را انتخاب کنید. این انتخاب فقط روی همین گوشی ذخیره می‌شود.</p></div><button class="close" id="profileClose" type="button" aria-label="بستن">×</button></div>
 <form id="profileForm" class="profile-form">
 <section class="profile-section"><div class="section-title"><span>01</span><div><h3>تعداد اعضای خانواده</h3><p>تعداد هر گروه سنی را مشخص کنید؛ مجموع حداکثر ۱۰ نفر است.</p></div></div>
 <div class="profile-grid two">
@@ -791,7 +791,7 @@ $('profileForm').addEventListener('submit',e=>{
  $('profileModal').classList.remove('open');
  render();
 });
-$('editProfile').addEventListener('click',openProfile);$('profileClose').addEventListener('click',()=>$('profileModal').classList.remove('open'));$('profileModal').addEventListener('click',e=>{if(e.target===$('profileModal'))$('profileModal').classList.remove('open')});
+$('profileClose').addEventListener('click',()=>$('profileModal').classList.remove('open'));$('profileModal').addEventListener('click',e=>{if(e.target===$('profileModal'))$('profileModal').classList.remove('open')});
 function moveSelectedDay(delta){
  let m=Number(month.value),d=Number(day.value)+delta;
  if(d<1){m=m===1?12:m-1;d=monthDays(m)}
