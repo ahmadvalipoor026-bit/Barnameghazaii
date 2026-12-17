@@ -785,9 +785,7 @@ $('profileForm').addEventListener('submit',e=>{
  if(size<1||size>10||[adults,teens,children,toddlers].some(x=>!Number.isInteger(x)||x<0||x>10)){
   alert('تعداد اعضا باید بین ۱ تا ۱۰ نفر باشد. تعداد هر گروه را درست وارد کنید.');return;
  }
- const previous=householdProfile()||{};
  const p={size,adults,teens,children,toddlers,updatedAt:new Date().toISOString()};
- ['members','allergies','allergyMembers','conditions','conditionMembers','diet','likes','dislikes','budget','cookingTime'].forEach(k=>{if(previous[k]!==undefined)p[k]=previous[k]});
  try{localStorage.setItem('sofrehchin_profile',JSON.stringify(p));}
  catch(error){alert('ذخیره‌سازی در این گوشی انجام نشد؛ فضای مرورگر را بررسی کنید.');return}
  $('profileModal').classList.remove('open');
