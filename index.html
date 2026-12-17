@@ -773,6 +773,8 @@ function updateFamilySummary(){
 }
 const defaultAppSettings={name:'',theme:'green',photo:''};
 function appSettings(){try{return {...defaultAppSettings,...JSON.parse(localStorage.getItem('sofrehchin_app_settings_v1')||'{}')}}catch(e){return {...defaultAppSettings}}}
+function persistAppSettings(patch={}){const next={...appSettings(),...patch};try{localStorage.setItem('sofrehchin_app_settings_v1',JSON.stringify(next));return true}catch(e){alert('ذخیره تنظیمات در این مرورگر ممکن نشد. فضای ذخیره‌سازی مرورگر را بررسی کن.');return false}}
+function persistHouseholdProfileFromForm(){const adults=Number($('profileAdults').value),teens=Number($('profileTeens').value),children=Number($('profileChildren').value),toddlers=Number($('profileToddlers').value),size=adults+teens+children+toddlers;if(size<1||size>10||[adults,teens,children,toddlers].some(x=>!Number.isInteger(x)||x<0||x>10))return false;const p={...(householdProfile()||{}),size,adults,teens,children,toddlers,updatedAt:new Date().toISOString()};try{localStorage.setItem('sofrehchin_profile',JSON.stringify(p));return true}catch(e){return false}}
 function applyAppSettings(){
  const p=appSettings();document.body.dataset.theme=p.theme||'green';
  $('heroGreeting').textContent=p.name?'سلام، '+p.name+' 👋':'سفره‌چین 🍲';
@@ -824,11 +826,15 @@ $('profilePhoto').addEventListener('change',()=>{
    const canvas=document.createElement('canvas'),size=256;let w=img.width,h=img.height;
    const scale=Math.min(1,size/Math.max(w,h));w=Math.round(w*scale);h=Math.round(h*scale);
    canvas.width=w;canvas.height=h;canvas.getContext('2d').drawImage(img,0,0,w,h);
-   previewProfilePhoto(canvas.toDataURL('image/jpeg',.78));
+   const resized=canvas.toDataURL('image/jpeg',.78);previewProfilePhoto(resized);persistAppSettings({photo:resized});
   };img.onerror=()=>alert('خواندن عکس ممکن نشد.');img.src=reader.result;
  };reader.readAsDataURL(file);
 });
 $('removeProfilePhoto').addEventListener('click',()=>{$('profilePhoto').value='';previewProfilePhoto('')});
+$('profileName').addEventListener('input',()=>{persistAppSettings({name:$('profileName').value.trim()});applyAppSettings()});
+document.querySelectorAll('input[name="appTheme"]').forEach(x=>x.addEventListener('change',()=>{persistAppSettings({theme:x.value});applyAppSettings()}));
+['profileAdults','profileTeens','profileChildren','profileToddlers'].forEach(id=>$(id).addEventListener('change',()=>{if(persistHouseholdProfileFromForm())render()}));
+$('removeProfilePhoto').addEventListener('click',()=>persistAppSettings({photo:''}));
 $('profileClose').addEventListener('click',()=>$('profileModal').classList.remove('open'));$('profileModal').addEventListener('click',e=>{if(e.target===$('profileModal'))$('profileModal').classList.remove('open')});
 function moveSelectedDay(delta){
  let m=Number(month.value),d=Number(day.value)+delta;
