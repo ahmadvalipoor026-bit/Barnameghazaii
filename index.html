@@ -99,30 +99,26 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:#45a58a;box-sh
 </style></head>
 <body><main class="wrap">
 <header class="hero"><h1>سفره‌چین 🍲</h1><p>برنامه غذایی خلاقانه و متنوع برای خانواده</p><button class="btn soft" id="installApp" type="button" style="margin-top:12px">نصب سفره‌چین روی گوشی</button><div id="connectionStatus" role="status" aria-live="polite" style="display:none;margin-top:12px;padding:8px 12px;border-radius:12px;background:#fff2d9;color:#735a2d;font-size:12px">اتصال اینترنت قطع است؛ اگر برنامه قبلاً بارگذاری شده باشد، بخش‌های ذخیره‌شده همچنان در دسترس‌اند.</div></header>
-<section class="panel"><div class="fields"><div class="field"><label for="month">ماه شمسی</label><select id="month"></select></div><div class="field"><label for="day">روز ماه</label><select id="day"></select></div><button class="btn" id="show">نمایش برنامه</button><button class="btn soft" id="editProfile" type="button">تنظیمات خانواده</button></div><div class="history" style="justify-content:space-between;margin-top:12px"><button type="button" id="previousDay">روز قبل ◂</button><button type="button" id="todayDay">امروز</button><button type="button" id="nextDay">▸ روز بعد</button></div><div style="margin-top:14px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap"><button class="btn" id="dailyShopping" style="min-width:160px">لیست خرید امروز</button><button class="btn" id="shopping" style="min-width:160px">لیست خرید ماه</button></div></section>
+<section class="panel"><div class="fields"><div class="field"><label for="month">ماه شمسی</label><select id="month"></select></div><div class="field"><label for="day">روز ماه</label><select id="day"></select></div><button class="btn" id="show">نمایش برنامه</button><button class="btn soft" id="editProfile" type="button">تعداد اعضای خانواده</button></div><div class="history" style="justify-content:space-between;margin-top:12px"><button type="button" id="previousDay">روز قبل ◂</button><button type="button" id="todayDay">امروز</button><button type="button" id="nextDay">▸ روز بعد</button></div><div style="margin-top:14px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap"><button class="btn" id="dailyShopping" style="min-width:160px">لیست خرید امروز</button><button class="btn" id="shopping" style="min-width:160px">لیست خرید ماه</button></div></section>
 <section class="panel"><div class="head"><div><div class="muted">برنامه غذایی</div><h2 id="dateHeading">برنامه روزانه</h2></div></div><div class="meals" id="meals"></div><div id="profileNotice" class="tip" style="margin-top:14px;display:none"></div></section>
 <section class="panel reminder"><h3>⏰ یادآوری آماده‌سازی برای فردا</h3><div id="reminderText" class="empty">برای مشاهده یادآوری، تاریخ را انتخاب کنید.</div></section>
 
 <div class="foot">بیش از 97 غذای اصلی از غذاهای ایرانی، محلی، فست‌فود، پیتزا، پاستا و غذاهای بین‌المللی · اطلاعات ذخیره‌شده فقط در همین مرورگر و دستگاه نگهداری می‌شود.</div></main>
 <div class="modal" id="modal"><article class="dialog"><div class="dialogtop"><h2 id="recipeTitle"></h2><button class="close" id="close">×</button></div><div id="recipeBody"></div></article></div>
 <div class="modal" id="profileModal"><article class="dialog profile-dialog">
-<div class="profile-cover"><div class="profile-cover-icon">✦</div><div><span class="profile-kicker">SOFREHCHIN · SMART PROFILE</span><h2>سفره‌چین، مطابق خانواده شما</h2><p>چند انتخاب ساده؛ برنامه‌ای هماهنگ‌تر با نیازهای خانه</p></div><button class="close" id="profileClose" type="button" aria-label="بستن">×</button></div>
+<div class="profile-cover"><div class="profile-cover-icon">✦</div><div><span class="profile-kicker">SOFREHCHIN · PERSONAL PLAN</span><h2>برنامه غذایی خانواده شما</h2><p>ترکیب اعضای خانواده را انتخاب کنید؛ اطلاعات فقط روی همین گوشی ذخیره می‌شود.</p></div><button class="close" id="profileClose" type="button" aria-label="بستن">×</button></div>
 <form id="profileForm" class="profile-form">
-<section class="profile-section"><div class="section-title"><span>01</span><div><h3>اعضای خانواده</h3><p>تعداد را مشخص کن تا مقدار مواد غذایی دقیق‌تر محاسبه شود.</p></div></div>
-<div class="profile-grid two"><label class="profile-field"><span>بزرگسالان · ۱۸ سال به بالا</span><input id="profileAdults" type="number" min="0" max="20" value="2" required></label><label class="profile-field"><span>نوجوانان · ۱۲ تا ۱۷ سال</span><input id="profileTeens" type="number" min="0" max="20" value="0" required></label><label class="profile-field"><span>کودکان · ۶ تا ۱۱ سال</span><input id="profileChildren" type="number" min="0" max="20" value="2" required></label><label class="profile-field"><span>خردسالان · ۲ تا ۵ سال</span><input id="profileToddlers" type="number" min="0" max="20" value="0" required></label></div>
+<section class="profile-section"><div class="section-title"><span>01</span><div><h3>تعداد اعضای خانواده</h3><p>تعداد هر گروه سنی را مشخص کنید؛ مجموع حداکثر ۱۰ نفر است.</p></div></div>
+<div class="profile-grid two">
+<label class="profile-field"><span>بزرگسالان · ۱۸ سال به بالا</span><input id="profileAdults" type="number" min="0" max="10" value="2" required></label>
+<label class="profile-field"><span>نوجوانان · ۱۲ تا ۱۷ سال</span><input id="profileTeens" type="number" min="0" max="10" value="0" required></label>
+<label class="profile-field"><span>کودکان · ۶ تا ۱۱ سال</span><input id="profileChildren" type="number" min="0" max="10" value="2" required></label>
+<label class="profile-field"><span>خردسالان · ۲ تا ۵ سال</span><input id="profileToddlers" type="number" min="0" max="10" value="0" required></label>
+</div>
 <div class="member-assignment" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong>مجموع اعضا: <span id="totalMembersLabel">۴ نفر</span></strong><strong id="equivalentPortionLabel">معادل ۳٫۳ سهم بزرگسال</strong></div>
 </section>
-<section class="profile-section"><div class="section-title"><span>02</span><div><h3>پرونده جداگانه هر عضو</h3><p>برای هر نفر، حساسیت‌ها و شرایط پزشکی خودش را جداگانه ثبت کن. اگر غذایی برای یک عضو حساسیت‌زا باشد، از برنامه مشترک خانواده کنار گذاشته می‌شود.</p></div></div>
-<div id="memberProfiles" class="member-profile-list"></div>
-</section>
-<section class="profile-section"><div class="section-title"><span>04</span><div><h3>سلیقه و سبک غذا</h3><p>به‌جای توضیح نوشتاری، از گزینه‌های مشخص استفاده کن.</p></div></div>
-<label class="profile-field"><span>الگوی غذایی</span><select id="profileDiet"><option value="بدون رژیم خاص">بدون رژیم خاص</option><option>کم‌نمک</option><option>کم‌قند</option><option>گیاه‌خواری</option><option>بدون گلوتن</option><option>کاهش وزن</option><option>افزایش وزن</option><option>رژیم تجویزشده توسط متخصص</option></select></label>
-<div class="preference-columns"><div><strong>غذاهای محبوب</strong><p>دسته‌هایی که دوست دارید بیشتر ببینید.</p><div id="likesChoices" class="mini-choice-grid"><label><input type="checkbox" value="غذاهای سنتی ایرانی"> سنتی ایرانی</label><label><input type="checkbox" value="مرغ و غذاهای پروتئینی"> مرغ و پروتئینی</label><label><input type="checkbox" value="ماهی و غذاهای دریایی"> ماهی و دریایی</label><label><input type="checkbox" value="پیتزا و فست‌فود"> پیتزا و فست‌فود</label><label><input type="checkbox" value="پاستا و غذاهای فرنگی"> پاستا و فرنگی</label><label><input type="checkbox" value="غذاهای گیاهی"> غذاهای گیاهی</label></div></div>
-<div><strong>غذاهای نامطلوب</strong><p>مواردی که ترجیح می‌دهید کمتر در برنامه باشند.</p><div id="dislikesChoices" class="mini-choice-grid"><label><input type="checkbox" value="بادمجان"> بادمجان</label><label><input type="checkbox" value="قارچ"> قارچ</label><label><input type="checkbox" value="ماهی"> ماهی</label><label><input type="checkbox" value="غذاهای تند"> غذای تند</label><label><input type="checkbox" value="غذاهای ترش"> غذای ترش</label><label><input type="checkbox" value="غذاهای گوشتی"> غذاهای گوشتی</label></div></div></div>
-<div class="profile-grid two"><label class="profile-field"><span>بودجه معمول غذا</span><select id="profileBudget"><option value="اقتصادی">اقتصادی</option><option value="متعادل" selected>متعادل</option><option value="آزاد">محدودیت خاصی نداریم</option></select></label><label class="profile-field"><span>زمان معمول آشپزی</span><select id="profileTime"><option value="کمتر از ۳۰ دقیقه">کمتر از ۳۰ دقیقه</option><option value="۳۰ تا ۶۰ دقیقه" selected>۳۰ تا ۶۰ دقیقه</option><option value="بیش از یک ساعت">بیش از یک ساعت</option></select></label></div>
-</section>
-<div class="profile-disclaimer">ⓘ حساسیت‌های ثبت‌شده برای حذف غذاهایی که مواد حساسیت‌زا در دستور شناخته‌شده‌شان دیده می‌شود استفاده می‌شوند؛ این کار تضمین نبود آلودگی متقاطع یا مواد اعلام‌نشده نیست. برای حساسیت شدید، برچسب همه محصولات و روش آماده‌سازی را جداگانه بررسی کن. بیماری‌ها و رژیم‌های درمانی به‌صورت تشخیص پزشکی یا محاسبه درمانی خودکار اعمال نمی‌شوند.</div>
-<button class="btn profile-save" type="submit"><span>ذخیره تنظیمات خانواده</span><b>←</b></button>
+<div class="profile-disclaimer">اطلاعات خانواده، برنامه روزانه، جایگزینی غذاها و پسندیدن یا نپسندیدن غذاها فقط در حافظه همین مرورگر و همین گوشی ذخیره می‌شود و با اطلاعات دیگر کاربران مشترک نیست.</div>
+<button class="btn profile-save" type="submit"><span>ثبت ترکیب خانواده</span><b>←</b></button>
 </form></article></div>
 <div class="modal" id="shoppingModal"><article class="dialog"><div class="dialogtop"><h2 id="shoppingTitle">لیست خرید ماهانه</h2><button class="close" id="shoppingClose">×</button></div><div id="shoppingBody"></div></article></div>
 <script>
@@ -773,33 +769,29 @@ function updateFamilySummary(){
  $('equivalentPortionLabel').textContent='معادل '+faDigits(eq)+' سهم بزرگسال';
 }
 function openProfile(){
- const p=householdProfile()||{},ages=String(p.ages||'').split(/[،,]/).map(x=>Number(faNumber(x.trim()))).filter(Number.isFinite);
- let teens=p.teens??ages.filter(x=>x>=12&&x<=17).length;
- let toddlers=p.toddlers??ages.filter(x=>x>=2&&x<=5).length;
- let kids=p.children??ages.filter(x=>x>=6&&x<=11).length;
- if(p.children!==undefined&&p.teens===undefined&&p.toddlers===undefined){kids=Math.max(0,Number(p.children)-ages.filter(x=>x>=12||x<6).length)}
- $('profileAdults').value=p.adults??2;$('profileTeens').value=teens;$('profileChildren').value=kids;$('profileToddlers').value=toddlers;
- $('profileDiet').value=p.diet||'بدون رژیم خاص';$('profileBudget').value=p.budget||'متعادل';$('profileTime').value=p.cookingTime||'۳۰ تا ۶۰ دقیقه';
- setCheckedValues('likesChoices',Array.isArray(p.likes)?p.likes:[]);setCheckedValues('dislikesChoices',Array.isArray(p.dislikes)?p.dislikes:[]);
- renderMemberProfiles(migrateLegacyMembers(p));
- updateFamilySummary();$('profileModal').classList.add('open');
+ const p=householdProfile()||{};
+ $('profileAdults').value=p.adults??2;
+ $('profileTeens').value=p.teens??0;
+ $('profileChildren').value=p.children??2;
+ $('profileToddlers').value=p.toddlers??0;
+ updateFamilySummary();
+ $('profileModal').classList.add('open');
 }
-['profileAdults','profileTeens','profileChildren','profileToddlers'].forEach(id=>$(id).addEventListener('input',()=>{
- const saved=readMemberProfiles();renderMemberProfiles(saved);updateFamilySummary();
-}));
+['profileAdults','profileTeens','profileChildren','profileToddlers'].forEach(id=>$(id).addEventListener('input',updateFamilySummary));
 $('profileForm').addEventListener('submit',e=>{
  e.preventDefault();
- const adults=Number($('profileAdults').value),teens=Number($('profileTeens').value),children=Number($('profileChildren').value),toddlers=Number($('profileToddlers').value),size=adults+teens+children+toddlers;
- if(size<1||size>20||[adults,teens,children,toddlers].some(x=>!Number.isInteger(x)||x<0)){alert('مجموع اعضا باید بین ۱ تا ۲۰ نفر و تعداد هر گروه عدد صحیح و غیرمنفی باشد.');return}
- const members=readMemberProfiles(),allergies=[...new Set(members.flatMap(x=>x.allergies))],conditions=[...new Set(members.flatMap(x=>x.conditions))];
- const p={size,adults,teens,children,toddlers,members,allergies,
- allergyMembers:members.filter(x=>x.allergies.length).map(x=>x.key),
- conditions,conditionMembers:members.filter(x=>x.conditions.length).map(x=>x.key),
- diet:$('profileDiet').value,likes:checkedValues('likesChoices'),dislikes:checkedValues('dislikesChoices'),
- budget:$('profileBudget').value,cookingTime:$('profileTime').value,updatedAt:new Date().toISOString()};
- localStorage.setItem('sofrehchin_profile',JSON.stringify(p));
- $('profileModal').classList.remove('open');render();
- alert('تنظیمات خانواده ذخیره شد. انتخاب‌های جدید در همین دستگاه نگهداری می‌شوند.');
+ const adults=Number($('profileAdults').value),teens=Number($('profileTeens').value),children=Number($('profileChildren').value),toddlers=Number($('profileToddlers').value);
+ const size=adults+teens+children+toddlers;
+ if(size<1||size>10||[adults,teens,children,toddlers].some(x=>!Number.isInteger(x)||x<0||x>10)){
+  alert('تعداد اعضا باید بین ۱ تا ۱۰ نفر باشد. تعداد هر گروه را درست وارد کنید.');return;
+ }
+ const previous=householdProfile()||{};
+ const p={size,adults,teens,children,toddlers,updatedAt:new Date().toISOString()};
+ ['members','allergies','allergyMembers','conditions','conditionMembers','diet','likes','dislikes','budget','cookingTime'].forEach(k=>{if(previous[k]!==undefined)p[k]=previous[k]});
+ try{localStorage.setItem('sofrehchin_profile',JSON.stringify(p));}
+ catch(error){alert('ذخیره‌سازی در این گوشی انجام نشد؛ فضای مرورگر را بررسی کنید.');return}
+ $('profileModal').classList.remove('open');
+ render();
 });
 $('editProfile').addEventListener('click',openProfile);$('profileClose').addEventListener('click',()=>$('profileModal').classList.remove('open'));$('profileModal').addEventListener('click',e=>{if(e.target===$('profileModal'))$('profileModal').classList.remove('open')});
 function moveSelectedDay(delta){
