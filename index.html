@@ -370,6 +370,9 @@ function variedMealFor(slot,n,p){
   let candidates=pool.filter(x=>familyAllowed(x)&&exactNameAllowed(x,nameGap));
   // اگر فاصلهٔ نام غذا بیش از حد محدودکننده شد، فقط آن را کمی نرم می‌کنیم؛ فاصلهٔ خانواده همچنان اجباری است.
   if(!candidates.length)candidates=pool.filter(x=>familyAllowed(x)&&exactNameAllowed(x,2));
+  // اگر به‌خاطر کوچک بودن فهرست یا محدودیت‌های پروفایل هیچ گزینه‌ای با فاصلهٔ ایده‌آل نماند، وعده را خالی نگذار.
+  // از میان غذاهای مجاز، گزینه‌ای را انتخاب کن که کمترین تکرار نزدیک و کمترین نقض فاصله را دارد.
+  if(!candidates.length)candidates=pool.slice();
   if(!candidates.length){selected=null;continue}
   const recentWindow=recent.filter(x=>day-x.day<30);
   const tieScore=(food)=>{
