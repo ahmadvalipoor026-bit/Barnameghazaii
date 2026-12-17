@@ -99,7 +99,7 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:#45a58a;box-sh
 .hero-topline{display:flex;align-items:center;justify-content:space-between;gap:14px;position:relative;z-index:2}.hero-brand{display:flex;align-items:center;gap:13px;min-width:0}.hero-brand h1{margin:0}.hero-brand p{margin:4px 0 0}.user-avatar{width:58px;height:58px;flex:none;border-radius:19px;display:grid;place-items:center;background:#ffffff25;border:1px solid #ffffff50;font-size:28px;overflow:hidden}.user-avatar img,.avatar-preview img{width:100%;height:100%;object-fit:cover}.settings-trigger{white-space:nowrap;min-height:44px}.settings-identity{display:grid;grid-template-columns:104px 1fr;gap:16px;align-items:center}.avatar-preview{width:104px;height:104px;border-radius:28px;background:#eaf5f0;border:2px dashed #9bc8b5;display:grid;place-items:center;overflow:hidden;font-size:38px;color:#176b55}.settings-identity-fields{display:grid;gap:10px}.avatar-remove{justify-self:start;padding:7px 12px}.theme-options{display:flex;gap:10px;flex-wrap:wrap}.theme-option{display:flex;align-items:center;gap:7px;border:1px solid #e4ece8;border-radius:13px;padding:9px 12px;cursor:pointer;font-size:12px}.theme-option:has(input:checked){border-color:var(--green2);background:var(--pale);box-shadow:inset 0 0 0 1px var(--green2)}.theme-option input{accent-color:var(--green);margin:0}.theme-dot{width:17px;height:17px;border-radius:50%;display:inline-block}.theme-green{background:#176b55}.theme-blue{background:#2563a6}.theme-purple{background:#7651a8}.theme-rose{background:#c15d7a}.theme-dark{background:#26343a}body[data-theme="blue"]{--green:#2563a6;--green2:#3983c8;--pale:#eaf3fc;--ink:#1d3043}body[data-theme="purple"]{--green:#7651a8;--green2:#9571c4;--pale:#f2ecfa;--ink:#342743}body[data-theme="rose"]{--green:#b34f70;--green2:#d47794;--pale:#fbedf2;--ink:#432b35}body[data-theme="dark"]{--green:#4a9d83;--green2:#62b89b;--pale:#263b36;--ink:#edf4f0;background:#17231f;color:#edf4f0}body[data-theme="dark"] .panel,body[data-theme="dark"] .meal,body[data-theme="dark"] .dialog{background:#22312b;color:#edf4f0;border-color:#35483f}body[data-theme="dark"] .meal h3,body[data-theme="dark"] .section-title h3{color:#edf4f0}body[data-theme="dark"] select,body[data-theme="dark"] input{background:#1b2923;color:#edf4f0;border-color:#40564a}body[data-theme="dark"] .profile-field>span,body[data-theme="dark"] .muted{color:#b4c4bb}body[data-theme="dark"] .profile-disclaimer{background:#3a3425;color:#f1d9a8}body[data-theme="blue"] .hero{background:linear-gradient(125deg,#183f70,#3983c8)}body[data-theme="purple"] .hero{background:linear-gradient(125deg,#49336f,#9571c4)}body[data-theme="rose"] .hero{background:linear-gradient(125deg,#813c56,#d47794)}body[data-theme="dark"] .hero{background:linear-gradient(125deg,#172e29,#326d59)}@media(max-width:680px){.hero-topline{align-items:flex-start;flex-wrap:wrap}.hero-brand{gap:9px}.user-avatar{width:48px;height:48px;border-radius:15px}.settings-trigger{padding:9px 12px}.settings-identity{grid-template-columns:76px 1fr;gap:12px}.avatar-preview{width:76px;height:76px;border-radius:22px}.theme-options{gap:7px}.theme-option{padding:8px 9px}}
 </style></head>
 <body><main class="wrap">
-<header class="hero"><div class="hero-topline"><div class="hero-brand"><div id="userAvatar" class="user-avatar" aria-hidden="true">🍲</div><div><h1 id="heroGreeting">سفره‌چین 🍲</h1><p id="heroSubtitle">برنامه غذایی خلاقانه و متنوع برای خانواده</p></div></div><button class="btn soft settings-trigger" id="openSettings" type="button" aria-label="تنظیمات برنامه">⚙️ تنظیمات</button></div><button class="btn soft" id="installApp" type="button" style="margin-top:12px">نصب سفره‌چین روی گوشی</button><div id="connectionStatus" role="status" aria-live="polite" style="display:none;margin-top:12px;padding:8px 12px;border-radius:12px;background:#fff2d9;color:#735a2d;font-size:12px">اتصال اینترنت قطع است؛ اگر برنامه قبلاً بارگذاری شده باشد، بخش‌های ذخیره‌شده همچنان در دسترس‌اند.</div></header>
+<header class="hero"><div class="hero-topline"><div class="hero-brand"><div id="userAvatar" class="user-avatar" aria-hidden="true">🍲</div><div><h1 id="heroGreeting">سفره‌چین 🍲</h1><p id="heroSubtitle">برنامه غذایی خلاقانه و متنوع برای خانواده</p></div></div><button class="btn soft settings-trigger" id="openSettings" type="button" aria-label="تنظیمات برنامه">⚙️ تنظیمات</button></div><button class="btn soft" id="installApp" type="button" aria-disabled="false" style="margin-top:12px;opacity:1;pointer-events:auto">نصب سفره‌چین روی گوشی</button><div id="connectionStatus" role="status" aria-live="polite" style="display:none;margin-top:12px;padding:8px 12px;border-radius:12px;background:#fff2d9;color:#735a2d;font-size:12px">اتصال اینترنت قطع است؛ اگر برنامه قبلاً بارگذاری شده باشد، بخش‌های ذخیره‌شده همچنان در دسترس‌اند.</div></header>
 <section class="panel"><div class="fields"><div class="field"><label for="month">ماه شمسی</label><select id="month"></select></div><div class="field"><label for="day">روز ماه</label><select id="day"></select></div><button class="btn" id="show">نمایش برنامه</button></div><div class="history" style="justify-content:space-between;margin-top:12px"><button type="button" id="previousDay">روز قبل ◂</button><button type="button" id="todayDay">امروز</button><button type="button" id="nextDay">▸ روز بعد</button></div><div style="margin-top:14px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap"><button class="btn" id="dailyShopping" style="min-width:160px">لیست خرید امروز</button><button class="btn" id="shopping" style="min-width:160px">لیست خرید ماه</button></div></section>
 <section class="panel"><div class="head"><div><div class="muted">برنامه غذایی</div><h2 id="dateHeading">برنامه روزانه</h2></div></div><div class="meals" id="meals"></div><div id="profileNotice" class="tip" style="margin-top:14px;display:none"></div></section>
 <section class="panel reminder"><h3>⏰ یادآوری آماده‌سازی برای فردا</h3><div id="reminderText" class="empty">برای مشاهده یادآوری، تاریخ را انتخاب کنید.</div></section>
@@ -832,9 +832,9 @@ $('profilePhoto').addEventListener('change',()=>{
 });
 $('removeProfilePhoto').addEventListener('click',()=>{$('profilePhoto').value='';previewProfilePhoto('');persistAppSettings({photo:''});applyAppSettings()});
 ['profileAdults','profileTeens','profileChildren','profileToddlers'].forEach(id=>$(id).addEventListener('input',()=>{updateFamilySummary();if(persistHouseholdProfileFromForm())render()}));
-$('profileName').addEventListener('change',()=>{persistAppSettings({name:$('profileName').value.trim()});applyAppSettings()});
+$('profileName').addEventListener('input',()=>{persistAppSettings({name:$('profileName').value.trim()});applyAppSettings()});
 document.querySelectorAll('input[name="appTheme"]').forEach(x=>x.addEventListener('change',()=>{persistAppSettings({theme:x.value});applyAppSettings()}));
-window.addEventListener('pagehide',()=>{try{persistHouseholdProfileFromForm();persistAppSettings({name:$('profileName').value.trim(),photo:pendingProfilePhoto})}catch(e){}});
+window.addEventListener('pagehide',()=>{try{const current=appSettings();persistAppSettings({name:$('profileName').value.trim()||current.name,photo:pendingProfilePhoto||current.photo});persistHouseholdProfileFromForm()}catch(e){}});
 if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(()=>{});}
 
 $('profileClose').addEventListener('click',()=>$('profileModal').classList.remove('open'));$('profileModal').addEventListener('click',e=>{if(e.target===$('profileModal'))$('profileModal').classList.remove('open')});
@@ -861,13 +861,18 @@ applyAppSettings();if(!householdProfile())openProfile();
 // نصب برنامه روی صفحه اصلی (PWA)
 let deferredInstallPrompt=null;
 const installAppButton=$('installApp');
+installAppButton.disabled=false;
+installAppButton.removeAttribute('disabled');
+installAppButton.setAttribute('aria-disabled','false');
 const isAppInstalled=()=>window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
 if(isAppInstalled())installAppButton.textContent='سفره‌چین نصب شده ✓';
+installAppButton.disabled=false;
 window.addEventListener('beforeinstallprompt',event=>{
  event.preventDefault();
  deferredInstallPrompt=event;
  installAppButton.textContent='نصب سفره‌چین';
  installAppButton.disabled=false;
+ installAppButton.setAttribute('aria-disabled','false');
 });
 installAppButton.addEventListener('click',async()=>{
  if(isAppInstalled()){alert('سفره‌چین در حال حاضر به‌صورت برنامه نصب‌شده باز شده است.');return;}
@@ -902,6 +907,7 @@ installAppButton.addEventListener('click',async()=>{
 window.addEventListener('appinstalled',()=>{
  installAppButton.textContent='سفره‌چین نصب شد ✓';
  installAppButton.disabled=false;
+ installAppButton.setAttribute('aria-disabled','false');
 });
 const connectionStatus=$('connectionStatus');
 function updateConnectionStatus(){if(connectionStatus)connectionStatus.style.display=navigator.onLine?'none':'block'}
