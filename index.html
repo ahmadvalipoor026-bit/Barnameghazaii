@@ -95,13 +95,14 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:#45a58a;box-sh
 .member-profile-list{display:grid;gap:12px}.member-profile-card{padding:15px;border:1px solid #e3ece6;border-radius:17px;background:linear-gradient(145deg,#fff,#f8fbf8)}.member-profile-heading{display:flex;align-items:center;gap:10px;margin-bottom:12px}.member-number{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:#e6f3eb;color:#176b55;font-weight:800}.member-profile-columns{display:grid;grid-template-columns:1fr 1fr;gap:14px}.member-profile-columns strong{display:block;font-size:12px;margin-bottom:8px;color:#476259}.member-option-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.member-option{display:flex;align-items:center;gap:6px;padding:7px 8px;border:1px solid #e8efeb;border-radius:10px;background:#fff;font-size:11px}.member-option input{accent-color:#176b55;width:15px;height:15px;flex-shrink:0}@media(max-width:680px){.member-profile-columns{grid-template-columns:1fr;gap:10px}.member-profile-card{padding:12px}}
 .health-caution{margin:12px 0;padding:12px 14px;border:1px solid #f0dfb8;border-radius:14px;background:#fff9eb;color:#735a2d;font-size:12px;line-height:1.9}.health-caution ul{margin:5px 0 0;padding-right:18px}#profileNotice{border:1px solid #e8dfc7;background:#fffaf0;color:#6b5936}#recipeBody{line-height:2}#recipeBody h3{margin-top:22px}#recipeBody li{padding-right:3px}#installApp{min-height:44px}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #e7bd72;outline-offset:2px}@media(min-width:681px){.meals{gap:16px}.meal{padding:22px}}@media(max-width:680px){.history{gap:7px;flex-wrap:wrap}.history button{flex:1;min-width:88px}.meal{padding:15px}.health-caution{font-size:11px}}
 
+.meal-feedback{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 8px;padding-top:10px;border-top:1px solid var(--line,#e5e7eb)}.meal-feedback>span{font-size:13px;color:var(--muted,#667085);width:100%}.feedback-btn{border:1px solid var(--line,#dfe3e8);background:var(--surface,#fff);color:var(--text,#344054);border-radius:999px;padding:8px 12px;font:inherit;font-size:13px;cursor:pointer}.feedback-btn.selected.like{background:#e8f7ee;border-color:#24a06b;color:#147747}.feedback-btn.selected.dislike{background:#fff0ee;border-color:#d96b5e;color:#a93226}
 </style></head>
 <body><main class="wrap">
 <header class="hero"><h1>سفره‌چین 🍲</h1><p>برنامه غذایی خلاقانه و متنوع برای خانواده</p><button class="btn soft" id="installApp" type="button" style="margin-top:12px">نصب سفره‌چین روی گوشی</button><div id="connectionStatus" role="status" aria-live="polite" style="display:none;margin-top:12px;padding:8px 12px;border-radius:12px;background:#fff2d9;color:#735a2d;font-size:12px">اتصال اینترنت قطع است؛ اگر برنامه قبلاً بارگذاری شده باشد، بخش‌های ذخیره‌شده همچنان در دسترس‌اند.</div></header>
 <section class="panel"><div class="fields"><div class="field"><label for="month">ماه شمسی</label><select id="month"></select></div><div class="field"><label for="day">روز ماه</label><select id="day"></select></div><button class="btn" id="show">نمایش برنامه</button><button class="btn soft" id="editProfile" type="button">تنظیمات خانواده</button></div><div class="history" style="justify-content:space-between;margin-top:12px"><button type="button" id="previousDay">روز قبل ◂</button><button type="button" id="todayDay">امروز</button><button type="button" id="nextDay">▸ روز بعد</button></div><div style="margin-top:14px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap"><button class="btn" id="dailyShopping" style="min-width:160px">لیست خرید امروز</button><button class="btn" id="shopping" style="min-width:160px">لیست خرید ماه</button></div></section>
-<section class="panel"><div class="head"><div><div class="muted">برنامه غذایی</div><h2 id="dateHeading">برنامه روزانه</h2></div><button class="btn soft" id="save">ذخیره این روز</button></div><div class="meals" id="meals"></div><div id="profileNotice" class="tip" style="margin-top:14px;display:none"></div></section>
+<section class="panel"><div class="head"><div><div class="muted">برنامه غذایی</div><h2 id="dateHeading">برنامه روزانه</h2></div></div><div class="meals" id="meals"></div><div id="profileNotice" class="tip" style="margin-top:14px;display:none"></div></section>
 <section class="panel reminder"><h3>⏰ یادآوری آماده‌سازی برای فردا</h3><div id="reminderText" class="empty">برای مشاهده یادآوری، تاریخ را انتخاب کنید.</div></section>
-<section class="panel"><h3 style="margin-top:0">روزهای ذخیره‌شده</h3><div id="history" class="history"><span class="empty">هنوز روزی ذخیره نشده است.</span></div></section>
+
 <div class="foot">بیش از 97 غذای اصلی از غذاهای ایرانی، محلی، فست‌فود، پیتزا، پاستا و غذاهای بین‌المللی · اطلاعات ذخیره‌شده فقط در همین مرورگر و دستگاه نگهداری می‌شود.</div></main>
 <div class="modal" id="modal"><article class="dialog"><div class="dialogtop"><h2 id="recipeTitle"></h2><button class="close" id="close">×</button></div><div id="recipeBody"></div></article></div>
 <div class="modal" id="profileModal"><article class="dialog profile-dialog">
@@ -382,7 +383,9 @@ function variedMealFor(slot,n,p){
   candidates.sort((a,b)=>{
    const count=(food)=>recentWindow.filter(x=>normalizedFoodName(x.food.name)===normalizedFoodName(food.name)).length;
    const familyCount=(food)=>recentWindow.filter(x=>mealRepeatKey(x.food,slot)===mealRepeatKey(food,slot)).length;
-   const scoreA=count(a)*4+familyCount(a)*2,scoreB=count(b)*4+familyCount(b)*2;
+   const feedback=mealFeedback();
+   const preference=(food)=>feedback[normalizedFoodName(food.name)]==='like'?-8:feedback[normalizedFoodName(food.name)]==='dislike'?100:0;
+   const scoreA=count(a)*4+familyCount(a)*2+preference(a),scoreB=count(b)*4+familyCount(b)*2+preference(b);
    return scoreA-scoreB||tieScore(a)-tieScore(b);
   });
   selected=candidates[0];
@@ -530,20 +533,29 @@ function renderProfileNotice(){
  el.style.display=tags.length?'block':'none';
  el.innerHTML=tags.length?'<b>یادآوری تنظیمات اعضای خانواده:</b><ul style="margin:6px 0;padding-right:20px">'+tags.map(x=>'<li>'+escapeHTML(x)+'</li>').join('')+'</ul><p style="margin:6px 0 0">اگر حتی یک عضو حساسیت داشته باشد، غذای مشترک خانواده از نظر آن ماده محدود می‌شود. دستورهای ناقص در حالت حساسیت پیشنهاد نمی‌شوند. این بررسی ممکن است مواد پنهان یا آلودگی متقاطع را تشخیص ندهد. برای بیماری‌ها هشدارهای احتیاطی نمایش داده می‌شود، اما برنامه جایگزین رژیم درمانی یا نظر پزشک نیست.</p>':'';
 }
+function mealFeedback(){try{return JSON.parse(localStorage.getItem('sofrehchin_meal_feedback_v1')||'{}')||{}}catch(e){return {}}}
+function setMealFeedback(name,value){
+ const all=mealFeedback(),key=normalizedFoodName(name);
+ if(all[key]===value)delete all[key];else all[key]=value;
+ localStorage.setItem('sofrehchin_meal_feedback_v1',JSON.stringify(all));
+ render();
+}
 function render(){
  let m=Number(month.value),d=Number(day.value),items=menuAt();
  $('dateHeading').textContent=months[m-1]+'، روز '+d;
- $('save').textContent='ذخیره این روز';
+
  renderProfileNotice();
  const labels=['صبحانه','ناهار','شام'],all=overrides(),today=all[dayKey(m,d)]||{};
  $('meals').innerHTML=items.map((r,i)=>{
   const o=today[i]||{},isSkip=o.type==='skip'||!r,isCustom=o.type==='custom'&&!!r;
   const shown=isSkip?'امروز این وعده را درست نمی‌کنیم':r.name;
   const cautions=!isSkip?foodHealthCautions(r):[];
+  const feedback=!isSkip?mealFeedback()[normalizedFoodName(r.name)]||'':'';
   return '<article class="meal"><span class="tag">'+labels[i]+'</span><h3>'+escapeHTML(shown)+'</h3><div class="muted">'+(isSkip?'از برنامه و لیست خرید حذف شده':isCustom?'جایگزین غذای پیشنهادی':'مناسب '+householdSize()+' نفر')+'</div>'+
   '<label class="meal-choice-label" for="choice-'+i+'">تغییر این وعده</label><select class="meal-choice" id="choice-'+i+'" data-choice="'+i+'"><option value="default" '+(!isSkip&&!isCustom?'selected':'')+'>همین غذای پیشنهادی</option><option value="skip" '+(isSkip?'selected':'')+'>امروز درست نمی‌کنیم</option><option value="custom" '+(isCustom?'selected':'')+'>غذای دیگری درست می‌کنیم</option></select>'+
   '<div class="custom-meal" style="display:'+(isCustom?'block':'none')+'"><input class="custom-meal-name" list="foodSuggestions" data-custom="'+i+'" placeholder="نام غذا را تایپ کن و از پیشنهادها انتخاب کن" value="'+(isCustom?escapeHTML(o.name||''):'')+'"><button class="btn soft" data-apply="'+i+'">ثبت غذای جایگزین</button></div>'+
   (cautions.length?'<div class="health-caution"><b>نکته مرتبط با شرایط خانواده</b><ul>'+cautions.map(x=>'<li>'+escapeHTML(x)+'</li>').join('')+'</ul></div>':'')+
+  (!isSkip?'<div class="meal-feedback"><span>نظرت درباره این غذا؟</span><button type="button" class="feedback-btn '+(feedback==='like'?'selected like':'')+'" data-feedback="like" data-name="'+escapeHTML(r.name)+'" aria-label="پسندیدم" aria-pressed="'+(feedback==='like')+'">👍 پسندیدم</button><button type="button" class="feedback-btn '+(feedback==='dislike'?'selected dislike':'')+'" data-feedback="dislike" data-name="'+escapeHTML(r.name)+'" aria-label="نپسندیدم" aria-pressed="'+(feedback==='dislike')+'">👎 نپسندیدم</button></div>':'')+
   (!isSkip?'<button class="btn soft" data-recipe="'+i+'">مشاهده دستور پخت</button>':'')+'</article>';
  }).join('');
  let foodList=$('foodSuggestions');if(!foodList){foodList=document.createElement('datalist');foodList.id='foodSuggestions';document.body.appendChild(foodList)}
@@ -566,6 +578,7 @@ function render(){
    setMealChoice(idx,'custom',name);alert('این غذا در دستورهای ثبت‌شده پیدا نشد؛ در لیست خرید موادش محاسبه نمی‌شود تا زمانی که دستور آن اضافه شود.');
   }
  }));
+ document.querySelectorAll('[data-feedback]').forEach(b=>b.addEventListener('click',()=>setMealFeedback(b.dataset.name,b.dataset.feedback)));
  document.querySelectorAll('[data-recipe]').forEach(b=>b.addEventListener('click',()=>{const idx=Number(b.dataset.recipe);if(items[idx])showRecipe(items[idx],labels[idx])}));
  renderReminder();renderHistory();
 }
@@ -726,9 +739,6 @@ function dailyShopping(){
  renderShoppingList('لیست خرید روزانه · '+d+' '+months[m-1],[d],'day');
 }
 
-function saved(){try{return JSON.parse(localStorage.getItem('sofrehchin')||'{}')}catch(e){return {}}}
-function save(){let s=saved(),k=String(month.value).padStart(2,'0')+'-'+String(day.value).padStart(2,'0');s[k]={m:Number(month.value),d:Number(day.value),foods:menuAt().map(x=>x?x.name:'—')};localStorage.setItem('sofrehchin',JSON.stringify(s));renderHistory();$('save').textContent='ذخیره شد ✓'}
-function renderHistory(){let s=saved(),ks=Object.keys(s).sort();$('history').innerHTML=ks.length?ks.map(k=>'<button data-day="'+k+'">'+months[s[k].m-1]+' '+s[k].d+' · '+s[k].foods[1]+'</button>').join(''):'<span class="empty">هنوز روزی ذخیره نشده است.</span>';document.querySelectorAll('[data-day]').forEach(b=>b.addEventListener('click',()=>{let [m,d]=b.dataset.day.split('-').map(Number);month.value=String(m);fillDays();day.value=String(d);render();window.scrollTo({top:0,behavior:'smooth'})}))}
 function checkedValues(containerId){return [...document.querySelectorAll('#'+containerId+' input[type=checkbox]:checked')].map(x=>x.value)}
 function setCheckedValues(containerId,values){document.querySelectorAll('#'+containerId+' input[type=checkbox]').forEach(x=>x.checked=(values||[]).includes(x.value))}
 const profileAllergies=['لبنیات','تخم‌مرغ','آجیل و مغزها','گلوتن و گندم','ماهی و غذاهای دریایی','سویا','کنجد','سایر'];
@@ -802,7 +812,7 @@ function selectToday(){
  try{const p=new Intl.DateTimeFormat('en-u-ca-persian',{month:'numeric',day:'numeric'}).formatToParts(new Date()),m=Number(p.find(x=>x.type==='month').value),d=Number(p.find(x=>x.type==='day').value);if(m>=1&&m<=12){month.value=String(m);fillDays();day.value=String(d);localStorage.setItem('sofrehchin_selected_month',String(m));updateShoppingButton();render()}}catch(e){alert('تاریخ امروز در این مرورگر قابل تشخیص نیست.')}
 }
 $('previousDay').addEventListener('click',()=>moveSelectedDay(-1));$('nextDay').addEventListener('click',()=>moveSelectedDay(1));$('todayDay').addEventListener('click',selectToday);
-$('show').addEventListener('click',render);$('dailyShopping').addEventListener('click',dailyShopping);$('shopping').addEventListener('click',monthShopping);$('shoppingClose').addEventListener('click',()=>$('shoppingModal').classList.remove('open'));$('shoppingModal').addEventListener('click',e=>{if(e.target===$('shoppingModal'))$('shoppingModal').classList.remove('open')});$('save').addEventListener('click',save);$('close').addEventListener('click',()=>$('modal').classList.remove('open'));$('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').classList.remove('open')});
+$('show').addEventListener('click',render);$('dailyShopping').addEventListener('click',dailyShopping);$('shopping').addEventListener('click',monthShopping);$('shoppingClose').addEventListener('click',()=>$('shoppingModal').classList.remove('open'));$('shoppingModal').addEventListener('click',e=>{if(e.target===$('shoppingModal'))$('shoppingModal').classList.remove('open')});$('close').addEventListener('click',()=>$('modal').classList.remove('open'));$('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').classList.remove('open')});
 let initialMonth=1,initialDay=1;
 try{let parts=new Intl.DateTimeFormat('en-u-ca-persian',{month:'numeric',day:'numeric'}).formatToParts(new Date()),m=Number(parts.find(x=>x.type==='month').value),d=Number(parts.find(x=>x.type==='day').value);if(m>=1&&m<=12){initialMonth=m;initialDay=d}}catch(e){}
 const savedMonth=Number(localStorage.getItem('sofrehchin_selected_month'));
