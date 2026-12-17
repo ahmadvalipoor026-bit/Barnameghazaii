@@ -784,13 +784,12 @@ function applyAppSettings(){
 let pendingProfilePhoto='';
 function previewProfilePhoto(data){pendingProfilePhoto=data;$('avatarPreview').innerHTML=data?'<img src="'+data+'" alt="پیش‌نمایش عکس">':'🍲';}
 function openProfile(){
- const settings=appSettings();
+ const settings=appSettings(),p=householdProfile()||{};
  $('profileName').value=settings.name||'';
  pendingProfilePhoto=settings.photo||'';
  previewProfilePhoto(pendingProfilePhoto);
  document.querySelectorAll('input[name="appTheme"]').forEach(x=>x.checked=x.value===(settings.theme||'green'));
  $('profileDialogTitle').textContent=householdProfile()?'تنظیمات برنامه':'شروع برنامه غذایی';
- const p=householdProfile()||{};
  $('profileAdults').value=p.adults??2;
  $('profileTeens').value=p.teens??0;
  $('profileChildren').value=p.children??2;
@@ -808,11 +807,12 @@ $('profileForm').addEventListener('submit',e=>{
  }
  const p={...(householdProfile()||{}),size,adults,teens,children,toddlers,updatedAt:new Date().toISOString()};
  const selectedTheme=document.querySelector('input[name="appTheme"]:checked');
- const settings={name:$('profileName').value.trim(),theme:selectedTheme?selectedTheme.value:'green',photo:pendingProfilePhoto};
+ const settings={...appSettings(),name:$('profileName').value.trim(),theme:selectedTheme?selectedTheme.value:(appSettings().theme||'green'),photo:pendingProfilePhoto};
  try{
   localStorage.setItem('sofrehchin_profile',JSON.stringify(p));
   localStorage.setItem('sofrehchin_app_settings_v1',JSON.stringify(settings));
- }catch(error){alert('ذخیره‌سازی انجام نشد. ممکن است فضای مرورگر برای عکس کافی نباشد؛ عکس کوچک‌تری انتخاب کن.');return}
+  localStorage.setItem('sofrehchin_settings_saved_at',new Date().toISOString());
+ }catch(error){alert('ذخیره‌سازی انجام نشد. عکس را حذف کن یا فضای ذخیره‌سازی مرورگر را بررسی کن.');return}
  $('profileModal').classList.remove('open');
  applyAppSettings();
  render();
@@ -830,11 +830,13 @@ $('profilePhoto').addEventListener('change',()=>{
   };img.onerror=()=>alert('خواندن عکس ممکن نشد.');img.src=reader.result;
  };reader.readAsDataURL(file);
 });
-$('removeProfilePhoto').addEventListener('click',()=>{$('profilePhoto').value='';previewProfilePhoto('')});
-$('profileName').addEventListener('input',()=>{persistAppSettings({name:$('profileName').value.trim()});applyAppSettings()});
+$('removeProfilePhoto').addEventListener('click',()=>{$('profilePhoto').value='';previewProfilePhoto('');persistAppSettings({photo:''});applyAppSettings()});
+['profileAdults','profileTeens','profileChildren','profileToddlers'].forEach(id=>$(id).addEventListener('input',()=>{updateFamilySummary();if(persistHouseholdProfileFromForm())render()}));
+$('profileName').addEventListener('change',()=>{persistAppSettings({name:$('profileName').value.trim()});applyAppSettings()});
 document.querySelectorAll('input[name="appTheme"]').forEach(x=>x.addEventListener('change',()=>{persistAppSettings({theme:x.value});applyAppSettings()}));
-['profileAdults','profileTeens','profileChildren','profileToddlers'].forEach(id=>$(id).addEventListener('change',()=>{if(persistHouseholdProfileFromForm())render()}));
-$('removeProfilePhoto').addEventListener('click',()=>persistAppSettings({photo:''}));
+window.addEventListener('pagehide',()=>{try{persistHouseholdProfileFromForm();persistAppSettings({name:$('profileName').value.trim(),photo:pendingProfilePhoto})}catch(e){}});
+if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(()=>{});}
+
 $('profileClose').addEventListener('click',()=>$('profileModal').classList.remove('open'));$('profileModal').addEventListener('click',e=>{if(e.target===$('profileModal'))$('profileModal').classList.remove('open')});
 function moveSelectedDay(delta){
  let m=Number(month.value),d=Number(day.value)+delta;
@@ -859,15 +861,16 @@ applyAppSettings();if(!householdProfile())openProfile();
 // نصب برنامه روی صفحه اصلی (PWA)
 let deferredInstallPrompt=null;
 const installAppButton=$('installApp');
-const alreadyInstalled=window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
-if(alreadyInstalled){installAppButton.textContent='سفره‌چین نصب شده ✓';installAppButton.disabled=true}
+const isAppInstalled=()=>window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
+if(isAppInstalled())installAppButton.textContent='سفره‌چین نصب شده ✓';
 window.addEventListener('beforeinstallprompt',event=>{
  event.preventDefault();
  deferredInstallPrompt=event;
- if(!alreadyInstalled)installAppButton.textContent='نصب سفره‌چین';
+ installAppButton.textContent='نصب سفره‌چین';
+ installAppButton.disabled=false;
 });
 installAppButton.addEventListener('click',async()=>{
- if(alreadyInstalled)return;
+ if(isAppInstalled()){alert('سفره‌چین در حال حاضر به‌صورت برنامه نصب‌شده باز شده است.');return;}
  if(deferredInstallPrompt){
   const promptEvent=deferredInstallPrompt;
   deferredInstallPrompt=null;
@@ -898,7 +901,7 @@ installAppButton.addEventListener('click',async()=>{
 });
 window.addEventListener('appinstalled',()=>{
  installAppButton.textContent='سفره‌چین نصب شد ✓';
- installAppButton.disabled=true;
+ installAppButton.disabled=false;
 });
 const connectionStatus=$('connectionStatus');
 function updateConnectionStatus(){if(connectionStatus)connectionStatus.style.display=navigator.onLine?'none':'block'}
