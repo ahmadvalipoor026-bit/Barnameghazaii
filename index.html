@@ -405,6 +405,19 @@ function effectiveMenu(m,d){
  const planKey=String(jalaliYear)+'-'+dayKey(m,d);
  let plans={};
  try{plans=JSON.parse(localStorage.getItem('sofrehchin_saved_plans_v1')||'{}')||{}}catch(e){plans={}}
+ // بازچینی سراسری نسخه ششم: برنامه‌های خودکار و تمام جایگزینی/حذف‌های دستی هر سه وعده پاک می‌شوند.
+ // پروفایل خانواده، حساسیت‌ها، تنظیمات رژیم و تاریخچهٔ روزهای ذخیره‌شده حفظ می‌شوند.
+ if(!localStorage.getItem('sofrehchin_full_rebuild_v6')){
+  plans={};
+  try{
+   localStorage.setItem('sofrehchin_saved_plans_v1','{}');
+   localStorage.setItem('sofrehchin_overrides','{}');
+   localStorage.setItem('sofrehchin_full_rebuild_v6','1');
+   localStorage.setItem('sofrehchin_full_rebuild_v5','1');
+   localStorage.setItem('sofrehchin_lunch_dinner_swapped_v1','1');
+   localStorage.setItem('sofrehchin_dinner_family_cooldown_v4','1');
+  }catch(e){}
+ }
  // بازچینی کامل نسخه پنجم: تمام برنامه‌های خودکار ذخیره‌شده (صبحانه، ناهار و شام) از نو ساخته می‌شوند.
  // انتخاب‌های دستی کاربر در sofrehchin_overrides و تنظیمات خانواده دست‌نخورده می‌مانند.
  if(!localStorage.getItem('sofrehchin_full_rebuild_v5')){
