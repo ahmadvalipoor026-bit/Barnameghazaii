@@ -1,4 +1,4 @@
-const CACHE_NAME='sofrehchin-pwa-v17';
+const CACHE_NAME='sofrehchin-pwa-v18';
 const APP_SHELL=['./','./index.html','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install',event=>{
  event.waitUntil((async()=>{
