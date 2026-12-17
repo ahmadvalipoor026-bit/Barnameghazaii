@@ -96,9 +96,10 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:#45a58a;box-sh
 .health-caution{margin:12px 0;padding:12px 14px;border:1px solid #f0dfb8;border-radius:14px;background:#fff9eb;color:#735a2d;font-size:12px;line-height:1.9}.health-caution ul{margin:5px 0 0;padding-right:18px}#profileNotice{border:1px solid #e8dfc7;background:#fffaf0;color:#6b5936}#recipeBody{line-height:2}#recipeBody h3{margin-top:22px}#recipeBody li{padding-right:3px}#installApp{min-height:44px}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #e7bd72;outline-offset:2px}@media(min-width:681px){.meals{gap:16px}.meal{padding:22px}}@media(max-width:680px){.history{gap:7px;flex-wrap:wrap}.history button{flex:1;min-width:88px}.meal{padding:15px}.health-caution{font-size:11px}}
 
 .meal-feedback{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 8px;padding-top:10px;border-top:1px solid var(--line,#e5e7eb)}.meal-feedback>span{font-size:13px;color:var(--muted,#667085);width:100%}.feedback-btn{border:1px solid var(--line,#dfe3e8);background:var(--surface,#fff);color:var(--text,#344054);border-radius:999px;padding:8px 12px;font:inherit;font-size:13px;cursor:pointer}.feedback-btn.selected.like{background:#e8f7ee;border-color:#24a06b;color:#147747}.feedback-btn.selected.dislike{background:#fff0ee;border-color:#d96b5e;color:#a93226}
+.hero-topline{display:flex;align-items:center;justify-content:space-between;gap:14px;position:relative;z-index:2}.hero-brand{display:flex;align-items:center;gap:13px;min-width:0}.hero-brand h1{margin:0}.hero-brand p{margin:4px 0 0}.user-avatar{width:58px;height:58px;flex:none;border-radius:19px;display:grid;place-items:center;background:#ffffff25;border:1px solid #ffffff50;font-size:28px;overflow:hidden}.user-avatar img,.avatar-preview img{width:100%;height:100%;object-fit:cover}.settings-trigger{white-space:nowrap;min-height:44px}.settings-identity{display:grid;grid-template-columns:104px 1fr;gap:16px;align-items:center}.avatar-preview{width:104px;height:104px;border-radius:28px;background:#eaf5f0;border:2px dashed #9bc8b5;display:grid;place-items:center;overflow:hidden;font-size:38px;color:#176b55}.settings-identity-fields{display:grid;gap:10px}.avatar-remove{justify-self:start;padding:7px 12px}.theme-options{display:flex;gap:10px;flex-wrap:wrap}.theme-option{display:flex;align-items:center;gap:7px;border:1px solid #e4ece8;border-radius:13px;padding:9px 12px;cursor:pointer;font-size:12px}.theme-option:has(input:checked){border-color:var(--green2);background:var(--pale);box-shadow:inset 0 0 0 1px var(--green2)}.theme-option input{accent-color:var(--green);margin:0}.theme-dot{width:17px;height:17px;border-radius:50%;display:inline-block}.theme-green{background:#176b55}.theme-blue{background:#2563a6}.theme-purple{background:#7651a8}.theme-rose{background:#c15d7a}.theme-dark{background:#26343a}body[data-theme="blue"]{--green:#2563a6;--green2:#3983c8;--pale:#eaf3fc;--ink:#1d3043}body[data-theme="purple"]{--green:#7651a8;--green2:#9571c4;--pale:#f2ecfa;--ink:#342743}body[data-theme="rose"]{--green:#b34f70;--green2:#d47794;--pale:#fbedf2;--ink:#432b35}body[data-theme="dark"]{--green:#4a9d83;--green2:#62b89b;--pale:#263b36;--ink:#edf4f0;background:#17231f;color:#edf4f0}body[data-theme="dark"] .panel,body[data-theme="dark"] .meal,body[data-theme="dark"] .dialog{background:#22312b;color:#edf4f0;border-color:#35483f}body[data-theme="dark"] .meal h3,body[data-theme="dark"] .section-title h3{color:#edf4f0}body[data-theme="dark"] select,body[data-theme="dark"] input{background:#1b2923;color:#edf4f0;border-color:#40564a}body[data-theme="dark"] .profile-field>span,body[data-theme="dark"] .muted{color:#b4c4bb}body[data-theme="dark"] .profile-disclaimer{background:#3a3425;color:#f1d9a8}body[data-theme="blue"] .hero{background:linear-gradient(125deg,#183f70,#3983c8)}body[data-theme="purple"] .hero{background:linear-gradient(125deg,#49336f,#9571c4)}body[data-theme="rose"] .hero{background:linear-gradient(125deg,#813c56,#d47794)}body[data-theme="dark"] .hero{background:linear-gradient(125deg,#172e29,#326d59)}@media(max-width:680px){.hero-topline{align-items:flex-start;flex-wrap:wrap}.hero-brand{gap:9px}.user-avatar{width:48px;height:48px;border-radius:15px}.settings-trigger{padding:9px 12px}.settings-identity{grid-template-columns:76px 1fr;gap:12px}.avatar-preview{width:76px;height:76px;border-radius:22px}.theme-options{gap:7px}.theme-option{padding:8px 9px}}
 </style></head>
 <body><main class="wrap">
-<header class="hero"><h1>سفره‌چین 🍲</h1><p>برنامه غذایی خلاقانه و متنوع برای خانواده</p><button class="btn soft" id="installApp" type="button" style="margin-top:12px">نصب سفره‌چین روی گوشی</button><div id="connectionStatus" role="status" aria-live="polite" style="display:none;margin-top:12px;padding:8px 12px;border-radius:12px;background:#fff2d9;color:#735a2d;font-size:12px">اتصال اینترنت قطع است؛ اگر برنامه قبلاً بارگذاری شده باشد، بخش‌های ذخیره‌شده همچنان در دسترس‌اند.</div></header>
+<header class="hero"><div class="hero-topline"><div class="hero-brand"><div id="userAvatar" class="user-avatar" aria-hidden="true">🍲</div><div><h1 id="heroGreeting">سفره‌چین 🍲</h1><p id="heroSubtitle">برنامه غذایی خلاقانه و متنوع برای خانواده</p></div></div><button class="btn soft settings-trigger" id="openSettings" type="button" aria-label="تنظیمات برنامه">⚙️ تنظیمات</button></div><button class="btn soft" id="installApp" type="button" style="margin-top:12px">نصب سفره‌چین روی گوشی</button><div id="connectionStatus" role="status" aria-live="polite" style="display:none;margin-top:12px;padding:8px 12px;border-radius:12px;background:#fff2d9;color:#735a2d;font-size:12px">اتصال اینترنت قطع است؛ اگر برنامه قبلاً بارگذاری شده باشد، بخش‌های ذخیره‌شده همچنان در دسترس‌اند.</div></header>
 <section class="panel"><div class="fields"><div class="field"><label for="month">ماه شمسی</label><select id="month"></select></div><div class="field"><label for="day">روز ماه</label><select id="day"></select></div><button class="btn" id="show">نمایش برنامه</button></div><div class="history" style="justify-content:space-between;margin-top:12px"><button type="button" id="previousDay">روز قبل ◂</button><button type="button" id="todayDay">امروز</button><button type="button" id="nextDay">▸ روز بعد</button></div><div style="margin-top:14px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap"><button class="btn" id="dailyShopping" style="min-width:160px">لیست خرید امروز</button><button class="btn" id="shopping" style="min-width:160px">لیست خرید ماه</button></div></section>
 <section class="panel"><div class="head"><div><div class="muted">برنامه غذایی</div><h2 id="dateHeading">برنامه روزانه</h2></div></div><div class="meals" id="meals"></div><div id="profileNotice" class="tip" style="margin-top:14px;display:none"></div></section>
 <section class="panel reminder"><h3>⏰ یادآوری آماده‌سازی برای فردا</h3><div id="reminderText" class="empty">برای مشاهده یادآوری، تاریخ را انتخاب کنید.</div></section>
@@ -106,9 +107,11 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:#45a58a;box-sh
 <div class="foot">بیش از 97 غذای اصلی از غذاهای ایرانی، محلی، فست‌فود، پیتزا، پاستا و غذاهای بین‌المللی · اطلاعات ذخیره‌شده فقط در همین مرورگر و دستگاه نگهداری می‌شود.</div></main>
 <div class="modal" id="modal"><article class="dialog"><div class="dialogtop"><h2 id="recipeTitle"></h2><button class="close" id="close">×</button></div><div id="recipeBody"></div></article></div>
 <div class="modal" id="profileModal"><article class="dialog profile-dialog">
-<div class="profile-cover"><div class="profile-cover-icon">✦</div><div><span class="profile-kicker">SOFREHCHIN · PERSONAL PLAN</span><h2>شروع برنامه غذایی</h2><p>برای شروع، تعداد اعضای خانواده را انتخاب کنید. این انتخاب فقط روی همین گوشی ذخیره می‌شود.</p></div><button class="close" id="profileClose" type="button" aria-label="بستن">×</button></div>
+<div class="profile-cover"><div class="profile-cover-icon">⚙️</div><div><span class="profile-kicker">SOFREHCHIN · PERSONAL SPACE</span><h2 id="profileDialogTitle">تنظیمات برنامه</h2><p>ظاهر و مشخصات برنامه را مطابق سلیقه‌ات تغییر بده. همه موارد فقط روی همین گوشی ذخیره می‌شوند.</p></div><button class="close" id="profileClose" type="button" aria-label="بستن">×</button></div>
 <form id="profileForm" class="profile-form">
-<section class="profile-section"><div class="section-title"><span>01</span><div><h3>تعداد اعضای خانواده</h3><p>تعداد هر گروه سنی را مشخص کنید؛ مجموع حداکثر ۱۰ نفر است.</p></div></div>
+<section class="profile-section"><div class="section-title"><span>01</span><div><h3>حساب کاربری محلی</h3><p>نام و تصویر نمایه؛ بدون نیاز به ساخت حساب یا ارسال اطلاعات.</p></div></div><div class="settings-identity"><div id="avatarPreview" class="avatar-preview">🍲</div><div class="settings-identity-fields"><label class="profile-field"><span>نام نمایشی</span><input id="profileName" type="text" maxlength="32" placeholder="مثلاً الیا"></label><label class="profile-field"><span>عکس پروفایل</span><input id="profilePhoto" type="file" accept="image/*"><small>عکس روی همین دستگاه ذخیره می‌شود.</small></label><button class="btn soft avatar-remove" id="removeProfilePhoto" type="button">حذف عکس</button></div></div></section>
+<section class="profile-section"><div class="section-title"><span>02</span><div><h3>رنگ و ظاهر برنامه</h3><p>یکی از تم‌های رنگی را انتخاب کن.</p></div></div><div class="theme-options"><label class="theme-option"><input type="radio" name="appTheme" value="green"><span class="theme-dot theme-green"></span><b>سبز</b></label><label class="theme-option"><input type="radio" name="appTheme" value="blue"><span class="theme-dot theme-blue"></span><b>آبی</b></label><label class="theme-option"><input type="radio" name="appTheme" value="purple"><span class="theme-dot theme-purple"></span><b>بنفش</b></label><label class="theme-option"><input type="radio" name="appTheme" value="rose"><span class="theme-dot theme-rose"></span><b>صورتی</b></label><label class="theme-option"><input type="radio" name="appTheme" value="dark"><span class="theme-dot theme-dark"></span><b>تیره</b></label></div></section>
+<section class="profile-section"><div class="section-title"><span>03</span><div><h3>تعداد اعضای خانواده</h3><p>تعداد هر گروه سنی را مشخص کن؛ مجموع حداکثر ۱۰ نفر است.</p></div></div>
 <div class="profile-grid two">
 <label class="profile-field"><span>بزرگسالان · ۱۸ سال به بالا</span><input id="profileAdults" type="number" min="0" max="10" value="2" required></label>
 <label class="profile-field"><span>نوجوانان · ۱۲ تا ۱۷ سال</span><input id="profileTeens" type="number" min="0" max="10" value="0" required></label>
@@ -118,7 +121,7 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:#45a58a;box-sh
 <div class="member-assignment" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong>مجموع اعضا: <span id="totalMembersLabel">۴ نفر</span></strong><strong id="equivalentPortionLabel">معادل ۳٫۳ سهم بزرگسال</strong></div>
 </section>
 <div class="profile-disclaimer">اطلاعات خانواده، برنامه روزانه، جایگزینی غذاها و پسندیدن یا نپسندیدن غذاها فقط در حافظه همین مرورگر و همین گوشی ذخیره می‌شود و با اطلاعات دیگر کاربران مشترک نیست.</div>
-<button class="btn profile-save" type="submit"><span>ثبت ترکیب خانواده</span><b>←</b></button>
+<button class="btn profile-save" type="submit"><span>ذخیره تنظیمات</span><b>←</b></button>
 </form></article></div>
 <div class="modal" id="shoppingModal"><article class="dialog"><div class="dialogtop"><h2 id="shoppingTitle">لیست خرید ماهانه</h2><button class="close" id="shoppingClose">×</button></div><div id="shoppingBody"></div></article></div>
 <script>
@@ -768,7 +771,23 @@ function updateFamilySummary(){
  $('totalMembersLabel').textContent=faDigits(total)+' نفر';
  $('equivalentPortionLabel').textContent='معادل '+faDigits(eq)+' سهم بزرگسال';
 }
+const defaultAppSettings={name:'',theme:'green',photo:''};
+function appSettings(){try{return {...defaultAppSettings,...JSON.parse(localStorage.getItem('sofrehchin_app_settings_v1')||'{}')}}catch(e){return {...defaultAppSettings}}}
+function applyAppSettings(){
+ const p=appSettings();document.body.dataset.theme=p.theme||'green';
+ $('heroGreeting').textContent=p.name?'سلام، '+p.name+' 👋':'سفره‌چین 🍲';
+ $('heroSubtitle').textContent=p.name?'برنامه غذایی خانواده شما':'برنامه غذایی خلاقانه و متنوع برای خانواده';
+ $('userAvatar').innerHTML=p.photo?'<img src="'+p.photo+'" alt="عکس پروفایل">':'🍲';
+}
+let pendingProfilePhoto='';
+function previewProfilePhoto(data){pendingProfilePhoto=data;$('avatarPreview').innerHTML=data?'<img src="'+data+'" alt="پیش‌نمایش عکس">':'🍲';}
 function openProfile(){
+ const settings=appSettings();
+ $('profileName').value=settings.name||'';
+ pendingProfilePhoto=settings.photo||'';
+ previewProfilePhoto(pendingProfilePhoto);
+ document.querySelectorAll('input[name="appTheme"]').forEach(x=>x.checked=x.value===(settings.theme||'green'));
+ $('profileDialogTitle').textContent=householdProfile()?'تنظیمات برنامه':'شروع برنامه غذایی';
  const p=householdProfile()||{};
  $('profileAdults').value=p.adults??2;
  $('profileTeens').value=p.teens??0;
@@ -785,12 +804,31 @@ $('profileForm').addEventListener('submit',e=>{
  if(size<1||size>10||[adults,teens,children,toddlers].some(x=>!Number.isInteger(x)||x<0||x>10)){
   alert('تعداد اعضا باید بین ۱ تا ۱۰ نفر باشد. تعداد هر گروه را درست وارد کنید.');return;
  }
- const p={size,adults,teens,children,toddlers,updatedAt:new Date().toISOString()};
- try{localStorage.setItem('sofrehchin_profile',JSON.stringify(p));}
- catch(error){alert('ذخیره‌سازی در این گوشی انجام نشد؛ فضای مرورگر را بررسی کنید.');return}
+ const p={...(householdProfile()||{}),size,adults,teens,children,toddlers,updatedAt:new Date().toISOString()};
+ const selectedTheme=document.querySelector('input[name="appTheme"]:checked');
+ const settings={name:$('profileName').value.trim(),theme:selectedTheme?selectedTheme.value:'green',photo:pendingProfilePhoto};
+ try{
+  localStorage.setItem('sofrehchin_profile',JSON.stringify(p));
+  localStorage.setItem('sofrehchin_app_settings_v1',JSON.stringify(settings));
+ }catch(error){alert('ذخیره‌سازی انجام نشد. ممکن است فضای مرورگر برای عکس کافی نباشد؛ عکس کوچک‌تری انتخاب کن.');return}
  $('profileModal').classList.remove('open');
+ applyAppSettings();
  render();
 });
+$('openSettings').addEventListener('click',openProfile);
+$('profilePhoto').addEventListener('change',()=>{
+ const file=$('profilePhoto').files&&$('profilePhoto').files[0];if(!file)return;
+ if(!file.type.startsWith('image/')){alert('لطفاً یک فایل تصویری انتخاب کن.');return}
+ const reader=new FileReader();reader.onload=()=>{
+  const img=new Image();img.onload=()=>{
+   const canvas=document.createElement('canvas'),size=256;let w=img.width,h=img.height;
+   const scale=Math.min(1,size/Math.max(w,h));w=Math.round(w*scale);h=Math.round(h*scale);
+   canvas.width=w;canvas.height=h;canvas.getContext('2d').drawImage(img,0,0,w,h);
+   previewProfilePhoto(canvas.toDataURL('image/jpeg',.78));
+  };img.onerror=()=>alert('خواندن عکس ممکن نشد.');img.src=reader.result;
+ };reader.readAsDataURL(file);
+});
+$('removeProfilePhoto').addEventListener('click',()=>{$('profilePhoto').value='';previewProfilePhoto('')});
 $('profileClose').addEventListener('click',()=>$('profileModal').classList.remove('open'));$('profileModal').addEventListener('click',e=>{if(e.target===$('profileModal'))$('profileModal').classList.remove('open')});
 function moveSelectedDay(delta){
  let m=Number(month.value),d=Number(day.value)+delta;
@@ -810,7 +848,7 @@ month.value=String(savedMonth>=1&&savedMonth<=12?savedMonth:initialMonth);
 fillDays();day.value=String(Math.min(initialDay,monthDays(Number(month.value))));
 updateShoppingButton();
 render();
-if(!householdProfile())openProfile();
+applyAppSettings();if(!householdProfile())openProfile();
 
 // نصب برنامه روی صفحه اصلی (PWA)
 let deferredInstallPrompt=null;
