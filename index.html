@@ -815,7 +815,7 @@ if(!householdProfile())openProfile();
 // نصب برنامه روی صفحه اصلی (PWA)
 let deferredInstallPrompt=null;
 const installAppButton=$('installApp');
-const alreadyInstalled=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const alreadyInstalled=window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
 if(alreadyInstalled){installAppButton.textContent='سفره‌چین نصب شده ✓';installAppButton.disabled=true}
 window.addEventListener('beforeinstallprompt',event=>{
  event.preventDefault();
@@ -823,16 +823,39 @@ window.addEventListener('beforeinstallprompt',event=>{
  if(!alreadyInstalled)installAppButton.textContent='نصب سفره‌چین';
 });
 installAppButton.addEventListener('click',async()=>{
- if(alreadyInstalled){return}
+ if(alreadyInstalled)return;
  if(deferredInstallPrompt){
-  try{deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice}catch(error){console.warn('Install prompt was not completed',error)}
+  const promptEvent=deferredInstallPrompt;
   deferredInstallPrompt=null;
-  installAppButton.textContent='نصب سفره‌چین روی گوشی';
+  try{
+   await promptEvent.prompt();
+   const choice=await promptEvent.userChoice;
+   if(choice&&choice.outcome==='accepted'){
+    installAppButton.textContent='در حال نصب سفره‌چین…';
+   }else{
+    installAppButton.textContent='نصب سفره‌چین';
+   }
+  }catch(error){
+   console.warn('Install prompt was not completed',error);
+   installAppButton.textContent='راهنمای نصب سفره‌چین';
+   alert('مرورگر نتوانست پنجره نصب را باز کند. از منوی مرورگر گزینه «Install app» یا «افزودن به صفحه اصلی» را انتخاب کن.');
+  }
  }else{
-  alert('اندروید: منوی مرورگر را باز کن و «Install app» یا «افزودن به صفحه اصلی» را بزن. آیفون و آیپد: در Safari دکمه Share و سپس «Add to Home Screen» را انتخاب کن. نصب فقط در نشانی امن HTTPS فعال است.');
+  const isIOS=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const isAndroid=/Android/i.test(navigator.userAgent);
+  if(isIOS){
+   alert('برای نصب در آیفون یا آیپد: صفحه را در Safari باز کن، دکمه Share را بزن و «Add to Home Screen» را انتخاب کن.');
+  }else if(isAndroid){
+   alert('برای نصب در اندروید: این صفحه را مستقیماً در Chrome یا Samsung Internet باز کن (نه مرورگر داخلی برنامه‌ها). سپس منوی سه‌نقطه را بزن و «Install app» یا «افزودن به صفحه اصلی» را انتخاب کن. اگر این گزینه نیست، صفحه را یک بار با اینترنت تازه‌سازی کن.');
+  }else{
+   alert('برای نصب، منوی مرورگر را باز کن و گزینه «Install page as app» یا «Install app» را انتخاب کن. اگر چنین گزینه‌ای نیست، مرورگر فعلی از نصب این برنامه پشتیبانی نمی‌کند.');
+  }
  }
 });
-window.addEventListener('appinstalled',()=>{installAppButton.textContent='سفره‌چین نصب شد ✓';installAppButton.disabled=true});
+window.addEventListener('appinstalled',()=>{
+ installAppButton.textContent='سفره‌چین نصب شد ✓';
+ installAppButton.disabled=true;
+});
 const connectionStatus=$('connectionStatus');
 function updateConnectionStatus(){if(connectionStatus)connectionStatus.style.display=navigator.onLine?'none':'block'}
 window.addEventListener('online',updateConnectionStatus);window.addEventListener('offline',updateConnectionStatus);updateConnectionStatus();
