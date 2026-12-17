@@ -125,6 +125,23 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:#45a58a;box-sh
 </form></article></div>
 <div class="modal" id="shoppingModal"><article class="dialog"><div class="dialogtop"><h2 id="shoppingTitle">لیست خرید ماهانه</h2><button class="close" id="shoppingClose">×</button></div><div id="shoppingBody"></div></article></div>
 <script>
+(()=>{const state=window.__scDiag={errors:[],installClicks:0,beforeInstallPrompt:false,startedAt:new Date().toISOString()};
+window.addEventListener('error',e=>state.errors.push('JS: '+(e.message||'خطای نامشخص')+' @ '+(e.filename||'')+':'+(e.lineno||'')));
+window.addEventListener('unhandledrejection',e=>state.errors.push('Promise: '+String(e.reason&&e.reason.message||e.reason)));
+window.addEventListener('beforeinstallprompt',()=>{state.beforeInstallPrompt=true},true);
+const host=document.querySelector('.hero');if(!host)return;
+const b=document.createElement('button');b.type='button';b.textContent='گزارش فنی';b.style.cssText='margin:8px 0;padding:9px 14px;border:1px solid #ffffff99;border-radius:12px;background:#ffffff;color:#245b4d;font:inherit;cursor:pointer';
+const out=document.createElement('pre');out.dir='rtl';out.style.cssText='display:none;white-space:pre-wrap;overflow-wrap:anywhere;text-align:right;background:#fff;color:#243b35;padding:12px;border-radius:12px;font:12px/1.8 monospace;max-height:320px;overflow:auto';
+host.append(b,out);
+b.addEventListener('click',async()=>{state.installClicks++;let storage='نامشخص';try{const k='__sofrehchin_diag__';localStorage.setItem(k,'ok');storage=localStorage.getItem(k)==='ok'?'خواندن/نوشتن موفق':'تأیید خواندن ناموفق';localStorage.removeItem(k)}catch(e){storage='خطا: '+e.name+' — '+e.message}
+let estimate='در دسترس نیست';try{if(navigator.storage&&navigator.storage.estimate){const x=await navigator.storage.estimate();estimate='استفاده '+Math.round((x.usage||0)/1024)+'KB از '+Math.round((x.quota||0)/1024)+'KB'}}catch(e){estimate=e.message}
+const keys=['sofrehchin_app_settings_v1','sofrehchin_app_settings_backup_v1','sofrehchin_profile','sofrehchin_profile_backup_v1'];const saved={};for(const k of keys){try{const v=localStorage.getItem(k);if(!v)saved[k]='خالی';else{const p=JSON.parse(v);saved[k]={موجود:true,نام:p.name||'',تم:p.theme||'',عکس:!!p.photo,حجم_کاراکتر:v.length,به‌روزرسانی:p.updatedAt||''}}}catch(e){saved[k]='خطای خواندن: '+e.message}}
+const report={آدرس:location.href,مبدأ:location.origin,مرورگر:navigator.userAgent,حالت_نصب:!!(navigator.standalone||matchMedia('(display-mode:standalone)').matches),ذخیره‌سازی:storage,فضا:estimate,رویداد_beforeinstallprompt:state.beforeInstallPrompt,تعداد_کلیک_گزارش:state.installClicks,ذخیره‌ها:saved,خطاهای_جاوااسکریپت:state.errors};
+if(navigator.serviceWorker){try{const reg=await navigator.serviceWorker.getRegistration();report.service_worker=reg?{scope:reg.scope,controller:!!navigator.serviceWorker.controller,waiting:!!reg.waiting,active:reg.active&&reg.active.scriptURL}:'ثبت نشده'}catch(e){report.service_worker=e.message}}
+out.textContent=JSON.stringify(report,null,2);out.style.display='block';try{await navigator.clipboard.writeText(out.textContent);b.textContent='گزارش نمایش داده شد و کپی شد'}catch(e){b.textContent='گزارش فنی (برای کپی لمس کن)';}});
+})();
+</script>
+<script>
 const months=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
 const breakfast=[
 {name:'نان و پنیر و گردو',ingredients:['نان تازه: ۱ عدد','پنیر: ۲۰۰ گرم','گردو: ۸ عدد','خیار، گوجه و سبزی خوردن'],steps:['سبزی را پاک کنید و بشویید و خشک کنید.','پنیر و گردو را در ظرف بچینید و همراه سبزی و نان سرو کنید.'],tip:'گردو را موقع سرو خرد کنید تا عطرش حفظ شود.'},
@@ -520,9 +537,10 @@ function readSavedJSON(primary,backup,fallback=null){
  return fallback;
 }
 function writeSavedJSON(primary,backup,value){
- const raw=JSON.stringify(value);let ok=false;
- for(const key of [primary,backup]){try{localStorage.setItem(key,raw);if(localStorage.getItem(key)===raw)ok=true}catch(e){}}
- return ok;
+ const raw=JSON.stringify(value);let primaryOK=false;
+ try{localStorage.setItem(primary,raw);primaryOK=localStorage.getItem(primary)===raw}catch(e){console.error('Primary settings storage failed',e)}
+ try{localStorage.setItem(backup,raw)}catch(e){console.warn('Backup settings storage failed',e)}
+ return primaryOK;
 }
 function householdProfile(){return readSavedJSON('sofrehchin_profile','sofrehchin_profile_backup_v1',null)}
 function familyStats(p=householdProfile()){
