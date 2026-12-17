@@ -99,7 +99,7 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:#45a58a;box-sh
 .hero-topline{display:flex;align-items:center;justify-content:space-between;gap:14px;position:relative;z-index:2}.hero-brand{display:flex;align-items:center;gap:13px;min-width:0}.hero-brand h1{margin:0}.hero-brand p{margin:4px 0 0}.user-avatar{width:58px;height:58px;flex:none;border-radius:19px;display:grid;place-items:center;background:#ffffff25;border:1px solid #ffffff50;font-size:28px;overflow:hidden}.user-avatar img,.avatar-preview img{width:100%;height:100%;object-fit:cover}.settings-trigger{white-space:nowrap;min-height:44px}.settings-identity{display:grid;grid-template-columns:104px 1fr;gap:16px;align-items:center}.avatar-preview{width:104px;height:104px;border-radius:28px;background:#eaf5f0;border:2px dashed #9bc8b5;display:grid;place-items:center;overflow:hidden;font-size:38px;color:#176b55}.settings-identity-fields{display:grid;gap:10px}.avatar-remove{justify-self:start;padding:7px 12px}.theme-options{display:flex;gap:10px;flex-wrap:wrap}.theme-option{display:flex;align-items:center;gap:7px;border:1px solid #e4ece8;border-radius:13px;padding:9px 12px;cursor:pointer;font-size:12px}.theme-option:has(input:checked){border-color:var(--green2);background:var(--pale);box-shadow:inset 0 0 0 1px var(--green2)}.theme-option input{accent-color:var(--green);margin:0}.theme-dot{width:17px;height:17px;border-radius:50%;display:inline-block}.theme-green{background:#176b55}.theme-blue{background:#2563a6}.theme-purple{background:#7651a8}.theme-rose{background:#c15d7a}.theme-dark{background:#26343a}body[data-theme="blue"]{--green:#2563a6;--green2:#3983c8;--pale:#eaf3fc;--ink:#1d3043}body[data-theme="purple"]{--green:#7651a8;--green2:#9571c4;--pale:#f2ecfa;--ink:#342743}body[data-theme="rose"]{--green:#b34f70;--green2:#d47794;--pale:#fbedf2;--ink:#432b35}body[data-theme="dark"]{--green:#4a9d83;--green2:#62b89b;--pale:#263b36;--ink:#edf4f0;background:#17231f;color:#edf4f0}body[data-theme="dark"] .panel,body[data-theme="dark"] .meal,body[data-theme="dark"] .dialog{background:#22312b;color:#edf4f0;border-color:#35483f}body[data-theme="dark"] .meal h3,body[data-theme="dark"] .section-title h3{color:#edf4f0}body[data-theme="dark"] select,body[data-theme="dark"] input{background:#1b2923;color:#edf4f0;border-color:#40564a}body[data-theme="dark"] .profile-field>span,body[data-theme="dark"] .muted{color:#b4c4bb}body[data-theme="dark"] .profile-disclaimer{background:#3a3425;color:#f1d9a8}body[data-theme="blue"] .hero{background:linear-gradient(125deg,#183f70,#3983c8)}body[data-theme="purple"] .hero{background:linear-gradient(125deg,#49336f,#9571c4)}body[data-theme="rose"] .hero{background:linear-gradient(125deg,#813c56,#d47794)}body[data-theme="dark"] .hero{background:linear-gradient(125deg,#172e29,#326d59)}@media(max-width:680px){.hero-topline{align-items:flex-start;flex-wrap:wrap}.hero-brand{gap:9px}.user-avatar{width:48px;height:48px;border-radius:15px}.settings-trigger{padding:9px 12px}.settings-identity{grid-template-columns:76px 1fr;gap:12px}.avatar-preview{width:76px;height:76px;border-radius:22px}.theme-options{gap:7px}.theme-option{padding:8px 9px}}
 </style></head>
 <body><main class="wrap">
-<header class="hero"><div class="hero-topline"><div class="hero-brand"><div id="userAvatar" class="user-avatar" aria-hidden="true">🍲</div><div><h1 id="heroGreeting">سفره‌چین 🍲</h1><p id="heroSubtitle">برنامه غذایی خلاقانه و متنوع برای خانواده</p></div></div><button class="btn soft settings-trigger" id="openSettings" type="button" aria-label="تنظیمات برنامه">⚙️ تنظیمات</button></div><button class="btn soft" id="installApp" type="button" aria-disabled="false" style="margin-top:12px;opacity:1;pointer-events:auto">نصب سفره‌چین روی گوشی</button><div id="connectionStatus" role="status" aria-live="polite" style="display:none;margin-top:12px;padding:8px 12px;border-radius:12px;background:#fff2d9;color:#735a2d;font-size:12px">اتصال اینترنت قطع است؛ اگر برنامه قبلاً بارگذاری شده باشد، بخش‌های ذخیره‌شده همچنان در دسترس‌اند.</div></header>
+<header class="hero"><div class="hero-topline"><div class="hero-brand"><div id="userAvatar" class="user-avatar" aria-hidden="true">🍲</div><div><h1 id="heroGreeting">سفره‌چین 🍲</h1><p id="heroSubtitle">برنامه غذایی خلاقانه و متنوع برای خانواده</p></div></div><button class="btn soft settings-trigger" id="openSettings" type="button" aria-label="تنظیمات برنامه">⚙️ تنظیمات</button></div><button class="btn soft" id="installApp" type="button" aria-disabled="false" style="margin-top:12px;opacity:1!important;pointer-events:auto!important;cursor:pointer;filter:none">نصب سفره‌چین روی گوشی</button><div id="installFeedback" role="status" aria-live="polite" style="display:none;margin-top:9px;padding:9px 12px;border-radius:12px;background:#ffffffed;color:#145e4e;font-size:12px;line-height:1.9"></div><div id="connectionStatus" role="status" aria-live="polite" style="display:none;margin-top:12px;padding:8px 12px;border-radius:12px;background:#fff2d9;color:#735a2d;font-size:12px">اتصال اینترنت قطع است؛ اگر برنامه قبلاً بارگذاری شده باشد، بخش‌های ذخیره‌شده همچنان در دسترس‌اند.</div></header>
 <section class="panel"><div class="fields"><div class="field"><label for="month">ماه شمسی</label><select id="month"></select></div><div class="field"><label for="day">روز ماه</label><select id="day"></select></div><button class="btn" id="show">نمایش برنامه</button></div><div class="history" style="justify-content:space-between;margin-top:12px"><button type="button" id="previousDay">روز قبل ◂</button><button type="button" id="todayDay">امروز</button><button type="button" id="nextDay">▸ روز بعد</button></div><div style="margin-top:14px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap"><button class="btn" id="dailyShopping" style="min-width:160px">لیست خرید امروز</button><button class="btn" id="shopping" style="min-width:160px">لیست خرید ماه</button></div></section>
 <section class="panel"><div class="head"><div><div class="muted">برنامه غذایی</div><h2 id="dateHeading">برنامه روزانه</h2></div></div><div class="meals" id="meals"></div><div id="profileNotice" class="tip" style="margin-top:14px;display:none"></div></section>
 <section class="panel reminder"><h3>⏰ یادآوری آماده‌سازی برای فردا</h3><div id="reminderText" class="empty">برای مشاهده یادآوری، تاریخ را انتخاب کنید.</div></section>
@@ -515,7 +515,16 @@ function setMealChoice(index,type,name=''){
  localStorage.setItem('sofrehchin_overrides',JSON.stringify(all));
  render();
 }
-function householdProfile(){try{return JSON.parse(localStorage.getItem('sofrehchin_profile')||'null')}catch(e){return null}}
+function readSavedJSON(primary,backup,fallback=null){
+ for(const key of [primary,backup]){try{const raw=localStorage.getItem(key);if(raw){const value=JSON.parse(raw);if(value&&typeof value==='object')return value}}catch(e){}}
+ return fallback;
+}
+function writeSavedJSON(primary,backup,value){
+ const raw=JSON.stringify(value);let ok=false;
+ for(const key of [primary,backup]){try{localStorage.setItem(key,raw);if(localStorage.getItem(key)===raw)ok=true}catch(e){}}
+ return ok;
+}
+function householdProfile(){return readSavedJSON('sofrehchin_profile','sofrehchin_profile_backup_v1',null)}
 function familyStats(p=householdProfile()){
  p=p||{};const adults=Math.max(0,Number(p.adults??2)||0),teens=Math.max(0,Number(p.teens)||0),kids=Math.max(0,Number(p.children??2)||0),toddlers=Math.max(0,Number(p.toddlers)||0);
  const totalCount=adults+teens+kids+toddlers;
@@ -772,9 +781,10 @@ function updateFamilySummary(){
  $('equivalentPortionLabel').textContent='معادل '+faDigits(eq)+' سهم بزرگسال';
 }
 const defaultAppSettings={name:'',theme:'green',photo:''};
-function appSettings(){try{return {...defaultAppSettings,...JSON.parse(localStorage.getItem('sofrehchin_app_settings_v1')||'{}')}}catch(e){return {...defaultAppSettings}}}
-function persistAppSettings(patch={}){const next={...appSettings(),...patch};try{localStorage.setItem('sofrehchin_app_settings_v1',JSON.stringify(next));return true}catch(e){alert('ذخیره تنظیمات در این مرورگر ممکن نشد. فضای ذخیره‌سازی مرورگر را بررسی کن.');return false}}
-function persistHouseholdProfileFromForm(){const adults=Number($('profileAdults').value),teens=Number($('profileTeens').value),children=Number($('profileChildren').value),toddlers=Number($('profileToddlers').value),size=adults+teens+children+toddlers;if(size<1||size>10||[adults,teens,children,toddlers].some(x=>!Number.isInteger(x)||x<0||x>10))return false;const p={...(householdProfile()||{}),size,adults,teens,children,toddlers,updatedAt:new Date().toISOString()};try{localStorage.setItem('sofrehchin_profile',JSON.stringify(p));return true}catch(e){return false}}
+function appSettings(){return {...defaultAppSettings,...readSavedJSON('sofrehchin_app_settings_v1','sofrehchin_app_settings_backup_v1',{})}}
+function persistAppSettings(patch={}){const next={...appSettings(),...patch};if(writeSavedJSON('sofrehchin_app_settings_v1','sofrehchin_app_settings_backup_v1',next))return true;showSettingsStorageError();return false}
+function showSettingsStorageError(){const box=$('installFeedback');if(box){box.textContent='ذخیره‌سازی مرورگر در دسترس نیست؛ فضای ذخیره‌سازی یا محدودیت مرورگر را بررسی کن.';box.style.display='block'}else alert('ذخیره‌سازی مرورگر در دسترس نیست؛ فضای ذخیره‌سازی یا محدودیت مرورگر را بررسی کن.')}
+function persistHouseholdProfileFromForm(){const adults=Number($('profileAdults').value),teens=Number($('profileTeens').value),children=Number($('profileChildren').value),toddlers=Number($('profileToddlers').value),size=adults+teens+children+toddlers;if(size<1||size>10||[adults,teens,children,toddlers].some(x=>!Number.isInteger(x)||x<0||x>10))return false;const p={...(householdProfile()||{}),size,adults,teens,children,toddlers,updatedAt:new Date().toISOString()};return writeSavedJSON('sofrehchin_profile','sofrehchin_profile_backup_v1',p)}
 function applyAppSettings(){
  const p=appSettings();document.body.dataset.theme=p.theme||'green';
  $('heroGreeting').textContent=p.name?'سلام، '+p.name+' 👋':'سفره‌چین 🍲';
@@ -809,8 +819,7 @@ $('profileForm').addEventListener('submit',e=>{
  const selectedTheme=document.querySelector('input[name="appTheme"]:checked');
  const settings={...appSettings(),name:$('profileName').value.trim(),theme:selectedTheme?selectedTheme.value:(appSettings().theme||'green'),photo:pendingProfilePhoto};
  try{
-  localStorage.setItem('sofrehchin_profile',JSON.stringify(p));
-  localStorage.setItem('sofrehchin_app_settings_v1',JSON.stringify(settings));
+  if(!writeSavedJSON('sofrehchin_profile','sofrehchin_profile_backup_v1',p)||!writeSavedJSON('sofrehchin_app_settings_v1','sofrehchin_app_settings_backup_v1',settings))throw new Error('Storage write verification failed');
   localStorage.setItem('sofrehchin_settings_saved_at',new Date().toISOString());
  }catch(error){alert('ذخیره‌سازی انجام نشد. عکس را حذف کن یا فضای ذخیره‌سازی مرورگر را بررسی کن.');return}
  $('profileModal').classList.remove('open');
@@ -860,55 +869,19 @@ applyAppSettings();if(!householdProfile())openProfile();
 
 // نصب برنامه روی صفحه اصلی (PWA)
 let deferredInstallPrompt=null;
-const installAppButton=$('installApp');
-installAppButton.disabled=false;
-installAppButton.removeAttribute('disabled');
-installAppButton.setAttribute('aria-disabled','false');
+const installAppButton=$('installApp'),installFeedback=$('installFeedback');
+function installMessage(message){if(installFeedback){installFeedback.textContent=message;installFeedback.style.display='block'}else alert(message)}
+function keepInstallButtonActive(){installAppButton.disabled=false;installAppButton.removeAttribute('disabled');installAppButton.setAttribute('aria-disabled','false');installAppButton.style.pointerEvents='auto';installAppButton.style.opacity='1';}
 const isAppInstalled=()=>window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
-if(isAppInstalled())installAppButton.textContent='سفره‌چین نصب شده ✓';
-installAppButton.disabled=false;
-window.addEventListener('beforeinstallprompt',event=>{
- event.preventDefault();
- deferredInstallPrompt=event;
- installAppButton.textContent='نصب سفره‌چین';
- installAppButton.disabled=false;
- installAppButton.setAttribute('aria-disabled','false');
+keepInstallButtonActive();
+if(isAppInstalled()){installAppButton.textContent='سفره‌چین نصب شده ✓';installMessage('سفره‌چین از قبل نصب شده و اکنون در حالت مستقل اجرا می‌شود.')}
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event;installAppButton.textContent='نصب سفره‌چین';keepInstallButtonActive()});
+installAppButton.addEventListener('click',async event=>{
+ event.preventDefault();keepInstallButtonActive();
+ if(isAppInstalled()){installMessage('سفره‌چین از قبل نصب شده است؛ برای اجرا از آیکون برنامه استفاده کن.');return}
+ if(deferredInstallPrompt){const promptEvent=deferredInstallPrompt;deferredInstallPrompt=null;try{await promptEvent.prompt();const choice=await promptEvent.userChoice;if(choice&&choice.outcome==='accepted'){installAppButton.textContent='در حال نصب سفره‌چین…';installMessage('درخواست نصب به مرورگر ارسال شد.')}else installAppButton.textContent='نصب سفره‌چین'}catch(error){console.warn('Install prompt failed',error);installMessage('مرورگر نتوانست پنجره نصب را باز کند. از منوی مرورگر گزینه Install app یا افزودن به صفحه اصلی را انتخاب کن.')}}else{const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent),android=/Android/i.test(navigator.userAgent);if(ios)installMessage('در Safari دکمه Share و سپس Add to Home Screen را انتخاب کن.');else if(android)installMessage('صفحه را مستقیماً در Chrome یا Samsung Internet باز کن؛ سپس منوی سه‌نقطه و گزینه Install app یا افزودن به صفحه اصلی را بزن.');else installMessage('از منوی مرورگر گزینه Install app یا Install page as app را انتخاب کن.')}
 });
-installAppButton.addEventListener('click',async()=>{
- if(isAppInstalled()){alert('سفره‌چین در حال حاضر به‌صورت برنامه نصب‌شده باز شده است.');return;}
- if(deferredInstallPrompt){
-  const promptEvent=deferredInstallPrompt;
-  deferredInstallPrompt=null;
-  try{
-   await promptEvent.prompt();
-   const choice=await promptEvent.userChoice;
-   if(choice&&choice.outcome==='accepted'){
-    installAppButton.textContent='در حال نصب سفره‌چین…';
-   }else{
-    installAppButton.textContent='نصب سفره‌چین';
-   }
-  }catch(error){
-   console.warn('Install prompt was not completed',error);
-   installAppButton.textContent='راهنمای نصب سفره‌چین';
-   alert('مرورگر نتوانست پنجره نصب را باز کند. از منوی مرورگر گزینه «Install app» یا «افزودن به صفحه اصلی» را انتخاب کن.');
-  }
- }else{
-  const isIOS=/iPhone|iPad|iPod/i.test(navigator.userAgent);
-  const isAndroid=/Android/i.test(navigator.userAgent);
-  if(isIOS){
-   alert('برای نصب در آیفون یا آیپد: صفحه را در Safari باز کن، دکمه Share را بزن و «Add to Home Screen» را انتخاب کن.');
-  }else if(isAndroid){
-   alert('برای نصب در اندروید: این صفحه را مستقیماً در Chrome یا Samsung Internet باز کن (نه مرورگر داخلی برنامه‌ها). سپس منوی سه‌نقطه را بزن و «Install app» یا «افزودن به صفحه اصلی» را انتخاب کن. اگر این گزینه نیست، صفحه را یک بار با اینترنت تازه‌سازی کن.');
-  }else{
-   alert('برای نصب، منوی مرورگر را باز کن و گزینه «Install page as app» یا «Install app» را انتخاب کن. اگر چنین گزینه‌ای نیست، مرورگر فعلی از نصب این برنامه پشتیبانی نمی‌کند.');
-  }
- }
-});
-window.addEventListener('appinstalled',()=>{
- installAppButton.textContent='سفره‌چین نصب شد ✓';
- installAppButton.disabled=false;
- installAppButton.setAttribute('aria-disabled','false');
-});
+window.addEventListener('appinstalled',()=>{installAppButton.textContent='سفره‌چین نصب شد ✓';keepInstallButtonActive();installMessage('نصب سفره‌چین با موفقیت انجام شد.')});
 const connectionStatus=$('connectionStatus');
 function updateConnectionStatus(){if(connectionStatus)connectionStatus.style.display=navigator.onLine?'none':'block'}
 window.addEventListener('online',updateConnectionStatus);window.addEventListener('offline',updateConnectionStatus);updateConnectionStatus();
