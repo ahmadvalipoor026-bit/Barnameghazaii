@@ -445,6 +445,11 @@ function effectiveMenu(m,d){
  const planKey=String(jalaliYear)+'-'+dayKey(m,d);
  let plans={};
  try{plans=JSON.parse(localStorage.getItem('sofrehchin_saved_plans_v1')||'{}')||{}}catch(e){plans={}}
+ // نسخه هشتم: منوهای ذخیره‌شدهٔ دستگاهی پاک می‌شوند تا همه دستگاه‌های یک حساب، از شناسه حساب مشترک و الگوریتم قطعی یک منو بسازند.
+ if(!localStorage.getItem('sofrehchin_shared_menu_v8')){
+  plans={};
+  try{localStorage.setItem('sofrehchin_saved_plans_v1','{}');localStorage.setItem('sofrehchin_shared_menu_v8','1')}catch(e){}
+ }
  // نسخه هفتم: برنامه‌های پایهٔ قبلی پاک می‌شوند تا هر خانواده منوی اختصاصی با بذر مستقل خودش بگیرد؛ جایگزینی‌های دستی حفظ می‌شوند.
  if(!localStorage.getItem('sofrehchin_family_menu_seed_v7')){
   plans={};
@@ -568,13 +573,10 @@ function writeSavedJSON(primary,backup,value){
 }
 function householdProfile(){return readSavedJSON('sofrehchin_profile','sofrehchin_profile_backup_v1',null)}
 function ensureFamilyMenuSeed(p){
- p=p||{};
- if(p.menuSeed)return p.menuSeed;
- const seed='family-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);
- p.menuSeed=seed;
- const next={...p,menuSeed:seed};
- writeSavedJSON('sofrehchin_profile','sofrehchin_profile_backup_v1',next);
- return seed;
+ // کلید منو از شناسه حساب Supabase می‌آید؛ نه از گوشی یا مرورگر.
+ // بنابراین تمام دستگاه‌های واردشده با یک حساب، دقیقاً یک ورودی قطعی برای الگوریتم دارند.
+ if(window.sofrehchinFamilySeed)return window.sofrehchinFamilySeed;
+ return 'family-account-default';
 }
 function familyStats(p=householdProfile()){
  p=p||{};const adults=Math.max(0,Number(p.adults??2)||0),teens=Math.max(0,Number(p.teens)||0),kids=Math.max(0,Number(p.children??2)||0),toddlers=Math.max(0,Number(p.toddlers)||0);
@@ -960,7 +962,7 @@ Storage.prototype.setItem=function(key,value){const result=originalSet.call(this
 const originalRemove=Storage.prototype.removeItem;
 Storage.prototype.removeItem=function(key){const result=originalRemove.call(this,key);if(this===localStorage&&String(key).startsWith("sofrehchin_"))schedulePush();return result};
 window.addEventListener("storage",e=>{if(e.key?.startsWith("sofrehchin_"))schedulePush()});
-async function startSync(){const {data,error}=await supabase.from("family_state").select("state,updated_at").eq("user_id",session.user.id).maybeSingle();if(error)throw error;
+async function startSync(){window.sofrehchinFamilySeed="family-account-"+session.user.id;const {data,error}=await supabase.from("family_state").select("state,updated_at").eq("user_id",session.user.id).maybeSingle();if(error)throw error;
  if(data?.state&&Object.keys(data.state).length){lastCloudState=JSON.stringify(data.state);applyCloudState(data.state)}
  else {lastCloudState="";applyingRemote=true;try{for(let i=localStorage.length-1;i>=0;i--){const key=localStorage.key(i);if(key&&key.startsWith("sofrehchin_"))localStorage.removeItem(key)}}finally{applyingRemote=false}window.sofrehchinOnboardingRequired=true;applyAppSettings();render();openProfile();await pushCloud()}
  if(!householdProfile()){window.sofrehchinOnboardingRequired=true;openProfile()}
