@@ -408,8 +408,9 @@ function variedMealFor(slot,n,p){
   if(!candidates.length){selected=null;continue}
   const recentWindow=recent.filter(x=>day-x.day<30);
   const tieScore=(food)=>{
-   let h=(day+1)>>>0;
-   for(const ch of normalizedFoodName(food.name))h=(Math.imul(h,31)+ch.charCodeAt(0))>>>0;
+   const seed=ensureFamilyMenuSeed(p);
+   let h=0x811c9dc5;
+   for(const ch of seed+'|'+slot+'|'+day+'|'+normalizedFoodName(food.name))h=Math.imul(h^ch.charCodeAt(0),0x01000193)>>>0;
    return h;
   };
   candidates.sort((a,b)=>{
@@ -442,6 +443,11 @@ function effectiveMenu(m,d){
  const planKey=String(jalaliYear)+'-'+dayKey(m,d);
  let plans={};
  try{plans=JSON.parse(localStorage.getItem('sofrehchin_saved_plans_v1')||'{}')||{}}catch(e){plans={}}
+ // نسخه هفتم: برنامه‌های پایهٔ قبلی پاک می‌شوند تا هر خانواده منوی اختصاصی با بذر مستقل خودش بگیرد؛ جایگزینی‌های دستی حفظ می‌شوند.
+ if(!localStorage.getItem('sofrehchin_family_menu_seed_v7')){
+  plans={};
+  try{localStorage.setItem('sofrehchin_saved_plans_v1','{}');localStorage.setItem('sofrehchin_family_menu_seed_v7','1')}catch(e){}
+ }
  // بازچینی سراسری نسخه ششم: برنامه‌های خودکار و تمام جایگزینی/حذف‌های دستی هر سه وعده پاک می‌شوند.
  // پروفایل خانواده، حساسیت‌ها، تنظیمات رژیم و تاریخچهٔ روزهای ذخیره‌شده حفظ می‌شوند.
  if(!localStorage.getItem('sofrehchin_full_rebuild_v6')){
@@ -559,6 +565,14 @@ function writeSavedJSON(primary,backup,value){
  return primaryOK;
 }
 function householdProfile(){return readSavedJSON('sofrehchin_profile','sofrehchin_profile_backup_v1',null)}
+function ensureFamilyMenuSeed(p){
+ p=p||{};
+ if(p.menuSeed)return p.menuSeed;
+ const seed='family-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);
+ const next={...p,menuSeed:seed};
+ writeSavedJSON('sofrehchin_profile','sofrehchin_profile_backup_v1',next);
+ return seed;
+}
 function familyStats(p=householdProfile()){
  p=p||{};const adults=Math.max(0,Number(p.adults??2)||0),teens=Math.max(0,Number(p.teens)||0),kids=Math.max(0,Number(p.children??2)||0),toddlers=Math.max(0,Number(p.toddlers)||0);
  const totalCount=adults+teens+kids+toddlers;
