@@ -240,9 +240,10 @@ function variedMealFor(slot,n,p){
   const fresh=pool.filter(food=>!history.some(prev=>
    normalizedFoodName(prev.food.name)===normalizedFoodName(food.name)&&day-prev.day<=7
   ));
-  // اگر تنوع مجاز تمام شده باشد، قدیمی‌ترین گزینه انتخاب می‌شود؛ در فهرست‌های دارای ۸ غذای یکتا،
-  // این مسیر در حالت عادی رخ نمی‌دهد.
-  const candidates=fresh.length?fresh:pool.slice();
+  // اگر هیچ غذای تازه و سازگاری باقی نمانده، غذای تکراری تحمیل نکن؛ وعده خالی می‌ماند
+  // تا قانون هفت‌روزه حتی با فهرست محدود یا فیلترهای رژیمی نقض نشود.
+  if(!fresh.length){selected=null;continue}
+  const candidates=fresh;
   const recentWindow=history.filter(x=>day-x.day<=30);
   const tieScore=food=>{
    let h=0x811c9dc5;
