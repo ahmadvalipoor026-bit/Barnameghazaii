@@ -569,6 +569,7 @@ function ensureFamilyMenuSeed(p){
  p=p||{};
  if(p.menuSeed)return p.menuSeed;
  const seed='family-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);
+ p.menuSeed=seed;
  const next={...p,menuSeed:seed};
  writeSavedJSON('sofrehchin_profile','sofrehchin_profile_backup_v1',next);
  return seed;
