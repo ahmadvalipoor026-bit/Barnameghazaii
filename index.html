@@ -321,12 +321,14 @@ function mealPoolFor(slot,n,p){
  }
  // چیدمان وعده‌ها برعکس شد: غذاهای سبکِ قبلی برای ناهار و غذاهای اصلیِ قبلی برای شام.
  if(slot==='lunch'){
-  const categoryIndex=((n%dinnerCategoryPools.length)+dinnerCategoryPools.length)%dinnerCategoryPools.length;
+  const seed=ensureFamilyMenuSeed(p),familyOffset=[...seed].reduce((h,ch)=>(h*31+ch.charCodeAt(0))>>>0,7)%dinnerCategoryPools.length;
+  const categoryIndex=(((n+familyOffset)%dinnerCategoryPools.length)+dinnerCategoryPools.length)%dinnerCategoryPools.length;
   const categoryPool=personalizedPool(dinnerCategoryPools[categoryIndex],p);
   return categoryPool.length?categoryPool:personalizedPool(lightDinnerPool,p);
  }
  if(slot==='dinner'){
-  const premium=n%7===5&&p.budget!=='اقتصادی';
+  const seed=ensureFamilyMenuSeed(p),familyOffset=[...seed].reduce((h,ch)=>(h*31+ch.charCodeAt(0))>>>0,11)%7;
+  const premium=(n+familyOffset)%7===5&&p.budget!=='اقتصادی';
   let pool=personalizedPool(premium?premiumLunchPool:affordableLunchPool,p);
   // رژیم‌هایی مثل گیاه‌خواری ممکن است تمام غذاهای اصلی را فیلتر کنند؛ در این حالت شام از غذاهای سبکِ دارای گزینهٔ سازگار انتخاب می‌شود.
   if(!pool.length)pool=personalizedPool([...lightDinnerPool,...affordableLunchPool],p);
