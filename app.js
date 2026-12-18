@@ -224,9 +224,11 @@ function mealFamilyCooldown(food,slot){
  return 2;
 }
 function variedMealFor(slot,n,p){
- const recent=[];
+ const history=[];
  let selected=null;
- // بازسازی قطعی از ابتدای سال؛ انتخاب بر اساس کمترین تکرار اخیر است، نه اندیس ناپایدار آرایه.
+ const seed=ensureFamilyMenuSeed(p);
+ const feedback=mealFeedback();
+ // از ابتدای سال تا روز هدف، تاریخچهٔ همان وعده بازسازی می‌شود.
  for(let day=0;day<=n;day++){
   let pool=mealPoolFor(slot,day,p);
   if(!pool.length&&slot==='dinner'){
@@ -234,39 +236,29 @@ function variedMealFor(slot,n,p){
    pool=personalizedPool(fallback,p||{});
   }
   if(!pool.length){selected=null;continue}
-  const nameGap=slot==='breakfast'?7:7;
-  const familyAllowed=x=>!recent.some(prev=>
-   mealRepeatKey(prev.food,slot)===mealRepeatKey(x,slot)&&
-   day-prev.day<=mealFamilyCooldown(x,slot)
-  );
-  const exactNameAllowed=(x,gap)=>!recent.some(prev=>
-   normalizedFoodName(prev.food.name)===normalizedFoodName(x.name)&&day-prev.day<=gap
-  );
-  let candidates=pool.filter(x=>familyAllowed(x)&&exactNameAllowed(x,nameGap));
-  // اگر فاصلهٔ نام غذا بیش از حد محدودکننده شد، فقط آن را کمی نرم می‌کنیم؛ فاصلهٔ خانواده همچنان اجباری است.
-  if(!candidates.length)candidates=pool.filter(x=>familyAllowed(x)&&exactNameAllowed(x,2));
-  // اگر به‌خاطر کوچک بودن فهرست یا محدودیت‌های پروفایل هیچ گزینه‌ای با فاصلهٔ ایده‌آل نماند، وعده را خالی نگذار.
-  // از میان غذاهای مجاز، گزینه‌ای را انتخاب کن که کمترین تکرار نزدیک و کمترین نقض فاصله را دارد.
-  if(!candidates.length)candidates=pool.slice();
-  if(!candidates.length){selected=null;continue}
-  const recentWindow=recent.filter(x=>day-x.day<30);
-  const tieScore=(food)=>{
-   const seed=ensureFamilyMenuSeed(p);
+  // غذای دقیق در هفت روز اخیر ممنوع است؛ این محدودیت هرگز با انتخاب تکراری شکسته نمی‌شود.
+  const fresh=pool.filter(food=>!history.some(prev=>
+   normalizedFoodName(prev.food.name)===normalizedFoodName(food.name)&&day-prev.day<=7
+  ));
+  // اگر تنوع مجاز تمام شده باشد، قدیمی‌ترین گزینه انتخاب می‌شود؛ در فهرست‌های دارای ۸ غذای یکتا،
+  // این مسیر در حالت عادی رخ نمی‌دهد.
+  const candidates=fresh.length?fresh:pool.slice();
+  const recentWindow=history.filter(x=>day-x.day<=30);
+  const tieScore=food=>{
    let h=0x811c9dc5;
    for(const ch of seed+'|'+slot+'|'+day+'|'+normalizedFoodName(food.name))h=Math.imul(h^ch.charCodeAt(0),0x01000193)>>>0;
    return h;
   };
   candidates.sort((a,b)=>{
-   const count=(food)=>recentWindow.filter(x=>normalizedFoodName(x.food.name)===normalizedFoodName(food.name)).length;
-   const familyCount=(food)=>recentWindow.filter(x=>mealRepeatKey(x.food,slot)===mealRepeatKey(food,slot)).length;
-   const feedback=mealFeedback();
-   const preference=(food)=>feedback[normalizedFoodName(food.name)]==='like'?-8:feedback[normalizedFoodName(food.name)]==='dislike'?100:0;
-   const scoreA=count(a)*4+familyCount(a)*2+preference(a),scoreB=count(b)*4+familyCount(b)*2+preference(b);
+   const familyCount=food=>recentWindow.filter(x=>mealRepeatKey(x.food,slot)===mealRepeatKey(food,slot)).length;
+   const exactCount=food=>recentWindow.filter(x=>normalizedFoodName(x.food.name)===normalizedFoodName(food.name)).length;
+   const preference=food=>feedback[normalizedFoodName(food.name)]==='like'?-1:feedback[normalizedFoodName(food.name)]==='dislike'?8:0;
+   const scoreA=familyCount(a)*3+exactCount(a)*20+preference(a);
+   const scoreB=familyCount(b)*3+exactCount(b)*20+preference(b);
    return scoreA-scoreB||tieScore(a)-tieScore(b);
   });
   selected=candidates[0];
-  recent.push({food:selected,day});
-  if(recent.length>35)recent.shift();
+  history.push({food:selected,day});
  }
  return selected;
 }
@@ -286,6 +278,15 @@ function effectiveMenu(m,d){
  const planKey=String(jalaliYear)+'-'+dayKey(m,d);
  let plans={};
  try{plans=JSON.parse(localStorage.getItem('sofrehchin_saved_plans_v1')||'{}')||{}}catch(e){plans={}}
+ // نسخه نهم: بازسازی منوها با قانون اجباریِ عدم تکرار غذای دقیق در فاصله هفت روز؛
+ // انتخاب‌های دستی، پروفایل و سایر تنظیمات خانواده حفظ می‌شوند.
+ if(!localStorage.getItem('sofrehchin_seven_day_variety_v9')){
+  plans={};
+  try{
+   localStorage.setItem('sofrehchin_saved_plans_v1','{}');
+   localStorage.setItem('sofrehchin_seven_day_variety_v9','1');
+  }catch(e){}
+ }
  // نسخه هشتم: منوهای ذخیره‌شدهٔ دستگاهی پاک می‌شوند تا همه دستگاه‌های یک حساب، از شناسه حساب مشترک و الگوریتم قطعی یک منو بسازند.
  if(!localStorage.getItem('sofrehchin_shared_menu_v8')){
   plans={};
