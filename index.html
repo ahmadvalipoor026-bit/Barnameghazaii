@@ -139,9 +139,9 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:#45a58a;box-sh
 <div class="foot">بیش از 97 غذای اصلی از غذاهای ایرانی، محلی، فست‌فود، پیتزا، پاستا و غذاهای بین‌المللی · اطلاعات ذخیره‌شده فقط در همین مرورگر و دستگاه نگهداری می‌شود.</div></main>
 <div class="modal" id="modal"><article class="dialog"><div class="dialogtop"><h2 id="recipeTitle"></h2><button class="close" id="close">×</button></div><div id="recipeBody"></div></article></div>
 <div class="modal" id="profileModal"><article class="dialog profile-dialog">
-<div class="profile-cover"><div class="profile-cover-icon">⚙️</div><div><span class="profile-kicker">SOFREHCHIN · PERSONAL SPACE</span><h2 id="profileDialogTitle">تنظیمات برنامه</h2><p>ظاهر و مشخصات برنامه را مطابق سلیقه‌ات تغییر بده. همه موارد فقط روی همین گوشی ذخیره می‌شوند.</p></div><button class="close" id="profileClose" type="button" aria-label="بستن">×</button></div>
+<div class="profile-cover"><div class="profile-cover-icon">⚙️</div><div><span class="profile-kicker">SOFREHCHIN · PERSONAL SPACE</span><h2 id="profileDialogTitle">تنظیمات برنامه</h2><p>پروفایل خانواده‌ات را بساز؛ این اطلاعات با اعضای همین حساب خانوادگی همگام می‌شود.</p></div><button class="close" id="profileClose" type="button" aria-label="بستن">×</button></div>
 <form id="profileForm" class="profile-form">
-<section class="profile-section"><div class="section-title"><span>01</span><div><h3>حساب کاربری محلی</h3><p>نام و تصویر نمایه؛ بدون نیاز به ساخت حساب یا ارسال اطلاعات.</p></div></div><div class="settings-identity"><div id="avatarPreview" class="avatar-preview">🍲</div><div class="settings-identity-fields"><label class="profile-field"><span>نام نمایشی</span><input id="profileName" type="text" maxlength="32" placeholder="مثلاً الیا"></label><label class="profile-field"><span>عکس پروفایل</span><input id="profilePhoto" type="file" accept="image/*"><small>عکس روی همین دستگاه ذخیره می‌شود.</small></label><button class="btn soft avatar-remove" id="removeProfilePhoto" type="button">حذف عکس</button></div></div></section>
+<section class="profile-section"><div class="section-title"><span>01</span><div><h3>هویت خانواده</h3><p>نام و تصویر خانواده را انتخاب کن تا اعضا آن را در همه دستگاه‌ها ببینند.</p></div></div><div class="settings-identity"><div id="avatarPreview" class="avatar-preview">🍲</div><div class="settings-identity-fields"><label class="profile-field"><span>نام خانواده</span><input id="profileName" type="text" maxlength="32" placeholder="مثلاً خانواده احمدی" required></label><label class="profile-field"><span>عکس پروفایل</span><input id="profilePhoto" type="file" accept="image/*"><small>تصویر پروفایل خانواده با حساب همگام می‌شود.</small></label><button class="btn soft avatar-remove" id="removeProfilePhoto" type="button">حذف عکس</button></div></div></section>
 <section class="profile-section"><div class="section-title"><span>02</span><div><h3>رنگ و ظاهر برنامه</h3><p>یکی از تم‌های رنگی را انتخاب کن.</p></div></div><div class="theme-options"><label class="theme-option"><input type="radio" name="appTheme" value="green"><span class="theme-dot theme-green"></span><b>سبز</b></label><label class="theme-option"><input type="radio" name="appTheme" value="blue"><span class="theme-dot theme-blue"></span><b>آبی</b></label><label class="theme-option"><input type="radio" name="appTheme" value="purple"><span class="theme-dot theme-purple"></span><b>بنفش</b></label><label class="theme-option"><input type="radio" name="appTheme" value="rose"><span class="theme-dot theme-rose"></span><b>صورتی</b></label><label class="theme-option"><input type="radio" name="appTheme" value="dark"><span class="theme-dot theme-dark"></span><b>تیره</b></label></div></section>
 <section class="profile-section"><div class="section-title"><span>03</span><div><h3>تعداد اعضای خانواده</h3><p>تعداد هر گروه سنی را مشخص کن؛ مجموع حداکثر ۱۰ نفر است.</p></div></div>
 <div class="profile-grid two">
@@ -152,7 +152,7 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:#45a58a;box-sh
 </div>
 <div class="member-assignment" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong>مجموع اعضا: <span id="totalMembersLabel">۴ نفر</span></strong><strong id="equivalentPortionLabel">معادل ۳٫۳ سهم بزرگسال</strong></div>
 </section>
-<div class="profile-disclaimer">اطلاعات خانواده، برنامه روزانه، جایگزینی غذاها و پسندیدن یا نپسندیدن غذاها فقط در حافظه همین مرورگر و همین گوشی ذخیره می‌شود و با اطلاعات دیگر کاربران مشترک نیست.</div>
+<div class="profile-disclaimer">این پروفایل و برنامه غذایی در فضای امن حساب خانوادگی ذخیره می‌شود و فقط اعضایی که با همین نام کاربری و رمز وارد شوند آن را می‌بینند.</div>
 <button class="btn profile-save" type="submit"><span>ذخیره تنظیمات</span><b>←</b></button>
 </form></article></div>
 <div class="modal" id="shoppingModal"><article class="dialog"><div class="dialogtop"><h2 id="shoppingTitle">لیست خرید ماهانه</h2><button class="close" id="shoppingClose">×</button></div><div id="shoppingBody"></div></article></div>
@@ -833,7 +833,7 @@ function openProfile(){
  pendingProfilePhoto=settings.photo||'';
  previewProfilePhoto(pendingProfilePhoto);
  document.querySelectorAll('input[name="appTheme"]').forEach(x=>x.checked=x.value===(settings.theme||'green'));
- $('profileDialogTitle').textContent=householdProfile()?'تنظیمات برنامه':'شروع برنامه غذایی';
+ $('profileDialogTitle').textContent=window.sofrehchinOnboardingRequired?'خوش آمدی! خانواده‌ات را معرفی کن':(householdProfile()?'تنظیمات خانواده':'شروع برنامه غذایی');
  $('profileAdults').value=p.adults??2;
  $('profileTeens').value=p.teens??0;
  $('profileChildren').value=p.children??2;
@@ -849,13 +849,15 @@ $('profileForm').addEventListener('submit',e=>{
  if(size<1||size>10||[adults,teens,children,toddlers].some(x=>!Number.isInteger(x)||x<0||x>10)){
   alert('تعداد اعضا باید بین ۱ تا ۱۰ نفر باشد. تعداد هر گروه را درست وارد کنید.');return;
  }
+ const familyName=$('profileName').value.trim();if(!familyName){alert('لطفاً نام خانواده را وارد کن.');$('profileName').focus();return;}
  const p={...(householdProfile()||{}),size,adults,teens,children,toddlers,updatedAt:new Date().toISOString()};
  const selectedTheme=document.querySelector('input[name="appTheme"]:checked');
- const settings={...appSettings(),name:$('profileName').value.trim(),theme:selectedTheme?selectedTheme.value:(appSettings().theme||'green'),photo:pendingProfilePhoto};
+ const settings={...appSettings(),name:familyName,theme:selectedTheme?selectedTheme.value:(appSettings().theme||'green'),photo:pendingProfilePhoto};
  try{
   if(!writeSavedJSON('sofrehchin_profile','sofrehchin_profile_backup_v1',p)||!writeSavedJSON('sofrehchin_app_settings_v1','sofrehchin_app_settings_backup_v1',settings))throw new Error('Storage write verification failed');
   localStorage.setItem('sofrehchin_settings_saved_at',new Date().toISOString());
  }catch(error){alert('ذخیره‌سازی انجام نشد. عکس را حذف کن یا فضای ذخیره‌سازی مرورگر را بررسی کن.');return}
+ window.sofrehchinOnboardingRequired=false;
  $('profileModal').classList.remove('open');
  applyAppSettings();
  render();
@@ -880,7 +882,7 @@ document.querySelectorAll('input[name="appTheme"]').forEach(x=>x.addEventListene
 window.addEventListener('pagehide',()=>{try{const current=appSettings();persistAppSettings({name:$('profileName').value.trim()||current.name,photo:pendingProfilePhoto||current.photo});persistHouseholdProfileFromForm()}catch(e){}});
 if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(()=>{});}
 
-$('profileClose').addEventListener('click',()=>$('profileModal').classList.remove('open'));$('profileModal').addEventListener('click',e=>{if(e.target===$('profileModal'))$('profileModal').classList.remove('open')});
+$('profileClose').addEventListener('click',()=>{if(window.sofrehchinOnboardingRequired&&!householdProfile())return;$('profileModal').classList.remove('open')});$('profileModal').addEventListener('click',e=>{if(e.target===$('profileModal')&&!(window.sofrehchinOnboardingRequired&&!householdProfile()))$('profileModal').classList.remove('open')});
 function moveSelectedDay(delta){
  let m=Number(month.value),d=Number(day.value)+delta;
  if(d<1){m=m===1?12:m-1;d=monthDays(m)}
@@ -899,7 +901,7 @@ month.value=String(savedMonth>=1&&savedMonth<=12?savedMonth:initialMonth);
 fillDays();day.value=String(Math.min(initialDay,monthDays(Number(month.value))));
 updateShoppingButton();
 render();
-applyAppSettings();if(!householdProfile())openProfile();
+applyAppSettings();
 
 // نصب برنامه روی صفحه اصلی (PWA)
 let deferredInstallPrompt=null;
@@ -943,7 +945,8 @@ Storage.prototype.removeItem=function(key){const result=originalRemove.call(this
 window.addEventListener("storage",e=>{if(e.key?.startsWith("sofrehchin_"))schedulePush()});
 async function startSync(){const {data,error}=await supabase.from("family_state").select("state,updated_at").eq("user_id",session.user.id).maybeSingle();if(error)throw error;
  if(data?.state&&Object.keys(data.state).length){lastCloudState=JSON.stringify(data.state);if(applyCloudState(data.state))return}
- else {lastCloudState="";await pushCloud()}
+ else {lastCloudState="";applyingRemote=true;try{for(let i=localStorage.length-1;i>=0;i--){const key=localStorage.key(i);if(key&&key.startsWith("sofrehchin_"))localStorage.removeItem(key)}}finally{applyingRemote=false}window.sofrehchinOnboardingRequired=true;applyAppSettings();render();openProfile();await pushCloud()}
+ if(!householdProfile()){window.sofrehchinOnboardingRequired=true;openProfile()}
  channel=supabase.channel("family-state-"+session.user.id).on("postgres_changes",{event:"*",schema:"public",table:"family_state",filter:"user_id=eq."+session.user.id},payload=>{const state=payload.new?.state||{},serialized=JSON.stringify(state);if(serialized&&serialized!==lastCloudState){lastCloudState=serialized;applyCloudState(state)}}).subscribe();
 }
 async function showApp(){gate.hidden=true;const {data}=await supabase.auth.getSession();session=data.session;if(!session){gate.hidden=false;return}try{await startSync()}catch(e){console.error(e);msg.textContent="اتصال همگام‌سازی برقرار نشد؛ اینترنت و دسترسی دیتابیس را بررسی کن."}}
