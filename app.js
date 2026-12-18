@@ -397,7 +397,39 @@ function setMealChoice(index,type,name=''){
  const m=Number(month.value),d=Number(day.value),all=overrides(),key=dayKey(m,d);
  if(!all[key])all[key]={};
  if(type==='default')delete all[key][index];
- else all[key][index]=type==='skip'?{type:'skip'}:{type:'custom',name:String(name).trim()};
+ else if(type==='skip')all[key][index]={type:'skip'};
+ else{
+  const wanted=normalizedFoodName(String(name).trim());
+  const known=[...dishes,...breakfast].find(x=>normalizedFoodName(x.name)===wanted);
+  let swapped=false;
+  if(known){
+   let plans={};try{plans=JSON.parse(localStorage.getItem('sofrehchin_saved_plans_v1')||'{}')||{}}catch(e){plans={}}
+   const targetPlanKey=String(jalaliYear)+'-'+key;
+   let targetPlan=plans[targetPlanKey];
+   if(!Array.isArray(targetPlan)){targetPlan=menuFor(m,d);plans[targetPlanKey]=targetPlan}
+   // غذای انتخاب‌شده را در برنامهٔ روزهای دیگر پیدا کن و دو وعده را واقعاً جابه‌جا کن.
+   outer:for(let mm=1;mm<=12;mm++){
+    for(let dd=1;dd<=monthDays(mm);dd++){
+     const otherKey=dayKey(mm,dd),planKey=String(jalaliYear)+'-'+otherKey;
+     if(otherKey===key)continue;
+     let otherPlan=plans[planKey];
+     if(!Array.isArray(otherPlan)){otherPlan=menuFor(mm,dd);plans[planKey]=otherPlan}
+     for(let j=0;j<3;j++){
+      if(otherPlan[j]&&normalizedFoodName(otherPlan[j].name)===wanted){
+       const previous=targetPlan[index];
+       targetPlan[index]=otherPlan[j];
+       otherPlan[j]=previous;
+       delete all[key][index];
+       if(all[otherKey]){delete all[otherKey][j];if(!Object.keys(all[otherKey]).length)delete all[otherKey]}
+       swapped=true;break outer;
+      }
+     }
+    }
+   }
+   if(swapped)localStorage.setItem('sofrehchin_saved_plans_v1',JSON.stringify(plans));
+  }
+  if(!swapped)all[key][index]={type:'custom',name:String(name).trim()};
+ }
  if(!Object.keys(all[key]).length)delete all[key];
  localStorage.setItem('sofrehchin_overrides',JSON.stringify(all));
  render();
