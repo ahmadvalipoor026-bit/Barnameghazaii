@@ -223,45 +223,50 @@ function mealFamilyCooldown(food,slot){
  if(family==='آش و سوپ')return 3;
  return 2;
 }
+const mealSequenceCache=new Map();
 function variedMealFor(slot,n,p){
- const history=[];
- let selected=null;
+ const profileKey=JSON.stringify(p||{});
  const seed=ensureFamilyMenuSeed(p);
  const feedback=mealFeedback();
- // از ابتدای سال تا روز هدف، تاریخچهٔ همان وعده بازسازی می‌شود.
- for(let day=0;day<=n;day++){
+ const cacheKey=[jalaliYear,slot,seed,profileKey,JSON.stringify(feedback)].join('|');
+ let state=mealSequenceCache.get(cacheKey);
+ if(!state){
+  state={items:[],history:[]};
+  mealSequenceCache.set(cacheKey,state);
+  if(mealSequenceCache.size>12)mealSequenceCache.delete(mealSequenceCache.keys().next().value);
+ }
+ // هر روز فقط یک بار محاسبه می‌شود؛ مراجعه‌های بعدی به همان روز از حافظه برمی‌گردد.
+ while(state.items.length<=n){
+  const day=state.items.length;
   let pool=mealPoolFor(slot,day,p);
   if(!pool.length&&slot==='dinner'){
    const fallback=p&&p.budget==='اقتصادی'?[...lightDinnerPool,...affordableLunchPool]:[...lightDinnerPool,...affordableLunchPool,...premiumLunchPool];
    pool=personalizedPool(fallback,p||{});
   }
-  if(!pool.length){selected=null;continue}
-  // غذای دقیق در هفت روز اخیر ممنوع است؛ این محدودیت هرگز با انتخاب تکراری شکسته نمی‌شود.
-  const fresh=pool.filter(food=>!history.some(prev=>
-   normalizedFoodName(prev.food.name)===normalizedFoodName(food.name)&&day-prev.day<=7
+  if(!pool.length){state.items.push(null);continue}
+  const recent=state.history.filter(x=>day-x.day<=30);
+  const fresh=pool.filter(food=>!state.history.some(prev=>
+   day-prev.day<=7&&normalizedFoodName(prev.food.name)===normalizedFoodName(food.name)
   ));
-  // اگر هیچ غذای تازه و سازگاری باقی نمانده، غذای تکراری تحمیل نکن؛ وعده خالی می‌ماند
-  // تا قانون هفت‌روزه حتی با فهرست محدود یا فیلترهای رژیمی نقض نشود.
-  if(!fresh.length){selected=null;continue}
-  const candidates=fresh;
-  const recentWindow=history.filter(x=>day-x.day<=30);
+  if(!fresh.length){state.items.push(null);continue}
   const tieScore=food=>{
    let h=0x811c9dc5;
    for(const ch of seed+'|'+slot+'|'+day+'|'+normalizedFoodName(food.name))h=Math.imul(h^ch.charCodeAt(0),0x01000193)>>>0;
    return h;
   };
-  candidates.sort((a,b)=>{
-   const familyCount=food=>recentWindow.filter(x=>mealRepeatKey(x.food,slot)===mealRepeatKey(food,slot)).length;
-   const exactCount=food=>recentWindow.filter(x=>normalizedFoodName(x.food.name)===normalizedFoodName(food.name)).length;
+  fresh.sort((a,b)=>{
+   const familyCount=food=>recent.filter(x=>mealRepeatKey(x.food,slot)===mealRepeatKey(food,slot)).length;
+   const exactCount=food=>recent.filter(x=>normalizedFoodName(x.food.name)===normalizedFoodName(food.name)).length;
    const preference=food=>feedback[normalizedFoodName(food.name)]==='like'?-1:feedback[normalizedFoodName(food.name)]==='dislike'?8:0;
-   const scoreA=familyCount(a)*3+exactCount(a)*20+preference(a);
-   const scoreB=familyCount(b)*3+exactCount(b)*20+preference(b);
-   return scoreA-scoreB||tieScore(a)-tieScore(b);
+   return (familyCount(a)*3+exactCount(a)*20+preference(a))-
+          (familyCount(b)*3+exactCount(b)*20+preference(b))||tieScore(a)-tieScore(b);
   });
-  selected=candidates[0];
-  history.push({food:selected,day});
+  const selected=fresh[0];
+  state.items.push(selected);
+  state.history.push({food:selected,day});
+  while(state.history.length&&day-state.history[0].day>30)state.history.shift();
  }
- return selected;
+ return state.items[n]||null;
 }
 function menuFor(m,d){
  const n=yearDayIndex(m,d),p=householdProfile()||{};
