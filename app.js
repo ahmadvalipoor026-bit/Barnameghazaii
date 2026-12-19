@@ -414,24 +414,38 @@ function setMealChoice(index,type,name=''){
    const targetPlanKey=String(jalaliYear)+'-'+key;
    let targetPlan=plans[targetPlanKey];
    if(!Array.isArray(targetPlan)){targetPlan=menuFor(m,d);plans[targetPlanKey]=targetPlan}
-   // غذای انتخاب‌شده را در برنامهٔ روزهای دیگر پیدا کن و دو وعده را واقعاً جابه‌جا کن.
-   outer:for(let mm=1;mm<=12;mm++){
-    for(let dd=1;dd<=monthDays(mm);dd++){
-     const otherKey=dayKey(mm,dd),planKey=String(jalaliYear)+'-'+otherKey;
+   // ابتدا فقط برنامه‌های از قبل ذخیره‌شده را بررسی کن؛ از ساختن تمام ۳۶۵ روز خودداری کن.
+   let source=null;
+   for(const planKey of Object.keys(plans)){
+    const match=planKey.match(/^\\d{4}-(\\d{2})-(\\d{2})$/);
+    if(!match||!Array.isArray(plans[planKey]))continue;
+    const otherKey=match[1]+'-'+match[2];
+    if(otherKey===key)continue;
+    const otherPlan=plans[planKey];
+    const j=otherPlan.findIndex(food=>food&&normalizedFoodName(food.name)===wanted);
+    if(j>=0){source={otherKey,planKey,otherPlan,j};break}
+   }
+   // اگر در برنامه‌های ذخیره‌شده نبود، فقط روزهای همین ماه را بررسی کن (حداکثر ۳۰/۳۱ روز).
+   if(!source){
+    for(let dd=1;dd<=monthDays(m);dd++){
+     const otherKey=dayKey(m,dd),planKey=String(jalaliYear)+'-'+otherKey;
      if(otherKey===key)continue;
      let otherPlan=plans[planKey];
-     if(!Array.isArray(otherPlan)){otherPlan=menuFor(mm,dd);plans[planKey]=otherPlan}
-     for(let j=0;j<3;j++){
-      if(otherPlan[j]&&normalizedFoodName(otherPlan[j].name)===wanted){
-       const previous=targetPlan[index];
-       targetPlan[index]=otherPlan[j];
-       otherPlan[j]=previous;
-       delete all[key][index];
-       if(all[otherKey]){delete all[otherKey][j];if(!Object.keys(all[otherKey]).length)delete all[otherKey]}
-       swapped=true;break outer;
-      }
-     }
+     if(!Array.isArray(otherPlan))otherPlan=menuFor(m,dd);
+     const j=otherPlan.findIndex(food=>food&&normalizedFoodName(food.name)===wanted);
+     if(j>=0){plans[planKey]=otherPlan;source={otherKey,planKey,otherPlan,j};break}
     }
+   }
+   if(source){
+    const previous=targetPlan[index];
+    source.otherPlan[source.j]=previous;
+    targetPlan[index]=known;
+    delete all[key][index];
+    if(all[source.otherKey]){
+     delete all[source.otherKey][source.j];
+     if(!Object.keys(all[source.otherKey]).length)delete all[source.otherKey];
+    }
+    swapped=true;
    }
    if(swapped)localStorage.setItem('sofrehchin_saved_plans_v1',JSON.stringify(plans));
   }
