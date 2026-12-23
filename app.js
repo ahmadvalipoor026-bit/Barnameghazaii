@@ -232,7 +232,12 @@ function cyclePool(slot,p){
  if(slot==='breakfast'){
   let pool=personalizedPool(breakfastMenu,p||{});
   if(pool.length<3&&p&&p.cookingTime)pool=personalizedPool(breakfastMenu,{...p,cookingTime:''});
-  return pool;
+  const unique=new Map();
+  pool.forEach(food=>{
+   const key=normalizedFoodName(food.name);
+   if(!unique.has(key)||key==='حلیمگندم'&&food.name==='حلیم گندم')unique.set(key,food);
+  });
+  return [...unique.values()];
  }
  let pool=personalizedPool([...new Map([...dishes,...lightDinnerPool].map(x=>[normalizedFoodName(x.name),x])).values()],p||{});
  if(p&&p.budget==='اقتصادی')pool=pool.filter(x=>!premiumMealNames.has(x.name));
