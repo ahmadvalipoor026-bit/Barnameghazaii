@@ -186,7 +186,7 @@ async function loadApp(){
  if(appLoadPromise)return appLoadPromise;
  window.sofrehchinFamilySeed="family-account-"+session.user.id;
  appLoadPromise=new Promise((resolve,reject)=>{
-  const script=document.createElement("script");script.src="./app.js?v=43";
+  const script=document.createElement("script");script.src="./app.js?v=44";
   script.onload=()=>{window.sofrehchinAppLoaded=true;resolve()};
   script.onerror=()=>{appLoadPromise=null;script.remove();reject(new Error("بارگذاری برنامه کامل نشد؛ اتصال اینترنت را بررسی کن."))};
   document.body.appendChild(script);
@@ -202,7 +202,7 @@ Storage.prototype.setItem=function(key,value){const result=originalSet.call(this
 const originalRemove=Storage.prototype.removeItem;
 Storage.prototype.removeItem=function(key){const result=originalRemove.call(this,key);if(this===localStorage&&String(key).startsWith("sofrehchin_"))schedulePush();return result};
 window.addEventListener("storage",e=>{if(e.key?.startsWith("sofrehchin_"))schedulePush()});
-async function startSync(){await loadApp();window.sofrehchinFamilySeed="family-account-"+session.user.id;const {data,error}=await supabase.from("family_state").select("state,updated_at").eq("user_id",session.user.id).maybeSingle();if(error)throw error;
+async function startSync(){await loadApp();gate.hidden=true;document.getElementById("familyLogout").hidden=false;msg.textContent="برنامه آماده است؛ همگام‌سازی خانواده در پس‌زمینه انجام می‌شود…";window.sofrehchinFamilySeed="family-account-"+session.user.id;const {data,error}=await supabase.from("family_state").select("state,updated_at").eq("user_id",session.user.id).maybeSingle();if(error)throw error;
  if(data?.state&&Object.keys(data.state).length){lastCloudState=JSON.stringify(data.state);applyCloudState(data.state)}
  else {lastCloudState="";applyingRemote=true;try{for(let i=localStorage.length-1;i>=0;i--){const key=localStorage.key(i);if(key&&key.startsWith("sofrehchin_"))localStorage.removeItem(key)}}finally{applyingRemote=false}window.sofrehchinOnboardingRequired=true;applyAppSettings();render();openProfile();await pushCloud()}
  if(!householdProfile()){window.sofrehchinOnboardingRequired=true;openProfile()}
@@ -213,7 +213,7 @@ form.addEventListener("submit",async e=>{e.preventDefault();msg.textContent="د�
  }catch(err){msg.textContent=err.message||"خطای اتصال؛ دوباره تلاش کن."}finally{submit.disabled=false}
 });
 document.getElementById("familyLogout").addEventListener("click",async()=>{if(!confirm("از حساب مشترک خانواده خارج می‌شوی؟"))return;await pushCloud();await supabase.auth.signOut();session=null;if(channel)await supabase.removeChannel(channel);gate.hidden=false;setMode("login")});
-(async()=>{document.getElementById("familyLogout").hidden=true;const {data}=await supabase.auth.getSession();session=data.session;if(session){try{msg.textContent="در حال بازیابی برنامه…";await startSync();gate.hidden=true;document.getElementById("familyLogout").hidden=false}catch(e){console.error(e);gate.hidden=false;msg.textContent="بازیابی اطلاعات حساب انجام نشد. اتصال اینترنت را بررسی کن."}}else gate.hidden=false})();
+(async()=>{document.getElementById("familyLogout").hidden=true;const {data}=await supabase.auth.getSession();session=data.session;if(session){try{msg.textContent="در حال بازیابی برنامه…";await startSync();gate.hidden=true;document.getElementById("familyLogout").hidden=false}catch(e){console.error(e);if(window.sofrehchinAppLoaded){gate.hidden=true;document.getElementById("familyLogout").hidden=false;msg.textContent="برنامه باز است؛ همگام‌سازی انجام نشد. اتصال اینترنت را بررسی کن."}else{gate.hidden=false;msg.textContent="بازیابی اطلاعات حساب انجام نشد. اتصال اینترنت را بررسی کن."}}}else gate.hidden=false})();
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")pushCloud().catch(console.error)});
 window.addEventListener("online",()=>pushCloud().catch(console.error));
 </script></body></html>
