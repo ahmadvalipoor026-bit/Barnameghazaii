@@ -581,41 +581,30 @@ function setMealChoice(index,type,name=''){
    let plans={};try{plans=JSON.parse(localStorage.getItem('sofrehchin_saved_plans_v1')||'{}')||{}}catch(e){plans={}}
    const targetPlanKey=String(jalaliYear)+'-'+key;
    let targetPlan=plans[targetPlanKey];
-   if(!Array.isArray(targetPlan)){targetPlan=menuFor(m,d);plans[targetPlanKey]=targetPlan}
-   // ابتدا فقط برنامه‌های از قبل ذخیره‌شده را بررسی کن؛ از ساختن تمام ۳۶۵ روز خودداری کن.
+   if(!Array.isArray(targetPlan))targetPlan=menuFor(m,d);
+   const totalDays=Array.from({length:12},(_,i)=>monthDays(i+1)).reduce((a,b)=>a+b,0);
+   const targetIndex=yearDayIndex(m,d);
    let source=null;
-   for(const planKey of Object.keys(plans)){
-    const match=planKey.match(/^\\d{4}-(\\d{2})-(\\d{2})$/);
-    if(!match||!Array.isArray(plans[planKey]))continue;
-    const otherKey=match[1]+'-'+match[2];
-    if(otherKey===key)continue;
-    const otherPlan=plans[planKey];
-    const j=otherPlan.findIndex(food=>food&&normalizedFoodName(food.name)===wanted);
+   // در کل چرخهٔ سال جست‌وجو می‌کنیم، نه فقط روزهای از قبل بازشده یا همان ماه.
+   for(let step=1;step<totalDays;step++){
+    let dayIndex=(targetIndex+step)%totalDays,monthNumber=1,dayNumber=dayIndex+1;
+    while(dayNumber>monthDays(monthNumber)){dayNumber-=monthDays(monthNumber);monthNumber++}
+    const otherKey=dayKey(monthNumber,dayNumber),planKey=String(jalaliYear)+'-'+otherKey;
+    let otherPlan=plans[planKey];
+    if(!Array.isArray(otherPlan))otherPlan=menuFor(monthNumber,dayNumber);
+    const dayOverrides=all[otherKey]||{};
+    const j=otherPlan.findIndex((food,slot)=>food&&normalizedFoodName(food.name)===wanted&&!dayOverrides[slot]);
     if(j>=0){source={otherKey,planKey,otherPlan,j};break}
-   }
-   // اگر در برنامه‌های ذخیره‌شده نبود، فقط روزهای همین ماه را بررسی کن (حداکثر ۳۰/۳۱ روز).
-   if(!source){
-    for(let dd=1;dd<=monthDays(m);dd++){
-     const otherKey=dayKey(m,dd),planKey=String(jalaliYear)+'-'+otherKey;
-     if(otherKey===key)continue;
-     let otherPlan=plans[planKey];
-     if(!Array.isArray(otherPlan))otherPlan=menuFor(m,dd);
-     const j=otherPlan.findIndex(food=>food&&normalizedFoodName(food.name)===wanted);
-     if(j>=0){plans[planKey]=otherPlan;source={otherKey,planKey,otherPlan,j};break}
-    }
    }
    if(source){
     const previous=targetPlan[index];
     source.otherPlan[source.j]=previous;
     targetPlan[index]=known;
-    delete all[key][index];
-    if(all[source.otherKey]){
-     delete all[source.otherKey][source.j];
-     if(!Object.keys(all[source.otherKey]).length)delete all[source.otherKey];
-    }
+    plans[targetPlanKey]=targetPlan;
+    plans[source.planKey]=source.otherPlan;
+    localStorage.setItem('sofrehchin_saved_plans_v1',JSON.stringify(plans));
     swapped=true;
    }
-   if(swapped)localStorage.setItem('sofrehchin_saved_plans_v1',JSON.stringify(plans));
   }
   if(!swapped)all[key][index]={type:'custom',name:String(name).trim()};
  }
