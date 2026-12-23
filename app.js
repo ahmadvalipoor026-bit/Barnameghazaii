@@ -264,7 +264,7 @@ function cycleDinnerPreference(food){
  if(cycleWeight(food)===1)return 3;
  return 1;
 }
-function cycleCandidateScore(food,remaining,history,seed,label,position,pairedFood,avoidFood,slot='main'){
+function cycleCandidateScore(food,remaining,history,seed,label,position,pairedFood,avoidFood,slot='main',feedback={}){
  let score=cycleHash(seed+'|'+label+'|'+normalizedFoodName(food.name))%1000000;
  if(history.length&&cycleSameFamily(food,history[history.length-1],slot))score+=1000000000;
  if(history.length>1&&cycleSameFamily(food,history[history.length-2],slot))score+=10000000;
@@ -273,18 +273,18 @@ function cycleCandidateScore(food,remaining,history,seed,label,position,pairedFo
   if(cycleWeight(food)===3&&cycleWeight(pairedFood)===3)score+=500000000;
   if(cycleSameFamily(food,pairedFood,slot))score+=1000000000;
  }
- const fb=mealFeedback()[normalizedFoodName(food.name)];
+ const fb=feedback[normalizedFoodName(food.name)];
  if(fb==='like')score-=1000000;
  if(fb==='dislike')score+=1000000;
  return score;
 }
 function buildMainCycle(pool,seed,label,previousLast){
- const remaining=pool.slice(),order=[],history=[];
+ const remaining=pool.slice(),order=[],history=[],feedback=mealFeedback();
  while(remaining.length){
   let best=0,bestScore=Infinity;
   for(let i=0;i<remaining.length;i++){
    const candidate=remaining[i],paired=order.length%2===1?order[order.length-1]:null;
-   const score=cycleCandidateScore(candidate,remaining,history,seed,label,order.length,paired,order.length===0?previousLast:null);
+   const score=cycleCandidateScore(candidate,remaining,history,seed,label,order.length,paired,order.length===0?previousLast:null,'main',feedback);
    if(score<bestScore){bestScore=score;best=i}
   }
   const chosen=remaining.splice(best,1)[0];
@@ -317,15 +317,14 @@ function mainPairFor(dayIndex,p){
  return aLunch>=bLunch?[a,b]:[b,a];
 }
 function buildBreakfastCycle(pool,seed,cycleNo,p,previousLast){
- const remaining=pool.slice(),order=[],history=[];
+ const remaining=pool.slice(),order=[],history=[],feedback=mealFeedback();
  while(remaining.length){
   const day=cycleNo*pool.length+order.length,main=mainPairFor(day,p);
   let best=0,bestScore=Infinity;
   for(let i=0;i<remaining.length;i++){
    const food=remaining[i];
-   let score=cycleCandidateScore(food,remaining,history,seed,'breakfast-cycle-'+cycleNo,order.length,null,order.length===0?previousLast:null,'breakfast');
-   if(main.some(x=>x&&cycleBreakfastMainConflict(food,x)))score+=1500000000;
-   if(main.some(x=>x&&cycleBreakfastMainConflict(food,x)))score+=500000000;
+   let score=cycleCandidateScore(food,remaining,history,seed,'breakfast-cycle-'+cycleNo,order.length,null,order.length===0?previousLast:null,'breakfast',feedback);
+   if(main.some(x=>x&&cycleBreakfastMainConflict(food,x)))score+=2000000000;
    score+=cycleHash(seed+'|breakfast-day|'+day+'|'+normalizedFoodName(food.name))%100000;
    if(score<bestScore){bestScore=score;best=i}
   }
