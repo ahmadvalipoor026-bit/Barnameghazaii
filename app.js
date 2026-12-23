@@ -245,9 +245,24 @@ function variedMealFor(slot,n,p){
   }
   if(!pool.length){state.items.push(null);continue}
   const recent=state.history.filter(x=>day-x.day<=30);
-  const fresh=pool.filter(food=>!state.history.some(prev=>
+  let fresh=pool.filter(food=>!state.history.some(prev=>
    day-prev.day<=7&&normalizedFoodName(prev.food.name)===normalizedFoodName(food.name)
   ));
+  // اگر دستهٔ برنامه‌ریزی‌شده برای امروز گزینهٔ تازه نداشت، از کل فهرست همان وعده کمک بگیر.
+  // این کار مانع نمایش «وعده تعریف نشده» به‌خاطر تمام‌شدن یک دستهٔ کوچک می‌شود.
+  if(!fresh.length){
+   let expanded=[];
+   if(slot==='breakfast')expanded=breakfastMenu;
+   else if(slot==='lunch')expanded=[...dinnerCategoryPools.flat(),...lightDinnerPool,...affordableLunchPool,...premiumLunchPool];
+   else if(slot==='dinner')expanded=[...lightDinnerPool,...affordableLunchPool,...premiumLunchPool];
+   const seen=new Set();
+   expanded=personalizedPool(expanded,p||{}).filter(food=>{
+    const key=normalizedFoodName(food.name);if(seen.has(key))return false;seen.add(key);return true;
+   });
+   fresh=expanded.filter(food=>!state.history.some(prev=>
+    day-prev.day<=7&&normalizedFoodName(prev.food.name)===normalizedFoodName(food.name)
+   ));
+  }
   if(!fresh.length){state.items.push(null);continue}
   const tieScore=food=>{
    let h=0x811c9dc5;
