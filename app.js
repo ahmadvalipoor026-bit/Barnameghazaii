@@ -823,6 +823,7 @@ function render(){
   '<div class="custom-meal" style="display:'+(isCustom?'block':'none')+'"><input class="custom-meal-name" list="foodSuggestions" data-custom="'+i+'" placeholder="نام غذا را تایپ کن و از پیشنهادها انتخاب کن" value="'+(isCustom?escapeHTML(o.name||''):'')+'"><button class="btn soft" data-apply="'+i+'">ثبت غذای جایگزین</button></div>'+
   (cautions.length?'<div class="health-caution"><b>نکته مرتبط با شرایط خانواده</b><ul>'+cautions.map(x=>'<li>'+escapeHTML(x)+'</li>').join('')+'</ul></div>':'')+
   (!isSkip?'<div class="meal-feedback"><span>نظرت درباره این غذا؟</span><button type="button" class="feedback-btn '+(feedback==='like'?'selected like':'')+'" data-feedback="like" data-name="'+escapeHTML(r.name)+'" aria-label="پسندیدم" aria-pressed="'+(feedback==='like')+'">👍 پسندیدم</button><button type="button" class="feedback-btn '+(feedback==='dislike'?'selected dislike':'')+'" data-feedback="dislike" data-name="'+escapeHTML(r.name)+'" aria-label="نپسندیدم" aria-pressed="'+(feedback==='dislike')+'">👎 نپسندیدم</button></div>':'')+
+  (i>0&&!isSkip?'<button type="button" class="btn soft snappfood-order" data-snappfood="'+i+'">🛵 جست‌وجوی این غذا در اسنپ‌فود</button><small class="snappfood-hint">نام غذا کپی می‌شود؛ در اسنپ‌فود آن را در کادر جست‌وجو وارد کن.</small>':'')+
   (!isSkip?'<button class="btn soft" data-recipe="'+i+'">مشاهده دستور پخت</button>':'')+'</article>';
  }).join('');
  let foodList=$('foodSuggestions');if(!foodList){foodList=document.createElement('datalist');foodList.id='foodSuggestions';document.body.appendChild(foodList)}
@@ -844,6 +845,15 @@ function render(){
    if((householdProfile()?.allergies||[]).length||(householdProfile()?.conditions||[]).includes('سلیاک')){alert('به دلیل حساسیت یا سلیاک ثبت‌شده، غذای بدون دستور و مواد اولیه قابل بررسی نیست؛ لطفاً یکی از غذاهای شناخته‌شده را انتخاب کن.');return}
    setMealChoice(idx,'custom',name);alert('این غذا در دستورهای ثبت‌شده پیدا نشد؛ در لیست خرید موادش محاسبه نمی‌شود تا زمانی که دستور آن اضافه شود.');
   }
+ }));
+ document.querySelectorAll('[data-snappfood]').forEach(b=>b.addEventListener('click',()=>{
+  const idx=Number(b.dataset.snappfood),food=items[idx];
+  if(!food||!food.name)return;
+  window.open('https://snappfood.ir/','_blank','noopener');
+  const name=food.name;
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+   navigator.clipboard.writeText(name).then(()=>alert('«'+name+'» کپی شد. در اسنپ‌فود آن را در کادر جست‌وجو جای‌گذاری کن.')).catch(()=>alert('اسنپ‌فود باز شد. نام غذا: '+name+'\nآن را در کادر جست‌وجو وارد کن.'));
+  }else alert('اسنپ‌فود باز شد. نام غذا: '+name+'\nآن را در کادر جست‌وجو وارد کن.');
  }));
  document.querySelectorAll('[data-feedback]').forEach(b=>b.addEventListener('click',()=>setMealFeedback(b.dataset.name,b.dataset.feedback)));
  document.querySelectorAll('[data-recipe]').forEach(b=>b.addEventListener('click',()=>{const idx=Number(b.dataset.recipe);if(items[idx])showRecipe(items[idx],labels[idx])}));
