@@ -244,7 +244,7 @@ function variedMealFor(slot,n,p){
   if(!pool.length){state.items.push(null);continue}
   const recent=state.history.filter(x=>day-x.day<=30);
   let fresh=pool.filter(food=>!state.history.some(prev=>
-   day-prev.day<=7&&normalizedFoodName(prev.food.name)===normalizedFoodName(food.name)
+   day-prev.day<=7&&mealsShareFamily(prev.food,food)
   ));
   // اگر دستهٔ برنامه‌ریزی‌شده برای امروز گزینهٔ تازه نداشت، از کل فهرست همان وعده کمک بگیر.
   // این کار مانع نمایش «وعده تعریف نشده» به‌خاطر تمام‌شدن یک دستهٔ کوچک می‌شود.
@@ -258,15 +258,20 @@ function variedMealFor(slot,n,p){
     const key=normalizedFoodName(food.name);if(seen.has(key))return false;seen.add(key);return true;
    });
    fresh=expanded.filter(food=>!state.history.some(prev=>
-    day-prev.day<=7&&normalizedFoodName(prev.food.name)===normalizedFoodName(food.name)
+    day-prev.day<=7&&mealsShareFamily(prev.food,food)
    ));
   }
-  // محدودیت تکرار دقیق هفت‌روزه ترجیحی است؛ اگر تمام گزینه‌ها را حذف کرد،
-  // پس از بررسی همهٔ غذاهای سازگار، تکرار کنترل‌شده بهتر از وعدهٔ خالی است.
-  if(!fresh.length)fresh=pool.filter(food=>isFoodCompatible(food,p||{}));
+  // اگر پس از فیلتر هم‌خانوادگی گزینه‌ای باقی نماند، همه گزینه‌های مجاز را با جریمهٔ سنگینِ تکرار امتیازدهی می‌کنیم؛ وعده خالی نمی‌ماند.
   if(!fresh.length){
-   const emergency=slot==='breakfast'?breakfastMenu:slot==='lunch'?[...dinnerCategoryPools.flat(),...lightDinnerPool,...affordableLunchPool,...premiumLunchPool]:[...lightDinnerPool,...affordableLunchPool,...premiumLunchPool];
-   fresh=personalizedPool(emergency,p||{});
+   let fallback=pool.filter(food=>isFoodCompatible(food,p||{}));
+   if(!fallback.length){
+    const emergency=slot==='breakfast'?breakfastMenu:slot==='lunch'?[...dinnerCategoryPools.flat(),...lightDinnerPool,...affordableLunchPool,...premiumLunchPool]:[...lightDinnerPool,...affordableLunchPool,...premiumLunchPool];
+    fallback=personalizedPool(emergency,p||{});
+   }
+   const repeatPenalty=food=>state.history.filter(prev=>day-prev.day<=7&&mealsShareFamily(prev.food,food)).length*1000000+
+    state.history.filter(prev=>day-prev.day<=7&&normalizedFoodName(prev.food.name)===normalizedFoodName(food.name)).length*10000000;
+   fallback.sort((a,b)=>repeatPenalty(a)-repeatPenalty(b));
+   fresh=fallback;
   }
   if(!fresh.length){state.items.push(null);continue}
   const tieScore=food=>{
@@ -289,19 +294,25 @@ function variedMealFor(slot,n,p){
  return state.items[n]||null;
 }
 function mealSimilarityKeys(food){
- const text=(String(food&&food.name||'')+' '+foodRecipeText(food)).normalize('NFC').replace(/[ي]/g,'ی').replace(/[ك]/g,'ک');
+ const text=(String(food&&food.name||'')+' '+foodRecipeText(food)).normalize('NFC').replace(/[ي]/g,'ی').replace(/[ك]/g,'ک').replace(/[\u200c\sـ]+/g,'');
  const keys=[];
- if(/حلیم|آش.?حلیم/.test(text))keys.push('حلیم');
- if(/بادمجان|میرزاقاسمی|یتیمچه|کشک.?بادمجان|قیمه.?بادمجان/.test(text))keys.push('بادمجان');
- if(/عدس|عدسی|دال.?عدس/.test(text))keys.push('عدس');
+ if(/حلیم|آشحلیم/.test(text))keys.push('حلیم');
+ if(/بادمجان|میرزاقاسمی|یتیمچه|کشکبادمجان|قیمهبادمجان/.test(text))keys.push('بادمجان');
+ if(/لوبیا/.test(text))keys.push('لوبیا');
+ if(/برگر|همبرگر|چیزبرگر/.test(text))keys.push('برگر');
+ if(/سوسیس|هاتداگ|بندری/.test(text))keys.push('سوسیس');
+ if(/عدس|عدسی|دالعدس/.test(text))keys.push('عدس');
  if(/پاستا|ماکارونی|لازانیا/.test(text))keys.push('پاستا');
  if(/پیتزا/.test(text))keys.push('پیتزا');
+ if(/قارچ/.test(text))keys.push('قارچ');
+ if(/مرغ|جوجه/.test(text))keys.push('مرغ');
+ if(/گوشتچرخکرده|چرخکردهگوشت/.test(text))keys.push('گوشتچرخکرده');
  return keys;
 }
 function mealCoreIngredients(food){
  if(!food)return [];
  const recipe=detailedRecipes[food.name]||breakfastDetailedRecipes[food.name]||food;
- const stop=/^(آب|آبجوش|نمک|فلفلسیاه|فلفل|زردچوبه|دارچین|زیره|پاپریکا|پودرکاری|ادویهکاری|روغن|روغنمایع|روغنسرخکردنی|زعفران|آبلیمو|لیموترش|ادویه|ادویهها|نان|نانبربری|نانسنگک|نانتست|سبزیخوردن|کنجد)$/;
+ const stop=/^(آب|آبجوش|نمک|فلفلسیاه|فلفل|زردچوبه|دارچین|زیره|پاپریکا|پودرکاری|ادویهکاری|روغن|روغنمایع|روغنسرخکردنی|زعفران|آبلیمو|لیموترش|ادویه|ادویهها|نان|نانبربری|نانسنگک|نانتست|سبزیخوردن|کنجد|پیاز|گوجهفرنگی|گوجه|ربگوجهفرنگی|سیر)$/;
  const lines=Array.isArray(recipe.ingredients)?recipe.ingredients:[];
  return [...new Set(lines.map(line=>{
   let label=String(line).split(/[：:]/)[0].trim().normalize('NFC').replace(/[ي]/g,'ی').replace(/[ك]/g,'ک').replace(/\([^)]*\)/g,'');
@@ -331,18 +342,19 @@ function distinctMealFor(slot,n,p,used){
   seen.add(key);
   return isFoodCompatible(food,p||{});
  });
- const valid=pool.filter(food=>!used.some(other=>mealsShareFamily(food,other)));
- if(!valid.length)return null;
  const seed=ensureFamilyMenuSeed(p),feedback=mealFeedback();
- valid.sort((a,b)=>{
+ const conflictCount=food=>used.filter(other=>mealsShareFamily(food,other)).length;
+ const exactCount=food=>used.filter(other=>normalizedFoodName(food.name)===normalizedFoodName(other.name)).length;
+ pool.sort((a,b)=>{
   const score=food=>{
    let h=0x811c9dc5;
    for(const ch of seed+'|same-day|'+slot+'|'+n+'|'+normalizedFoodName(food.name))h=Math.imul(h^ch.charCodeAt(0),0x01000193)>>>0;
-   return h+(feedback[normalizedFoodName(food.name)]==='like'?-1000000000:feedback[normalizedFoodName(food.name)]==='dislike'?1000000000:0);
+   return conflictCount(food)*100000000+exactCount(food)*1000000000+h+
+    (feedback[normalizedFoodName(food.name)]==='like'?-1000000000:feedback[normalizedFoodName(food.name)]==='dislike'?1000000000:0);
   };
   return score(a)-score(b);
  });
- return valid[0];
+ return pool[0]||null;
 }
 function menuFor(m,d,skipCrossDay=false){
  const n=yearDayIndex(m,d),p=householdProfile()||{};
@@ -382,13 +394,13 @@ function effectiveMenu(m,d){
  const planKey=String(jalaliYear)+'-'+dayKey(m,d);
  let plans={};
  try{plans=JSON.parse(localStorage.getItem('sofrehchin_saved_plans_v1')||'{}')||{}}catch(e){plans={}}
- // نسخه یازدهم: بازسازی منوهای پایه برای جلوگیری از تکرار مواد اصلی بین تمام وعده‌های هفت روز متوالی؛
+ // نسخه دوازدهم: بازسازی منوهای پایه با تشخیص گسترده‌تر خانواده و مواد اصلی غذا؛
  // انتخاب‌های دستی و پروفایل خانواده حفظ می‌شوند.
- if(!localStorage.getItem('sofrehchin_cross_day_ingredients_v11')){
+ if(!localStorage.getItem('sofrehchin_family_dedup_v12')){
   plans={};
   try{
    localStorage.setItem('sofrehchin_saved_plans_v1','{}');
-   localStorage.setItem('sofrehchin_cross_day_ingredients_v11','1');
+   localStorage.setItem('sofrehchin_family_dedup_v12','1');
   }catch(e){}
  }
  // نسخه دهم: بازسازی برنامه‌های خودکار برای اعمال خانواده‌بندی بین وعده‌های یک روز؛
