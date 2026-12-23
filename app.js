@@ -644,7 +644,90 @@ function showRecipe(r,label){
  $('modal').classList.add('open');
  loadRecipePhoto(r.name);
 }
-function renderReminder(){let tasks=[...new Set(menuAt(1).filter(Boolean).map(x=>x.prep).filter(Boolean))];$('reminderText').innerHTML=tasks.length?'<ul>'+tasks.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'برای غذاهای فردا پیش‌نیاز زمان‌بر خاصی نیست؛ مواد اولیه را بررسی کنید.'}
+function reminderDateKey(){
+ const m=Number(month.value),d=Number(day.value)+1;let mm=m,dd=d;
+ while(dd>monthDays(mm)){dd-=monthDays(mm);mm=mm%12+1}
+ return String(jalaliYear)+'-'+String(mm).padStart(2,'0')+'-'+String(dd).padStart(2,'0');
+}
+function reminderDateLabel(){
+ const m=Number(month.value),d=Number(day.value)+1;let mm=m,dd=d;
+ while(dd>monthDays(mm)){dd-=monthDays(mm);mm=mm%12+1}
+ return faDigits(dd)+' '+months[mm-1];
+}
+function reminderRecipe(food,index){
+ return index===0?(breakfastDetailedRecipes[food.name]||detailedRecipes[food.name]||food):(detailedRecipes[food.name]||breakfastDetailedRecipes[food.name]||food);
+}
+function buildPrepTasks(food,index){
+ const recipe=reminderRecipe(food,index),name=food.name||'',tasks=[];
+ const lines=Array.isArray(recipe.ingredients)?recipe.ingredients:[];
+ const dryBeans=lines.find(x=>/لوبیا\s*(?:چیتی|قرمز|سفید)?\s*(?:خشک)?\s*[:：]/.test(String(x)));
+ const chickpeas=lines.find(x=>/نخود\s*(?:خشک)?\s*[:：]/.test(String(x)));
+ const lentils=lines.find(x=>/عدس\s*(?:خشک)?\s*[:：]/.test(String(x)));
+ const wheat=lines.find(x=>/گندم\s*(?:پوست‌کنده|خشک)?\s*[:：]/.test(String(x)));
+ const soakLine=dryBeans||chickpeas||wheat;
+ if(soakLine){
+  const qty=scaledIngredientText(soakLine,shoppingScaleFactor()*4);
+  const item=dryBeans?'لوبیا':chickpeas?'نخود':'گندم';
+  const hours=dryBeans?'۱۲ ساعت':chickpeas?'۸ تا ۱۲ ساعت':'۸ تا ۱۲ ساعت';
+  tasks.push({title:'پاک‌کردن و خیساندن '+item,detail:qty+' را روی سینی یا بشقاب پخش کنید و دانه‌های شکسته، کپک‌زده، تغییررنگ‌داده و سنگ‌ریزه‌ها را جدا کنید. سپس در آبکش بریزید و زیر آب سرد چند بار بشویید تا آب خروجی نسبتاً زلال شود. در ظرفی بزرگ بریزید و دست‌کم سه برابر حجم حبوبات آب سرد اضافه کنید؛ ظرف باید فضای کافی برای دو تا سه برابر شدن حجم داشته باشد. در ظرف را بپوشانید و به مدت '+hours+' در یخچال بگذارید. اگر زمان خیساندن طولانی شد، آب را یک بار عوض کنید. صبح روز پخت آب خیساندن را دور بریزید، دوباره آبکشی کنید و طبق دستور غذا بپزید.'});
+ }else if(lentils){
+  const qty=scaledIngredientText(lentils,shoppingScaleFactor()*4);
+  tasks.push({title:'پاک‌کردن و آماده‌کردن عدس',detail:qty+' را روی سینی پاک کنید و سنگ‌ریزه یا دانه‌های خراب را جدا کنید. عدس را در آبکش با آب سرد بشویید. برای عدسی، در صورت داشتن فرصت ۱ تا ۲ ساعت در آب سرد بخیسانید؛ خیساندن شبانه ضروری نیست. اگر از شب قبل آماده می‌کنید، ظرف را در یخچال بگذارید و پیش از پخت آب آن را خالی و عدس را آبکشی کنید.'});
+ }
+ const custom=Array.isArray(recipe.prep)?recipe.prep:(typeof recipe.prep==='string'?[recipe.prep]:[]);
+ custom.filter(x=>x&&!/حبوبات یا مواد زمان‌بر را از قبل آماده کنید|مواد زمان‌بر را از قبل آماده کنید/.test(x)).forEach(x=>tasks.push({title:'آماده‌سازی اختصاصی غذا',detail:x}));
+ if(!tasks.length&&/حلیم|آش رشته/.test(name)){
+  tasks.push({title:'آماده‌کردن مواد زمان‌بر',detail:'گندم یا حبوبات خشکِ ذکرشده در دستور را پاک کنید، با آب سرد بشویید و مطابق مقدار دقیق دستور در ظرف جادار با آب کافی بخیسانید. ظرف را در یخچال نگه دارید و صبح آب خیساندن را دور بریزید.'});
+ }
+ return tasks;
+}
+function reminderChecklist(){try{return JSON.parse(localStorage.getItem('sofrehchin_prep_checks_v1')||'{}')||{}}catch(e){return {}}}
+function saveReminderCheck(key,taskIndex,checked){
+ const all=reminderChecklist();if(!all[key])all[key]={};all[key][taskIndex]=!!checked;
+ localStorage.setItem('sofrehchin_prep_checks_v1',JSON.stringify(all));
+}
+async function sendPrepNotification(key,title,body){
+ if(!('Notification' in window)||Notification.permission!=='granted')return false;
+ const sent=readSavedJSON('sofrehchin_prep_notified_v1','sofrehchin_prep_notified_backup_v1',{});
+ if(sent[key])return false;
+ try{
+  if('serviceWorker' in navigator){
+   const reg=await navigator.serviceWorker.ready;
+   await reg.showNotification(title,{body,tag:'sofrehchin-prep-'+key,renotify:false,icon:'./icon-192.png',badge:'./icon-192.png',data:{url:'./'}});
+  }else new Notification(title,{body,tag:'sofrehchin-prep-'+key});
+  sent[key]=true;writeSavedJSON('sofrehchin_prep_notified_v1','sofrehchin_prep_notified_backup_v1',sent);return true;
+ }catch(error){console.warn('Prep notification failed',error);return false}
+}
+async function enablePrepNotifications(){
+ if(!('Notification' in window)){alert('این مرورگر اعلان‌های وب را پشتیبانی نمی‌کند. یادآوری‌ها همچنان داخل برنامه ذخیره می‌شوند.');return}
+ try{
+  const permission=await Notification.requestPermission();
+  if(permission==='granted'){renderReminder();alert('اعلان‌های سفره‌چین فعال شد. برای ارسال یادآوری، برنامه باید دست‌کم یک بار در روز باز شود.')}
+  else alert('اجازه اعلان داده نشد؛ یادآوری‌ها را همچنان در بخش اعلان‌های داخل برنامه می‌بینی.');
+ }catch(e){alert('فعال‌سازی اعلان در این مرورگر ممکن نشد.')}
+}
+function renderReminder(){
+ const foods=menuAt(1),labels=['صبحانه','ناهار','شام'],key=reminderDateKey(),dateLabel=reminderDateLabel(),entries=[];
+ foods.forEach((food,index)=>{
+  if(!food)return;
+  buildPrepTasks(food,index).forEach(task=>entries.push({meal:labels[index],food:food.name,...task}));
+ });
+ const box=$('reminderText');
+ const permission=('Notification' in window)?Notification.permission:'unsupported';
+ const permissionText=permission==='granted'?'اعلان‌های گوشی فعال‌اند':permission==='denied'?'اجازه اعلان در تنظیمات مرورگر مسدود شده':'برای دریافت اعلان گوشی، اجازه اعلان را فعال کنید';
+ const button='<button type="button" class="btn soft" id="enablePrepNotifications" style="margin:8px 0">فعال‌کردن اعلان‌های گوشی</button>';
+ if(!entries.length){
+  box.innerHTML='<p>برای وعده‌های '+escapeHTML(dateLabel)+' کار زمان‌بر مشخصی ثبت نشده است. مواد اولیه را بررسی کنید.</p><p class="muted">'+escapeHTML(permissionText)+'</p>'+button;
+ }else{
+  const checks=reminderChecklist()[key]||{};
+  box.innerHTML='<p><b>برنامهٔ آماده‌سازی '+escapeHTML(dateLabel)+'</b></p><p class="muted">این موارد برای وعده‌های فردا هستند. تیک هر کار ذخیره می‌شود و با بستن و بازکردن برنامه از بین نمی‌رود.</p>'+
+   entries.map((task,i)=>'<article class="prep-reminder-item" style="border:1px solid var(--line,#dce8df);border-radius:14px;padding:12px;margin:10px 0;background:var(--surface,#fff)"><div class="muted">'+escapeHTML(task.meal)+' · '+escapeHTML(task.food)+'</div><label style="display:flex;gap:8px;align-items:center;margin:7px 0;font-weight:700"><input type="checkbox" data-prep-check="'+i+'" '+(checks[i]?'checked':'')+'> '+escapeHTML(task.title)+'</label><p style="line-height:2;margin:5px 0">'+escapeHTML(task.detail)+'</p></article>').join('')+
+   '<p class="muted">'+escapeHTML(permissionText)+'</p>'+button;
+  sendPrepNotification(key,'یادآوری آماده‌سازی برای '+dateLabel,entries.map(x=>x.meal+': '+x.food+' — '+x.title).join('؛ ').slice(0,240));
+ }
+ const enable=$('enablePrepNotifications');if(enable)enable.addEventListener('click',enablePrepNotifications);
+ box.querySelectorAll('[data-prep-check]').forEach(input=>input.addEventListener('change',()=>saveReminderCheck(key,Number(input.dataset.prepCheck),input.checked)));
+}
 function faNumber(value){
  const map={'۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9','٫':'.','٬':''};
  return String(value).replace(/[۰-۹٫٬]/g,c=>map[c]??c);
