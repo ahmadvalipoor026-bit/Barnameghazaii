@@ -441,11 +441,27 @@ function effectiveMenu(m,d){
  const planKey=String(jalaliYear)+'-'+dayKey(m,d);
  let plans={};
  try{plans=JSON.parse(localStorage.getItem('sofrehchin_saved_plans_v1')||'{}')||{}}catch(e){plans={}}
- // نسخه سیزدهم: چرخه مستقل صبحانه و چرخه مشترک ناهار/شام؛ فقط برنامه‌های خودکار بازسازی می‌شوند.
+ // نسخه سیزدهم: چرخه مستقل صبحانه و چرخه مشترک ناهار/شام؛ تاریخچه گذشته حفظ و برنامه‌های امروز به بعد بازسازی می‌شوند.
  if(!localStorage.getItem('sofrehchin_shared_cycles_v13')){
-  plans={};
+  const preserved={};
+  let todayIndex=-1;
   try{
-   localStorage.setItem('sofrehchin_saved_plans_v1','{}');
+   const parts=new Intl.DateTimeFormat('en-u-ca-persian',{year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date());
+   const ty=Number(parts.find(x=>x.type==='year')?.value),tm=Number(parts.find(x=>x.type==='month')?.value),td=Number(parts.find(x=>x.type==='day')?.value);
+   if(ty===jalaliYear&&tm>=1&&tm<=12&&td>=1&&td<=monthDays(tm))todayIndex=yearDayIndex(tm,td);
+  }catch(e){}
+  if(todayIndex>=0){
+   Object.keys(plans).forEach(key=>{
+    const match=key.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+    if(!match||Number(match[1])!==jalaliYear)return;
+    const pm=Number(match[2]),pd=Number(match[3]);
+    if(pm<1||pm>12||pd<1||pd>monthDays(pm))return;
+    if(yearDayIndex(pm,pd)<todayIndex)preserved[key]=plans[key];
+   });
+  }
+  plans=preserved;
+  try{
+   localStorage.setItem('sofrehchin_saved_plans_v1',JSON.stringify(plans));
    localStorage.setItem('sofrehchin_shared_cycles_v13','1');
   }catch(e){}
  }
