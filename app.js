@@ -452,7 +452,7 @@ function effectiveMenu(m,d){
   }catch(e){}
   if(todayIndex>=0){
    Object.keys(plans).forEach(key=>{
-    const match=key.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+    const match=key.match(/^(\d{4})-(\d{2})-(\d{2})$/);
     if(!match||Number(match[1])!==jalaliYear)return;
     const pm=Number(match[2]),pd=Number(match[3]);
     if(pm<1||pm>12||pd<1||pd>monthDays(pm))return;
