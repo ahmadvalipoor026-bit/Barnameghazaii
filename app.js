@@ -261,6 +261,13 @@ function variedMealFor(slot,n,p){
     day-prev.day<=7&&normalizedFoodName(prev.food.name)===normalizedFoodName(food.name)
    ));
   }
+  // محدودیت تکرار دقیق هفت‌روزه ترجیحی است؛ اگر تمام گزینه‌ها را حذف کرد،
+  // پس از بررسی همهٔ غذاهای سازگار، تکرار کنترل‌شده بهتر از وعدهٔ خالی است.
+  if(!fresh.length)fresh=pool.filter(food=>isFoodCompatible(food,p||{}));
+  if(!fresh.length){
+   const emergency=slot==='breakfast'?breakfastMenu:slot==='lunch'?[...dinnerCategoryPools.flat(),...lightDinnerPool,...affordableLunchPool,...premiumLunchPool]:[...lightDinnerPool,...affordableLunchPool,...premiumLunchPool];
+   fresh=personalizedPool(emergency,p||{});
+  }
   if(!fresh.length){state.items.push(null);continue}
   const tieScore=food=>{
    let h=0x811c9dc5;
@@ -281,12 +288,56 @@ function variedMealFor(slot,n,p){
  }
  return state.items[n]||null;
 }
+function mealSimilarityKeys(food){
+ const text=(String(food&&food.name||'')+' '+foodRecipeText(food)).normalize('NFC').replace(/[ي]/g,'ی').replace(/[ك]/g,'ک');
+ const keys=[];
+ if(/حلیم|آش.?حلیم/.test(text))keys.push('حلیم');
+ if(/بادمجان|میرزاقاسمی|یتیمچه|کشک.?بادمجان|قیمه.?بادمجان/.test(text))keys.push('بادمجان');
+ if(/عدس|عدسی|دال.?عدس/.test(text))keys.push('عدس');
+ if(/پاستا|ماکارونی|لازانیا/.test(text))keys.push('پاستا');
+ if(/پیتزا/.test(text))keys.push('پیتزا');
+ return keys;
+}
+function mealsShareFamily(a,b){
+ if(!a||!b)return false;
+ const ak=mealSimilarityKeys(a),bk=mealSimilarityKeys(b);
+ return ak.some(k=>bk.includes(k));
+}
+function distinctMealFor(slot,n,p,used){
+ let pool=mealPoolFor(slot,n,p);
+ const expanded=slot==='breakfast'?breakfastMenu:slot==='lunch'?[...dinnerCategoryPools.flat(),...lightDinnerPool,...affordableLunchPool,...premiumLunchPool]:[...lightDinnerPool,...affordableLunchPool,...premiumLunchPool];
+ const seen=new Set();
+ pool=[...pool,...personalizedPool(expanded,p||{})].filter(food=>{
+  if(!food)return false;
+  const key=normalizedFoodName(food.name);
+  if(seen.has(key))return false;
+  seen.add(key);
+  return isFoodCompatible(food,p||{});
+ });
+ const valid=pool.filter(food=>!used.some(other=>mealsShareFamily(food,other)));
+ if(!valid.length)return null;
+ const seed=ensureFamilyMenuSeed(p),feedback=mealFeedback();
+ valid.sort((a,b)=>{
+  const score=food=>{
+   let h=0x811c9dc5;
+   for(const ch of seed+'|same-day|'+slot+'|'+n+'|'+normalizedFoodName(food.name))h=Math.imul(h^ch.charCodeAt(0),0x01000193)>>>0;
+   return h+(feedback[normalizedFoodName(food.name)]==='like'?-1000000000:feedback[normalizedFoodName(food.name)]==='dislike'?1000000000:0);
+  };
+  return score(a)-score(b);
+ });
+ return valid[0];
+}
 function menuFor(m,d){
  const n=yearDayIndex(m,d),p=householdProfile()||{};
- const bf=breakfastFor(n,p)||{name:'صبحانه متناسب پیدا نشد',ingredients:[],steps:[],tip:'تنظیمات حساسیت یا رژیم را بررسی کن.',customNoRecipe:true};
- const lunch=variedMealFor('lunch',n,p)||{name:'ناهار متناسب پیدا نشد',ingredients:[],steps:[],tip:'تنظیمات حساسیت یا رژیم را بررسی کن.',customNoRecipe:true};
- const dinner=variedMealFor('dinner',n,p)||{name:'شام متناسب پیدا نشد',ingredients:[],steps:[],tip:'برای این تنظیمات شام شناخته‌شده‌ای در فهرست نیست؛ تنظیمات را بازبینی کن.',customNoRecipe:true};
- return [bf,lunch,dinner];
+ let bf=breakfastFor(n,p),lunch=variedMealFor('lunch',n,p),dinner=variedMealFor('dinner',n,p);
+ // فیلتر هم‌خانوادگی بین سه وعدهٔ همان روز؛ اولویت حفظ صبحانه و ناهار است.
+ if(bf&&lunch&&mealsShareFamily(bf,lunch))lunch=distinctMealFor('lunch',n,p,[bf])||lunch;
+ if(dinner&&[bf,lunch].filter(Boolean).some(food=>mealsShareFamily(food,dinner)))dinner=distinctMealFor('dinner',n,p,[bf,lunch].filter(Boolean))||dinner;
+ return [
+  bf||{name:'صبحانه متناسب پیدا نشد',ingredients:[],steps:[],tip:'تنظیمات حساسیت یا رژیم را بررسی کن.',customNoRecipe:true},
+  lunch||{name:'ناهار متناسب پیدا نشد',ingredients:[],steps:[],tip:'تنظیمات حساسیت یا رژیم را بررسی کن.',customNoRecipe:true},
+  dinner||{name:'شام متناسب پیدا نشد',ingredients:[],steps:[],tip:'برای این تنظیمات شام شناخته‌شده‌ای در فهرست نیست؛ تنظیمات را بازبینی کن.',customNoRecipe:true}
+ ];
 }
 function overrides(){try{return JSON.parse(localStorage.getItem('sofrehchin_overrides')||'{}')}catch(e){return {}}}
 function dayKey(m,d){return String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0')}
