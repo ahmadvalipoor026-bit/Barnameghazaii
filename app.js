@@ -243,6 +243,11 @@ function cyclePool(slot,p){
  if(p&&p.budget==='اقتصادی')pool=pool.filter(x=>!premiumMealNames.has(x.name));
  return pool;
 }
+function cycleBreakfastMainConflict(a,b){
+ if(!a||!b)return false;
+ const ak=mealSimilarityKeys(a),bk=mealSimilarityKeys(b);
+ return mealsShareFamily(a,b)||ak.some(key=>bk.includes(key));
+}
 function cycleSameFamily(a,b,slot='main'){
  return !!(a&&b&&(mealsShareFamily(a,b)||mealRepeatKey(a,slot)===mealRepeatKey(b,slot)));
 }
@@ -319,8 +324,8 @@ function buildBreakfastCycle(pool,seed,cycleNo,p,previousLast){
   for(let i=0;i<remaining.length;i++){
    const food=remaining[i];
    let score=cycleCandidateScore(food,remaining,history,seed,'breakfast-cycle-'+cycleNo,order.length,null,order.length===0?previousLast:null,'breakfast');
-   if(main.some(x=>x&&cycleSameFamily(food,x,'breakfast')))score+=1500000000;
-   if(main.some(x=>x&&mealsShareFamily(food,x)))score+=500000000;
+   if(main.some(x=>x&&cycleBreakfastMainConflict(food,x)))score+=1500000000;
+   if(main.some(x=>x&&cycleBreakfastMainConflict(food,x)))score+=500000000;
    score+=cycleHash(seed+'|breakfast-day|'+day+'|'+normalizedFoodName(food.name))%100000;
    if(score<bestScore){bestScore=score;best=i}
   }
