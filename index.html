@@ -189,7 +189,7 @@ async function loadApp(){
  if(appLoadPromise)return appLoadPromise;
  window.sofrehchinFamilySeed="family-account-"+session.user.id;
  appLoadPromise=new Promise((resolve,reject)=>{
-  const script=document.createElement("script");script.src="./app.js?v=54";
+  const script=document.createElement("script");script.src="./app.js?v=55";
   script.onload=()=>{window.sofrehchinAppLoaded=true;resolve()};
   script.onerror=()=>{appLoadPromise=null;script.remove();reject(new Error("بارگذاری برنامه کامل نشد؛ اتصال اینترنت را بررسی کن."))};
   document.body.appendChild(script);
