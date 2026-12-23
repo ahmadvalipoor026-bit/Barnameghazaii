@@ -541,6 +541,31 @@ function effectiveMenu(m,d){
    localStorage.setItem('sofrehchin_breakfast_full_cycle_v14','1');
   }catch(e){}
  }
+ // نسخه پانزدهم: اعمال الگوریتم تنوع دسته‌ای، سقف غذای اصیل هفتگی و آستانه ۷۰٪ مواد اولیه.
+ // برنامه‌های گذشته حفظ می‌شوند؛ منوهای امروز و آینده دوباره ساخته می‌شوند. جایگزینی‌های دستی در overrides باقی می‌مانند.
+ if(!localStorage.getItem('sofrehchin_meal_diversity_v15')){
+  const preserved={};
+  let todayIndex=-1;
+  try{
+   const parts=new Intl.DateTimeFormat('en-u-ca-persian',{year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date());
+   const ty=Number(parts.find(x=>x.type==='year')?.value),tm=Number(parts.find(x=>x.type==='month')?.value),td=Number(parts.find(x=>x.type==='day')?.value);
+   if(ty===jalaliYear&&tm>=1&&tm<=12&&td>=1&&td<=monthDays(tm))todayIndex=yearDayIndex(tm,td);
+  }catch(e){}
+  if(todayIndex>=0){
+   Object.keys(plans).forEach(key=>{
+    const match=key.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+    if(!match||Number(match[1])!==jalaliYear)return;
+    const pm=Number(match[2]),pd=Number(match[3]);
+    if(pm<1||pm>12||pd<1||pd>monthDays(pm))return;
+    if(yearDayIndex(pm,pd)<todayIndex)preserved[key]=plans[key];
+   });
+  }
+  plans=preserved;
+  try{
+   localStorage.setItem('sofrehchin_saved_plans_v1',JSON.stringify(plans));
+   localStorage.setItem('sofrehchin_meal_diversity_v15','1');
+  }catch(e){}
+ }
  // نسخه دوازدهم: بازسازی منوهای پایه با تشخیص گسترده‌تر خانواده و مواد اصلی غذا؛
  // انتخاب‌های دستی و پروفایل خانواده حفظ می‌شوند.
  if(!localStorage.getItem('sofrehchin_family_dedup_v12')){
