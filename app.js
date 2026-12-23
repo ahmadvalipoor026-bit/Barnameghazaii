@@ -255,7 +255,7 @@ function cycleDinnerPreference(food){
  return 1;
 }
 function cycleCandidateScore(food,remaining,history,seed,label,position,pairedFood,avoidFood,slot='main'){
- let score=cycleHash(seed+'|'+label+'|'+normalizedFoodName(food.name));
+ let score=cycleHash(seed+'|'+label+'|'+normalizedFoodName(food.name))%1000000;
  if(history.length&&cycleSameFamily(food,history[history.length-1],slot))score+=1000000000;
  if(history.length>1&&cycleSameFamily(food,history[history.length-2],slot))score+=10000000;
  if(avoidFood&&cycleSameFamily(food,avoidFood,slot))score+=1000000000;
@@ -363,7 +363,7 @@ function mealSimilarityKeys(food){
 function mealCoreIngredients(food){
  if(!food)return [];
  const recipe=detailedRecipes[food.name]||breakfastDetailedRecipes[food.name]||food;
- const stop=/^(آب|آبجوش|نمک|فلفلسیاه|فلفل|زردچوبه|دارچین|زیره|پاپریکا|پودرکاری|ادویهکاری|روغن|روغنمایع|روغنسرخکردنی|زعفران|آبلیمو|لیموترش|ادویه|ادویهها|نان|نانبربری|نانسنگک|نانتست|سبزیخوردن|کنجد|پیاز|گوجهفرنگی|گوجه|ربگوجهفرنگی|سیر|گوشتیاحبوباتمتناسببا غذا|سبزیجاتیامواداصلیغذا|ربیاچاشنیدلخواه|نمکفلفلزردچوبهوروغن)$/;
+ const stop=/^(آب|آبجوش|نمک|فلفلسیاه|فلفل|زردچوبه|دارچین|زیره|پاپریکا|پودرکاری|ادویهکاری|روغن|روغنمایع|روغنسرخکردنی|زعفران|آبلیمو|لیموترش|ادویه|ادویهها|نان|نانبربری|نانسنگک|نانتست|سبزیخوردن|کنجد|پیاز|گوجهفرنگی|گوجه|ربگوجهفرنگی|سیر|گوشتیاحبوباتمتناسبباغذا|سبزیجاتیامواداصلیغذا|ربیاچاشنیدلخواه|نمکفلفلزردچوبهوروغن)$/;
  const lines=Array.isArray(recipe.ingredients)?recipe.ingredients:[];
  return [...new Set(lines.map(line=>{
   let label=String(line).split(/[：:]/)[0].trim().normalize('NFC').replace(/[ي]/g,'ی').replace(/[ك]/g,'ک').replace(/\([^)]*\)/g,'');
