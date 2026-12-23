@@ -1,4 +1,4 @@
-const CACHE_NAME='sofrehchin-pwa-v51';
+const CACHE_NAME='sofrehchin-pwa-v52';
 const APP_SHELL=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',event=>{
  event.waitUntil((async()=>{
@@ -40,3 +40,5 @@ self.addEventListener('fetch',event=>{
   return response;
  })());
 });
+
+self.addEventListener('notificationclick',event=>{event.notification.close();event.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(list=>{for(const client of list){if('focus' in client)return client.focus()}if(clients.openWindow)return clients.openWindow('./')}))});
