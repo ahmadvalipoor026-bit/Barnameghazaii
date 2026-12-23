@@ -345,7 +345,11 @@ function variedMealFor(slot,n,p){
  return slot==='lunch'?pair[0]:pair[1];
 }
 function mealSimilarityKeys(food){
- const text=(String(food&&food.name||'')+' '+foodRecipeText(food)).normalize('NFC').replace(/[ي]/g,'ی').replace(/[ك]/g,'ک').replace(/[\u200c\sـ]+/g,'');
+ const name=String(food&&food.name||'');
+ const recipe=detailedRecipes[name]||breakfastDetailedRecipes[name]||food;
+ const lines=Array.isArray(recipe&&recipe.ingredients)?recipe.ingredients:[];
+ const generic=lines.some(line=>/مناسب(?:ه)? غذا|ماده اصلی|مواد اصلی|متناسب با غذا|چاشنی دلخواه|گوشت، تن ماهی یا ماده اصلی|مرغ، تن ماهی/.test(String(line)));
+ const text=(name+(generic?'':' '+lines.join(' '))).normalize('NFC').replace(/[ي]/g,'ی').replace(/[ك]/g,'ک').replace(/[\u200c\sـ]+/g,'');
  const keys=[];
  if(/حلیم|آشحلیم/.test(text))keys.push('حلیم');
  if(/بادمجان|میرزاقاسمی|یتیمچه|کشکبادمجان|قیمهبادمجان/.test(text))keys.push('بادمجان');
@@ -358,14 +362,16 @@ function mealSimilarityKeys(food){
  if(/قارچ/.test(text))keys.push('قارچ');
  if(/مرغ|جوجه/.test(text))keys.push('مرغ');
  if(/گوشتچرخکرده|چرخکردهگوشت/.test(text))keys.push('گوشتچرخکرده');
+ if(/ماهی|میگو|تنماهی|فیشاندچیپس/.test(text))keys.push('دریایی');
  return keys;
 }
 function mealCoreIngredients(food){
  if(!food)return [];
  const recipe=detailedRecipes[food.name]||breakfastDetailedRecipes[food.name]||food;
- const stop=/^(آب|آبجوش|نمک|فلفلسیاه|فلفل|زردچوبه|دارچین|زیره|پاپریکا|پودرکاری|ادویهکاری|روغن|روغنمایع|روغنسرخکردنی|زعفران|آبلیمو|لیموترش|ادویه|ادویهها|نان|نانبربری|نانسنگک|نانتست|سبزیخوردن|کنجد|پیاز|گوجهفرنگی|گوجه|ربگوجهفرنگی|سیر|گوشتیاحبوباتمتناسبباغذا|سبزیجاتیامواداصلیغذا|ربیاچاشنیدلخواه|نمکفلفلزردچوبهوروغن)$/;
  const lines=Array.isArray(recipe.ingredients)?recipe.ingredients:[];
- return [...new Set(lines.map(line=>{
+ const genericLine=line=>/مناسب(?:ه)? غذا|ماده اصلی|مواد اصلی|متناسب با غذا|چاشنی دلخواه|مرغ، تن ماهی|گوشت یا حبوبات/.test(String(line));
+ const stop=/^(آب|آبجوش|نمک|فلفلسیاه|فلفل|زردچوبه|دارچین|زیره|پاپریکا|پودرکاری|ادویهکاری|روغن|روغنمایع|روغنسرخکردنی|زعفران|آبلیمو|لیموترش|ادویه|ادویهها|نان|نانبربری|نانسنگک|نانتست|سبزیخوردن|کنجد|پیاز|گوجهفرنگی|گوجه|ربگوجهفرنگی|سیر)$/;
+ return [...new Set(lines.filter(line=>!genericLine(line)).map(line=>{
   let label=String(line).split(/[：:]/)[0].trim().normalize('NFC').replace(/[ي]/g,'ی').replace(/[ك]/g,'ک').replace(/\([^)]*\)/g,'');
   label=label.replace(/\s*(خشک|تازه|ریز|درشت|متوسط|کوچک|بزرگ|اختیاری|خردشده|نگینی|پوست‌کنده)\s*$/,'').replace(/[\u200c\sـ]+/g,'');
   return label;
