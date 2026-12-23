@@ -230,8 +230,9 @@ function cycleHash(value){
 }
 function cyclePool(slot,p){
  if(slot==='breakfast'){
-  let pool=personalizedPool(breakfastMenu,p||{});
-  if(pool.length<3&&p&&p.cookingTime)pool=personalizedPool(breakfastMenu,{...p,cookingTime:''});
+  // محدودیت زمان پخت فقط ترجیح نرم است؛ نباید چرخه صبحانه را به چند غذای سریع محدود کند.
+  // محدودیت‌های واقعی مثل آلرژی، رژیم و مواد نامطلوب همچنان اعمال می‌شوند.
+  let pool=personalizedPool(breakfastMenu,{...(p||{}),cookingTime:''});
   const unique=new Map();
   pool.forEach(food=>{
    const key=normalizedFoodName(food.name);
@@ -462,6 +463,31 @@ function effectiveMenu(m,d){
   try{
    localStorage.setItem('sofrehchin_saved_plans_v1',JSON.stringify(plans));
    localStorage.setItem('sofrehchin_shared_cycles_v13','1');
+  }catch(e){}
+ }
+ // نسخه چهاردهم: زمان پخت نباید چرخه صبحانه را به چند گزینه محدود کند.
+ // برنامه‌های گذشته حفظ می‌شوند؛ منوهای امروز و روزهای آینده برای استفاده از چرخه کامل بازسازی می‌شوند.
+ if(!localStorage.getItem('sofrehchin_breakfast_full_cycle_v14')){
+  const preserved={};
+  let todayIndex=-1;
+  try{
+   const parts=new Intl.DateTimeFormat('en-u-ca-persian',{year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date());
+   const ty=Number(parts.find(x=>x.type==='year')?.value),tm=Number(parts.find(x=>x.type==='month')?.value),td=Number(parts.find(x=>x.type==='day')?.value);
+   if(ty===jalaliYear&&tm>=1&&tm<=12&&td>=1&&td<=monthDays(tm))todayIndex=yearDayIndex(tm,td);
+  }catch(e){}
+  if(todayIndex>=0){
+   Object.keys(plans).forEach(key=>{
+    const match=key.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+    if(!match||Number(match[1])!==jalaliYear)return;
+    const pm=Number(match[2]),pd=Number(match[3]);
+    if(pm<1||pm>12||pd<1||pd>monthDays(pm))return;
+    if(yearDayIndex(pm,pd)<todayIndex)preserved[key]=plans[key];
+   });
+  }
+  plans=preserved;
+  try{
+   localStorage.setItem('sofrehchin_saved_plans_v1',JSON.stringify(plans));
+   localStorage.setItem('sofrehchin_breakfast_full_cycle_v14','1');
   }catch(e){}
  }
  // نسخه دوازدهم: بازسازی منوهای پایه با تشخیص گسترده‌تر خانواده و مواد اصلی غذا؛
