@@ -122,7 +122,7 @@ function recipeDurationMinutes(food){
  return total>0?total:null;
 }
 function personalizedPool(pool,p){
- let valid=pool.filter(x=>isFoodCompatible(x,p));
+ let valid=pool.filter(x=>isFoodCompatible(x,p)&&isMealAllowedByRules(x));
  const likes=p&&p.likes||[];
  if(likes.length){
   const rules=[
@@ -241,6 +241,7 @@ function cyclePool(slot,p){
   return [...unique.values()];
  }
  let pool=personalizedPool([...new Map([...dishes,...lightDinnerPool].map(x=>[normalizedFoodName(x.name),x])).values()],p||{});
+ pool=pool.filter(isMealAllowedByRules);
  if(p&&p.budget==='اقتصادی')pool=pool.filter(x=>!premiumMealNames.has(x.name));
  return pool;
 }
@@ -280,35 +281,40 @@ function cycleCandidateScore(food,remaining,history,seed,label,position,pairedFo
  return score;
 }
 function buildMainCycle(pool,seed,label,previousTail=[],cycleStart=0){
- const remaining=pool.slice(),order=[],history=previousTail.slice(-6),feedback=mealFeedback();
+ const remaining=pool.slice(),order=[],history=previousTail.slice(-13),feedback=mealFeedback(),rules=mealRules();
  while(remaining.length){
   const position=order.length,globalPosition=cycleStart+position,weekStart=Math.floor(globalPosition/14)*14;
   const priorWeek=previousTail.filter((food,i)=>cycleStart-previousTail.length+i>=weekStart&&isAuthenticIranianMeal(food)).length;
-  const currentWeek=order.slice(Math.max(0,weekStart-cycleStart)).filter(isAuthenticIranianMeal).length;
-  const authenticCount=priorWeek+currentWeek;
+  const currentWeek=order.slice(Math.max(0,weekStart-cycleStart)).filter(isAuthenticIranianMeal).length,authenticCount=priorWeek+currentWeek;
+  const categoryDays=Math.max(0,Math.min(7,Number(rules.categorySpacingDays)||0)),categoryMinGap=categoryDays===0?2:(categoryDays+1)*2;
+  const authenticLimit=Math.max(0,Math.min(7,Number(rules.authenticIranianPerWeek)||0));
   const eligible=remaining.filter(candidate=>{
    const category=mealMainCategory(candidate);
-   const categoryConflict=history.some((item,i)=>mealMainCategory(item)===category&&globalPosition-(cycleStart-history.length+i)<6);
-   const authenticConflict=isAuthenticIranianMeal(candidate)&&authenticCount>=1;
+   const categoryConflict=history.some((item,i)=>mealMainCategory(item)===category&&globalPosition-(cycleStart-history.length+i)<categoryMinGap);
+   const authenticConflict=isAuthenticIranianMeal(candidate)&&authenticCount>=authenticLimit;
    const pairConflict=position%2===1&&sameDayIngredientConflict(candidate,order[position-1]);
-   return !categoryConflict&&!authenticConflict&&!pairConflict;
+   const ingredientConflict=ingredientSpacingConflict(candidate,history,globalPosition,cycleStart);
+   return !categoryConflict&&!authenticConflict&&!pairConflict&&!ingredientConflict;
   });
-  const choices=eligible.length?eligible:remaining;
-  let best=0,bestScore=Infinity;
+  const choices=eligible.length?eligible:remaining;let best=0,bestScore=Infinity;
   for(let i=0;i<choices.length;i++){
    const candidate=choices[i],paired=position%2===1?order[position-1]:null;
    let score=cycleCandidateScore(candidate,choices,history,seed,label,position,paired,null,'main',feedback);
-   if(!eligible.length)score+=10000000000;
+   if(!eligible.length){
+    score+=10000000000;
+    if(history.some((item,i)=>mealMainCategory(item)===mealMainCategory(candidate)&&globalPosition-(cycleStart-history.length+i)<categoryMinGap))score+=2000000000;
+   }
+   if(ingredientSpacingConflict(candidate,history,globalPosition,cycleStart))score+=5000000000;
+   if(isAuthenticIranianMeal(candidate)&&authenticCount>=authenticLimit)score+=3000000000;
    if(score<bestScore){bestScore=score;best=i}
   }
-  const chosen=choices[best],idx=remaining.indexOf(chosen);
-  remaining.splice(idx,1);order.push(chosen);history.push(chosen);if(history.length>6)history.shift();
+  const chosen=choices[best],idx=remaining.indexOf(chosen);remaining.splice(idx,1);order.push(chosen);history.push(chosen);if(history.length>13)history.shift();
  }
  return order;
 }
 function getMainCycleOrder(cycleNo,p){
  const pool=cyclePool('main',p),seed=ensureFamilyMenuSeed(p),profileKey=JSON.stringify(p||{}),feedback=JSON.stringify(mealFeedback());
- const key=['main',jalaliYear,seed,profileKey,feedback,pool.map(x=>normalizedFoodName(x.name)).join('|')].join('::');
+ const key=['main',jalaliYear,seed,profileKey,feedback,JSON.stringify(mealRules()),pool.map(x=>normalizedFoodName(x.name)).join('|')].join('::');
  let state=mealCycleCache.get(key);
  if(!state){state={orders:[]};mealCycleCache.set(key,state);if(mealCycleCache.size>20)mealCycleCache.delete(mealCycleCache.keys().next().value)}
  while(state.orders.length<=cycleNo){
@@ -324,11 +330,10 @@ function mainFoodAt(index,p){
  return getMainCycleOrder(cycleNo,p)[position]||null;
 }
 function mainPairFor(dayIndex,p){
- const a=mainFoodAt(dayIndex*2,p),b=mainFoodAt(dayIndex*2+1,p);
- if(!a)return [null,null];
- if(!b)return [a,null];
- const aLunch=cycleWeight(a)*10-cycleDinnerPreference(a),bLunch=cycleWeight(b)*10-cycleDinnerPreference(b);
- return aLunch>=bLunch?[a,b]:[b,a];
+ const a=mainFoodAt(dayIndex*2,p),b=mainFoodAt(dayIndex*2+1,p);if(!a)return [null,null];if(!b)return [a,null];
+ const aLunch=cycleWeight(a)*10-cycleDinnerPreference(a),bLunch=cycleWeight(b)*10-cycleDinnerPreference(b),base=aLunch>=bLunch?[a,b]:[b,a],reverse=[base[1],base[0]],r=mealRules();
+ const score=pair=>Number(slotModeMatches(pair[0],r.slotModes.lunch))+Number(slotModeMatches(pair[1],r.slotModes.dinner));
+ return score(reverse)>score(base)?reverse:base;
 }
 function buildBreakfastCycle(pool,seed,cycleNo,p,previousLast){
  const remaining=pool.slice(),order=[],history=[],feedback=mealFeedback();
@@ -339,6 +344,7 @@ function buildBreakfastCycle(pool,seed,cycleNo,p,previousLast){
    const food=remaining[i];
    let score=cycleCandidateScore(food,remaining,history,seed,'breakfast-cycle-'+cycleNo,order.length,null,order.length===0?previousLast:null,'breakfast',feedback);
    if(main.some(x=>x&&cycleBreakfastMainConflict(food,x)))score+=2000000000;
+   if(!slotModeMatches(food,mealRules().slotModes.breakfast))score+=1500000000;
    score+=cycleHash(seed+'|breakfast-day|'+day+'|'+normalizedFoodName(food.name))%100000;
    if(score<bestScore){bestScore=score;best=i}
   }
@@ -348,7 +354,7 @@ function buildBreakfastCycle(pool,seed,cycleNo,p,previousLast){
 }
 function getBreakfastCycleOrder(cycleNo,p){
  const pool=cyclePool('breakfast',p),seed=ensureFamilyMenuSeed(p),profileKey=JSON.stringify(p||{}),feedback=JSON.stringify(mealFeedback());
- const key=['breakfast',jalaliYear,seed,profileKey,feedback,pool.map(x=>normalizedFoodName(x.name)).join('|')].join('::');
+ const key=['breakfast',jalaliYear,seed,profileKey,feedback,JSON.stringify(mealRules()),pool.map(x=>normalizedFoodName(x.name)).join('|')].join('::');
  let state=mealCycleCache.get(key);
  if(!state){state={orders:[]};mealCycleCache.set(key,state);if(mealCycleCache.size>20)mealCycleCache.delete(mealCycleCache.keys().next().value)}
  while(state.orders.length<=cycleNo){
@@ -756,6 +762,17 @@ function writeSavedJSON(primary,backup,value){
  return primaryOK;
 }
 function householdProfile(){return readSavedJSON('sofrehchin_profile','sofrehchin_profile_backup_v1',null)}
+
+const DEFAULT_MEAL_RULES={mode:'automatic',categories:{traditional:true,light:true,fastfood:true,international:true,local:true},slotModes:{breakfast:'smart',lunch:'smart',dinner:'smart'},excludedFoods:[],categorySpacingDays:2,authenticIranianPerWeek:1,ingredientSpacing:{legumes:2,chicken:0,mushroom:1},flexibility:'flexible'};
+function mealRules(){try{const s=JSON.parse(localStorage.getItem('sofrehchin_meal_rules_v1')||'{}')||{};return {...DEFAULT_MEAL_RULES,...s,categories:{...DEFAULT_MEAL_RULES.categories,...(s.categories||{})},slotModes:{...DEFAULT_MEAL_RULES.slotModes,...(s.slotModes||{})},ingredientSpacing:{...DEFAULT_MEAL_RULES.ingredientSpacing,...(s.ingredientSpacing||{})},excludedFoods:Array.isArray(s.excludedFoods)?s.excludedFoods:[]}}catch(e){return {...DEFAULT_MEAL_RULES,categories:{...DEFAULT_MEAL_RULES.categories},slotModes:{...DEFAULT_MEAL_RULES.slotModes},ingredientSpacing:{...DEFAULT_MEAL_RULES.ingredientSpacing},excludedFoods:[]}}}
+function rebuildFutureMealPlans(){try{const raw=localStorage.getItem('sofrehchin_saved_plans_v1'),plans=raw?JSON.parse(raw):{};const parts=new Intl.DateTimeFormat('en-u-ca-persian',{year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date()),ym=Number(parts.find(x=>x.type==='month').value),yd=Number(parts.find(x=>x.type==='day').value),today=yearDayIndex(ym,yd);for(const key of Object.keys(plans)){const m=key.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);if(!m)continue;const y=Number(m[1]),mi=Number(m[2]),di=Number(m[3]);if(y>jalaliYear||y===jalaliYear&&yearDayIndex(mi,di)>=today)delete plans[key]}localStorage.setItem('sofrehchin_saved_plans_v1',JSON.stringify(plans))}catch(e){console.warn('Could not rebuild future plans for meal rules',e)}mealCycleCache.clear()}
+function saveMealRules(r){const value={...DEFAULT_MEAL_RULES,...r,categories:{...DEFAULT_MEAL_RULES.categories,...(r.categories||{})},slotModes:{...DEFAULT_MEAL_RULES.slotModes,...(r.slotModes||{})},ingredientSpacing:{...DEFAULT_MEAL_RULES.ingredientSpacing,...(r.ingredientSpacing||{})}};localStorage.setItem('sofrehchin_meal_rules_v1',JSON.stringify(value));rebuildFutureMealPlans();return value}
+function ensureMealRulesMigration(){if(localStorage.getItem('sofrehchin_meal_rules_v16'))return;localStorage.setItem('sofrehchin_meal_rules_v1',JSON.stringify(mealRules()));rebuildFutureMealPlans();localStorage.setItem('sofrehchin_meal_rules_v16','1')}
+function isMealAllowedByRules(food){const r=mealRules(),category=mealMainCategory(food);if(r.categories[category]===false)return false;const name=normalizedFoodName(food&&food.name||'');return !r.excludedFoods.some(x=>normalizedFoodName(x)===name)}
+function ingredientRuleGroups(food){const w=mealIngredientWeights(food),keys=Object.keys(w),out=[];if(keys.some(k=>['عدس','لوبیا','لوبیاچیتی','لپه','نخود','باقالی'].includes(k)))out.push('legumes');if(keys.includes('مرغ'))out.push('chicken');if(keys.includes('قارچ'))out.push('mushroom');return out}
+function ingredientSpacingConflict(candidate,history,globalPosition,cycleStart){const spacing=mealRules().ingredientSpacing||{},groups=ingredientRuleGroups(candidate);return groups.some(group=>{const days=Math.max(0,Math.min(7,Number(spacing[group])||0)),minGap=days===0?2:(days+1)*2;return history.some((item,i)=>globalPosition-(cycleStart-history.length+i)<minGap&&ingredientRuleGroups(item).includes(group))})}
+function slotModeMatches(food,mode){return !mode||mode==='smart'||mode==='mixed'||mealMainCategory(food)===mode}
+
 function ensureFamilyMenuSeed(p){
  // کلید منو از شناسه حساب Supabase می‌آید؛ نه از گوشی یا مرورگر.
  // بنابراین تمام دستگاه‌های واردشده با یک حساب، دقیقاً یک ورودی قطعی برای الگوریتم دارند.
@@ -1135,6 +1152,18 @@ function applyAppSettings(){
 }
 let pendingProfilePhoto='';
 function previewProfilePhoto(data){pendingProfilePhoto=data;$('avatarPreview').innerHTML=data?'<img src="'+data+'" alt="پیش‌نمایش عکس">':'🍲';}
+function populateMealRuleControls(){
+ const r=mealRules();$('ruleMode').value=r.mode||'automatic';
+ document.querySelectorAll('[data-rule-category]').forEach(x=>x.checked=r.categories[x.value]!==false);
+ ['breakfast','lunch','dinner'].forEach(slot=>{const el=$('ruleSlot-'+slot);if(el)el.value=r.slotModes[slot]||'smart'});
+ $('ruleCategorySpacing').value=String(r.categorySpacingDays??2);$('ruleAuthenticLimit').value=String(r.authenticIranianPerWeek??1);
+ $('ruleLegumes').value=String(r.ingredientSpacing.legumes??2);$('ruleChicken').value=String(r.ingredientSpacing.chicken??0);$('ruleMushroom').value=String(r.ingredientSpacing.mushroom??1);
+ $('ruleExcludedFoods').value=(r.excludedFoods||[]).join('، ');
+}
+function readMealRuleControls(){
+ const prior=mealRules(),excluded=$('ruleExcludedFoods').value.split(/[،,\\n]+/).map(x=>x.trim()).filter(Boolean);
+ return {...prior,mode:$('ruleMode').value,categories:Object.fromEntries([...document.querySelectorAll('[data-rule-category]')].map(x=>[x.value,x.checked])),slotModes:{breakfast:$('ruleSlot-breakfast').value,lunch:$('ruleSlot-lunch').value,dinner:$('ruleSlot-dinner').value},categorySpacingDays:Number($('ruleCategorySpacing').value),authenticIranianPerWeek:Number($('ruleAuthenticLimit').value),ingredientSpacing:{legumes:Number($('ruleLegumes').value),chicken:Number($('ruleChicken').value),mushroom:Number($('ruleMushroom').value)},excludedFoods:excluded,flexibility:'flexible'};
+}
 function openProfile(){
  const settings=appSettings(),p=householdProfile()||{};
  $('profileName').value=settings.name||'';
@@ -1147,6 +1176,7 @@ function openProfile(){
  $('profileChildren').value=p.children??2;
  $('profileToddlers').value=p.toddlers??0;
  updateFamilySummary();
+ populateMealRuleControls();
  $('profileModal').classList.add('open');
 }
 ['profileAdults','profileTeens','profileChildren','profileToddlers'].forEach(id=>$(id).addEventListener('input',updateFamilySummary));
@@ -1161,8 +1191,10 @@ $('profileForm').addEventListener('submit',e=>{
  const p={...(householdProfile()||{}),size,adults,teens,children,toddlers,updatedAt:new Date().toISOString()};
  const selectedTheme=document.querySelector('input[name="appTheme"]:checked');
  const settings={...appSettings(),name:familyName,theme:selectedTheme?selectedTheme.value:(appSettings().theme||'green'),photo:pendingProfilePhoto};
+ const rules=readMealRuleControls();
  try{
   if(!writeSavedJSON('sofrehchin_profile','sofrehchin_profile_backup_v1',p)||!writeSavedJSON('sofrehchin_app_settings_v1','sofrehchin_app_settings_backup_v1',settings))throw new Error('Storage write verification failed');
+  saveMealRules(rules);
   localStorage.setItem('sofrehchin_settings_saved_at',new Date().toISOString());
  }catch(error){alert('ذخیره‌سازی انجام نشد. عکس را حذف کن یا فضای ذخیره‌سازی مرورگر را بررسی کن.');return}
  window.sofrehchinOnboardingRequired=false;
@@ -1208,6 +1240,7 @@ const savedMonth=Number(localStorage.getItem('sofrehchin_selected_month'));
 month.value=String(savedMonth>=1&&savedMonth<=12?savedMonth:initialMonth);
 fillDays();day.value=String(Math.min(initialDay,monthDays(Number(month.value))));
 updateShoppingButton();
+ensureMealRulesMigration();
 render();
 applyAppSettings();
 
