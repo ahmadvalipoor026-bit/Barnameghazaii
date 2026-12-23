@@ -644,6 +644,13 @@ function showRecipe(r,label){
  $('modal').classList.add('open');
  loadRecipePhoto(r.name);
 }
+function isSelectedReminderBaseToday(){
+ try{
+  const parts=new Intl.DateTimeFormat('en-u-ca-persian',{year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date());
+  const y=Number(parts.find(x=>x.type==='year').value),m=Number(parts.find(x=>x.type==='month').value),d=Number(parts.find(x=>x.type==='day').value);
+  return y===Number(jalaliYear)&&m===Number(month.value)&&d===Number(day.value);
+ }catch(e){return false}
+}
 function reminderDateKey(){
  const m=Number(month.value),d=Number(day.value)+1;let mm=m,dd=d;
  while(dd>monthDays(mm)){dd-=monthDays(mm);mm=mm%12+1}
@@ -723,7 +730,7 @@ function renderReminder(){
   box.innerHTML='<p><b>برنامهٔ آماده‌سازی '+escapeHTML(dateLabel)+'</b></p><p class="muted">این موارد برای وعده‌های فردا هستند. تیک هر کار ذخیره می‌شود و با بستن و بازکردن برنامه از بین نمی‌رود.</p>'+
    entries.map((task,i)=>'<article class="prep-reminder-item" style="border:1px solid var(--line,#dce8df);border-radius:14px;padding:12px;margin:10px 0;background:var(--surface,#fff)"><div class="muted">'+escapeHTML(task.meal)+' · '+escapeHTML(task.food)+'</div><label style="display:flex;gap:8px;align-items:center;margin:7px 0;font-weight:700"><input type="checkbox" data-prep-check="'+i+'" '+(checks[i]?'checked':'')+'> '+escapeHTML(task.title)+'</label><p style="line-height:2;margin:5px 0">'+escapeHTML(task.detail)+'</p></article>').join('')+
    '<p class="muted">'+escapeHTML(permissionText)+'</p>'+button;
-  sendPrepNotification(key,'یادآوری آماده‌سازی برای '+dateLabel,entries.map(x=>x.meal+': '+x.food+' — '+x.title).join('؛ ').slice(0,240));
+  if(isSelectedReminderBaseToday())sendPrepNotification(key,'یادآوری آماده‌سازی برای '+dateLabel,entries.map(x=>x.meal+': '+x.food+' — '+x.title).join('؛ ').slice(0,240));
  }
  const enable=$('enablePrepNotifications');if(enable)enable.addEventListener('click',enablePrepNotifications);
  box.querySelectorAll('[data-prep-check]').forEach(input=>input.addEventListener('change',()=>saveReminderCheck(key,Number(input.dataset.prepCheck),input.checked)));
