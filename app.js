@@ -221,77 +221,128 @@ function mealFamilyCooldown(food,slot){
  if(family==='آش و سوپ')return 3;
  return 2;
 }
-const mealSequenceCache=new Map();
+
+const mealCycleCache=new Map();
+function cycleHash(value){
+ let h=0x811c9dc5;
+ for(const ch of String(value))h=Math.imul(h^ch.charCodeAt(0),0x01000193)>>>0;
+ return h;
+}
+function cyclePool(slot,p){
+ if(slot==='breakfast'){
+  let pool=personalizedPool(breakfastMenu,p||{});
+  if(pool.length<3&&p&&p.cookingTime)pool=personalizedPool(breakfastMenu,{...p,cookingTime:''});
+  return pool;
+ }
+ let pool=personalizedPool([...new Map([...dishes,...lightDinnerPool].map(x=>[normalizedFoodName(x.name),x])).values()],p||{});
+ if(p&&p.budget==='اقتصادی')pool=pool.filter(x=>!premiumMealNames.has(x.name));
+ return pool;
+}
+function cycleSameFamily(a,b){
+ return !!(a&&b&&(mealsShareFamily(a,b)||mealRepeatKey(a,'main')===mealRepeatKey(b,'main')));
+}
+function cycleWeight(food){
+ if(!food)return 0;
+ if(premiumMealNames.has(food.name))return 3;
+ if(lightDinnerNames.includes(food.name))return 1;
+ return 2;
+}
+function cycleDinnerPreference(food){
+ const name=String(food&&food.name||'');
+ if(/پیتزا/.test(name))return 5;
+ if(/ساندویچ|رپ|فلافل|سمبوسه|آش|سوپ|سالاد|بورانی|خوراک/.test(name))return 4;
+ if(cycleWeight(food)===1)return 3;
+ return 1;
+}
+function cycleCandidateScore(food,remaining,history,seed,label,position,pairedFood,avoidFood){
+ let score=cycleHash(seed+'|'+label+'|'+normalizedFoodName(food.name));
+ if(history.length&&cycleSameFamily(food,history[history.length-1]))score+=1000000000;
+ if(history.length>1&&cycleSameFamily(food,history[history.length-2]))score+=10000000;
+ if(avoidFood&&cycleSameFamily(food,avoidFood))score+=1000000000;
+ if(position%2===1&&pairedFood){
+  if(cycleWeight(food)===3&&cycleWeight(pairedFood)===3)score+=500000000;
+  if(cycleSameFamily(food,pairedFood))score+=1000000000;
+ }
+ const fb=mealFeedback()[normalizedFoodName(food.name)];
+ if(fb==='like')score-=1000000;
+ if(fb==='dislike')score+=1000000;
+ return score;
+}
+function buildMainCycle(pool,seed,label,previousLast){
+ const remaining=pool.slice(),order=[],history=[];
+ while(remaining.length){
+  let best=0,bestScore=Infinity;
+  for(let i=0;i<remaining.length;i++){
+   const candidate=remaining[i],paired=order.length%2===1?order[order.length-1]:null;
+   const score=cycleCandidateScore(candidate,remaining,history,seed,label,order.length,paired,order.length===0?previousLast:null);
+   if(score<bestScore){bestScore=score;best=i}
+  }
+  const chosen=remaining.splice(best,1)[0];
+  order.push(chosen);history.push(chosen);
+ }
+ return order;
+}
+function getMainCycleOrder(cycleNo,p){
+ const pool=cyclePool('main',p),seed=ensureFamilyMenuSeed(p),profileKey=JSON.stringify(p||{}),feedback=JSON.stringify(mealFeedback());
+ const key=['main',jalaliYear,seed,profileKey,feedback,pool.map(x=>normalizedFoodName(x.name)).join('|')].join('::');
+ let state=mealCycleCache.get(key);
+ if(!state){state={orders:[]};mealCycleCache.set(key,state);if(mealCycleCache.size>20)mealCycleCache.delete(mealCycleCache.keys().next().value)}
+ while(state.orders.length<=cycleNo){
+  const c=state.orders.length,previous=state.orders[c-1],last=previous&&previous[previous.length-1];
+  state.orders.push(buildMainCycle(pool,seed,'main-cycle-'+c,last));
+ }
+ return state.orders[cycleNo]||[];
+}
+function mainFoodAt(index,p){
+ const pool=cyclePool('main',p);
+ if(!pool.length)return null;
+ const cycleNo=Math.floor(index/pool.length),position=index%pool.length;
+ return getMainCycleOrder(cycleNo,p)[position]||null;
+}
+function mainPairFor(dayIndex,p){
+ const a=mainFoodAt(dayIndex*2,p),b=mainFoodAt(dayIndex*2+1,p);
+ if(!a)return [null,null];
+ if(!b)return [a,null];
+ const aLunch=cycleWeight(a)*10-cycleDinnerPreference(a),bLunch=cycleWeight(b)*10-cycleDinnerPreference(b);
+ return aLunch>=bLunch?[a,b]:[b,a];
+}
+function buildBreakfastCycle(pool,seed,cycleNo,p,previousLast){
+ const remaining=pool.slice(),order=[],history=[];
+ while(remaining.length){
+  const day=cycleNo*pool.length+order.length,main=mainPairFor(day,p);
+  let best=0,bestScore=Infinity;
+  for(let i=0;i<remaining.length;i++){
+   const food=remaining[i];
+   let score=cycleCandidateScore(food,remaining,history,seed,'breakfast-cycle-'+cycleNo,order.length,null,order.length===0?previousLast:null);
+   if(main.some(x=>x&&cycleSameFamily(food,x)))score+=1500000000;
+   if(main.some(x=>x&&mealsShareFamily(food,x)))score+=500000000;
+   score+=cycleHash(seed+'|breakfast-day|'+day+'|'+normalizedFoodName(food.name))%100000;
+   if(score<bestScore){bestScore=score;best=i}
+  }
+  const chosen=remaining.splice(best,1)[0];order.push(chosen);history.push(chosen);
+ }
+ return order;
+}
+function getBreakfastCycleOrder(cycleNo,p){
+ const pool=cyclePool('breakfast',p),seed=ensureFamilyMenuSeed(p),profileKey=JSON.stringify(p||{}),feedback=JSON.stringify(mealFeedback());
+ const key=['breakfast',jalaliYear,seed,profileKey,feedback,pool.map(x=>normalizedFoodName(x.name)).join('|')].join('::');
+ let state=mealCycleCache.get(key);
+ if(!state){state={orders:[]};mealCycleCache.set(key,state);if(mealCycleCache.size>20)mealCycleCache.delete(mealCycleCache.keys().next().value)}
+ while(state.orders.length<=cycleNo){
+  const c=state.orders.length,previous=state.orders[c-1],last=previous&&previous[previous.length-1];
+  state.orders.push(buildBreakfastCycle(pool,seed,c,p,last));
+ }
+ return state.orders[cycleNo]||[];
+}
+function breakfastFor(n,p=householdProfile()||{}){
+ const pool=cyclePool('breakfast',p);if(!pool.length)return null;
+ const cycleNo=Math.floor(n/pool.length),position=n%pool.length;
+ return getBreakfastCycleOrder(cycleNo,p)[position]||null;
+}
 function variedMealFor(slot,n,p){
- const profileKey=JSON.stringify(p||{});
- const seed=ensureFamilyMenuSeed(p);
- const feedback=mealFeedback();
- const cacheKey=[jalaliYear,slot,seed,profileKey,JSON.stringify(feedback)].join('|');
- let state=mealSequenceCache.get(cacheKey);
- if(!state){
-  state={items:[],history:[]};
-  mealSequenceCache.set(cacheKey,state);
-  if(mealSequenceCache.size>12)mealSequenceCache.delete(mealSequenceCache.keys().next().value);
- }
- // هر روز فقط یک بار محاسبه می‌شود؛ مراجعه‌های بعدی به همان روز از حافظه برمی‌گردد.
- while(state.items.length<=n){
-  const day=state.items.length;
-  let pool=mealPoolFor(slot,day,p);
-  if(!pool.length&&slot==='dinner'){
-   const fallback=p&&p.budget==='اقتصادی'?[...lightDinnerPool,...affordableLunchPool]:[...lightDinnerPool,...affordableLunchPool,...premiumLunchPool];
-   pool=personalizedPool(fallback,p||{});
-  }
-  if(!pool.length){state.items.push(null);continue}
-  const recent=state.history.filter(x=>day-x.day<=30);
-  let fresh=pool.filter(food=>!state.history.some(prev=>
-   day-prev.day<=7&&mealsShareFamily(prev.food,food)
-  ));
-  // اگر دستهٔ برنامه‌ریزی‌شده برای امروز گزینهٔ تازه نداشت، از کل فهرست همان وعده کمک بگیر.
-  // این کار مانع نمایش «وعده تعریف نشده» به‌خاطر تمام‌شدن یک دستهٔ کوچک می‌شود.
-  if(!fresh.length){
-   let expanded=[];
-   if(slot==='breakfast')expanded=breakfastMenu;
-   else if(slot==='lunch')expanded=[...dinnerCategoryPools.flat(),...lightDinnerPool,...affordableLunchPool,...premiumLunchPool];
-   else if(slot==='dinner')expanded=[...lightDinnerPool,...affordableLunchPool,...premiumLunchPool];
-   const seen=new Set();
-   expanded=personalizedPool(expanded,p||{}).filter(food=>{
-    const key=normalizedFoodName(food.name);if(seen.has(key))return false;seen.add(key);return true;
-   });
-   fresh=expanded.filter(food=>!state.history.some(prev=>
-    day-prev.day<=7&&mealsShareFamily(prev.food,food)
-   ));
-  }
-  // اگر پس از فیلتر هم‌خانوادگی گزینه‌ای باقی نماند، همه گزینه‌های مجاز را با جریمهٔ سنگینِ تکرار امتیازدهی می‌کنیم؛ وعده خالی نمی‌ماند.
-  if(!fresh.length){
-   let fallback=pool.filter(food=>isFoodCompatible(food,p||{}));
-   if(!fallback.length){
-    const emergency=slot==='breakfast'?breakfastMenu:slot==='lunch'?[...dinnerCategoryPools.flat(),...lightDinnerPool,...affordableLunchPool,...premiumLunchPool]:[...lightDinnerPool,...affordableLunchPool,...premiumLunchPool];
-    fallback=personalizedPool(emergency,p||{});
-   }
-   const repeatPenalty=food=>state.history.filter(prev=>day-prev.day<=7&&mealsShareFamily(prev.food,food)).length*1000000+
-    state.history.filter(prev=>day-prev.day<=7&&normalizedFoodName(prev.food.name)===normalizedFoodName(food.name)).length*10000000;
-   fallback.sort((a,b)=>repeatPenalty(a)-repeatPenalty(b));
-   fresh=fallback;
-  }
-  if(!fresh.length){state.items.push(null);continue}
-  const tieScore=food=>{
-   let h=0x811c9dc5;
-   for(const ch of seed+'|'+slot+'|'+day+'|'+normalizedFoodName(food.name))h=Math.imul(h^ch.charCodeAt(0),0x01000193)>>>0;
-   return h;
-  };
-  fresh.sort((a,b)=>{
-   const familyCount=food=>recent.filter(x=>mealRepeatKey(x.food,slot)===mealRepeatKey(food,slot)).length;
-   const exactCount=food=>recent.filter(x=>normalizedFoodName(x.food.name)===normalizedFoodName(food.name)).length;
-   const preference=food=>feedback[normalizedFoodName(food.name)]==='like'?-1:feedback[normalizedFoodName(food.name)]==='dislike'?8:0;
-   return (familyCount(a)*3+exactCount(a)*20+preference(a))-
-          (familyCount(b)*3+exactCount(b)*20+preference(b))||tieScore(a)-tieScore(b);
-  });
-  const selected=fresh[0];
-  state.items.push(selected);
-  state.history.push({food:selected,day});
-  while(state.history.length&&day-state.history[0].day>30)state.history.shift();
- }
- return state.items[n]||null;
+ if(slot==='breakfast')return breakfastFor(n,p);
+ const pair=mainPairFor(n,p);
+ return slot==='lunch'?pair[0]:pair[1];
 }
 function mealSimilarityKeys(food){
  const text=(String(food&&food.name||'')+' '+foodRecipeText(food)).normalize('NFC').replace(/[ي]/g,'ی').replace(/[ك]/g,'ک').replace(/[\u200c\sـ]+/g,'');
@@ -358,31 +409,11 @@ function distinctMealFor(slot,n,p,used){
 }
 function menuFor(m,d,skipCrossDay=false){
  const n=yearDayIndex(m,d),p=householdProfile()||{};
- let bf=breakfastFor(n,p),lunch=variedMealFor('lunch',n,p),dinner=variedMealFor('dinner',n,p);
- // تاریخچهٔ هفت روز قبل از تمام وعده‌ها جمع می‌شود، نه فقط همان نوع وعده.
- const history=[];
- if(!skipCrossDay){
-  for(let offset=1;offset<=7;offset++){
-   let pm=m,pd=d-offset;
-   while(pd<1){pm=(pm+10)%12+1;pd+=monthDays(pm)}
-   history.push(...menuFor(pm,pd,true).filter(Boolean));
-  }
- }
- const used=history.slice();
- const replaceIfRepeated=(slot,food,blocked)=>{
-  if(!food)return null;
-  if(!blocked.some(old=>mealsShareFamily(food,old)))return food;
-  return distinctMealFor(slot,n,p,blocked);
- };
- bf=replaceIfRepeated('breakfast',bf,used);
- if(bf)used.push(bf);
- lunch=replaceIfRepeated('lunch',lunch,used);
- if(lunch)used.push(lunch);
- dinner=replaceIfRepeated('dinner',dinner,used);
+ const bf=breakfastFor(n,p),pair=mainPairFor(n,p),lunch=pair[0],dinner=pair[1];
  return [
-  bf||{name:'صبحانه متناسب پیدا نشد',ingredients:[],steps:[],tip:'برای جلوگیری از تکرار غذای روزهای اخیر، گزینهٔ تازه‌ای در فهرست پیدا نشد.',customNoRecipe:true},
-  lunch||{name:'ناهار متناسب پیدا نشد',ingredients:[],steps:[],tip:'برای جلوگیری از تکرار غذای روزهای اخیر، گزینهٔ تازه‌ای در فهرست پیدا نشد.',customNoRecipe:true},
-  dinner||{name:'شام متناسب پیدا نشد',ingredients:[],steps:[],tip:'برای جلوگیری از تکرار غذای روزهای اخیر، گزینهٔ تازه‌ای در فهرست پیدا نشد.',customNoRecipe:true}
+  bf||{name:'صبحانه متناسب پیدا نشد',ingredients:[],steps:[],tip:'برای این تنظیمات، صبحانه سازگار دیگری در فهرست وجود ندارد.',customNoRecipe:true},
+  lunch||{name:'ناهار متناسب پیدا نشد',ingredients:[],steps:[],tip:'برای این تنظیمات، غذای اصلی سازگار دیگری در فهرست وجود ندارد.',customNoRecipe:true},
+  dinner||{name:'شام متناسب پیدا نشد',ingredients:[],steps:[],tip:'برای این تنظیمات، غذای اصلی سازگار دیگری در فهرست وجود ندارد.',customNoRecipe:true}
  ];
 }
 function overrides(){try{return JSON.parse(localStorage.getItem('sofrehchin_overrides')||'{}')}catch(e){return {}}}
@@ -394,6 +425,14 @@ function effectiveMenu(m,d){
  const planKey=String(jalaliYear)+'-'+dayKey(m,d);
  let plans={};
  try{plans=JSON.parse(localStorage.getItem('sofrehchin_saved_plans_v1')||'{}')||{}}catch(e){plans={}}
+ // نسخه سیزدهم: چرخه مستقل صبحانه و چرخه مشترک ناهار/شام؛ فقط برنامه‌های خودکار بازسازی می‌شوند.
+ if(!localStorage.getItem('sofrehchin_shared_cycles_v13')){
+  plans={};
+  try{
+   localStorage.setItem('sofrehchin_saved_plans_v1','{}');
+   localStorage.setItem('sofrehchin_shared_cycles_v13','1');
+  }catch(e){}
+ }
  // نسخه دوازدهم: بازسازی منوهای پایه با تشخیص گسترده‌تر خانواده و مواد اصلی غذا؛
  // انتخاب‌های دستی و پروفایل خانواده حفظ می‌شوند.
  if(!localStorage.getItem('sofrehchin_family_dedup_v12')){
