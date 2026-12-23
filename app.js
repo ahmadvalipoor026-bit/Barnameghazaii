@@ -279,17 +279,30 @@ function cycleCandidateScore(food,remaining,history,seed,label,position,pairedFo
  if(fb==='dislike')score+=1000000;
  return score;
 }
-function buildMainCycle(pool,seed,label,previousLast){
- const remaining=pool.slice(),order=[],history=[],feedback=mealFeedback();
+function buildMainCycle(pool,seed,label,previousTail=[],cycleStart=0){
+ const remaining=pool.slice(),order=[],history=previousTail.slice(-6),feedback=mealFeedback();
  while(remaining.length){
+  const position=order.length,globalPosition=cycleStart+position,weekStart=Math.floor(globalPosition/14)*14;
+  const priorWeek=previousTail.filter((food,i)=>cycleStart-previousTail.length+i>=weekStart&&isAuthenticIranianMeal(food)).length;
+  const currentWeek=order.slice(Math.max(0,weekStart-cycleStart)).filter(isAuthenticIranianMeal).length;
+  const authenticCount=priorWeek+currentWeek;
+  const eligible=remaining.filter(candidate=>{
+   const category=mealMainCategory(candidate);
+   const categoryConflict=history.some((item,i)=>mealMainCategory(item)===category&&globalPosition-(cycleStart-history.length+i)<6);
+   const authenticConflict=isAuthenticIranianMeal(candidate)&&authenticCount>=1;
+   const pairConflict=position%2===1&&mealsShareFamily(candidate,order[position-1]);
+   return !categoryConflict&&!authenticConflict&&!pairConflict;
+  });
+  const choices=eligible.length?eligible:remaining;
   let best=0,bestScore=Infinity;
-  for(let i=0;i<remaining.length;i++){
-   const candidate=remaining[i],paired=order.length%2===1?order[order.length-1]:null;
-   const score=cycleCandidateScore(candidate,remaining,history,seed,label,order.length,paired,order.length===0?previousLast:null,'main',feedback);
+  for(let i=0;i<choices.length;i++){
+   const candidate=choices[i],paired=position%2===1?order[position-1]:null;
+   let score=cycleCandidateScore(candidate,choices,history,seed,label,position,paired,null,'main',feedback);
+   if(!eligible.length)score+=10000000000;
    if(score<bestScore){bestScore=score;best=i}
   }
-  const chosen=remaining.splice(best,1)[0];
-  order.push(chosen);history.push(chosen);
+  const chosen=choices[best],idx=remaining.indexOf(chosen);
+  remaining.splice(idx,1);order.push(chosen);history.push(chosen);if(history.length>6)history.shift();
  }
  return order;
 }
@@ -299,8 +312,8 @@ function getMainCycleOrder(cycleNo,p){
  let state=mealCycleCache.get(key);
  if(!state){state={orders:[]};mealCycleCache.set(key,state);if(mealCycleCache.size>20)mealCycleCache.delete(mealCycleCache.keys().next().value)}
  while(state.orders.length<=cycleNo){
-  const c=state.orders.length,previous=state.orders[c-1],last=previous&&previous[previous.length-1];
-  state.orders.push(buildMainCycle(pool,seed,'main-cycle-'+c,last));
+  const c=state.orders.length,prior=state.orders.slice(0,c).flat(),tail=prior.slice(-13);
+  state.orders.push(buildMainCycle(pool,seed,'main-cycle-'+c,tail,c*pool.length));
  }
  return state.orders[cycleNo]||[];
 }
@@ -387,16 +400,49 @@ function mealCoreIngredients(food){
   return label;
  }).filter(x=>x.length>1&&!stop.test(x)))];
 }
+function mealIngredientWeights(food){
+ if(!food)return {};
+ const recipe=detailedRecipes[food.name]||breakfastDetailedRecipes[food.name]||food;
+ const lines=Array.isArray(recipe.ingredients)?recipe.ingredients:[];
+ const ignored=/^(آب|آبجوش|نمک|فلفلسیاه|فلفل|زردچوبه|دارچین|زیره|پاپریکا|روغن|روغنمایع|روغنسرخکردنی|زعفران|آبلیمو|لیموترش|ادویه|نان|نانبربری|نانسنگک|نانتست|سبزیخوردن|پیاز|گوجهفرنگی|گوجه|ربگوجهفرنگی|سیر|شکر)$/;
+ const aliases={'گوشتچرخکرده':'گوشت','گوشتگوسفندی':'گوشت','گوشتگوساله':'گوشت','مرغبدوناستخوان':'مرغ','سینهمرغ':'مرغ','رانمرغ':'مرغ','فلفلدلمهای':'فلفلدلمه','پنیرموزارلا':'پنیر','پنیرپیتزا':'پنیر','رب':'ربگوجه'};
+ const core=/^(گوشت|مرغ|ماهی|میگو|تنماهی|بادمجان|عدس|لوبیاچیتی|لوبیا|لپه|نخود|قارچ|سیبزمینی|برنج|ماکارونی|پاستا|پنیر|تخممرغ|اسفناج|کدو|کلم|فلفلدلمه|گردو|باقالی|گندم)$/;
+ const out={};
+ for(let i=0;i<lines.length;i++){
+  const line=String(lines[i]);
+  if(/مناسب(?:ه)? غذا|ماده اصلی|مواد اصلی|متناسب با غذا|چاشنی دلخواه|گوشت، تن ماهی|مرغ، تن ماهی/.test(line))continue;
+  let key=line.split(/[：:]/)[0].trim().normalize('NFC').replace(/[ي]/g,'ی').replace(/[ك]/g,'ک').replace(/\([^)]*\)/g,'').replace(/\s*(خشک|تازه|ریز|درشت|متوسط|کوچک|بزرگ|اختیاری|خردشده|نگینی|پوست‌کنده)\s*$/,'').replace(/[\u200c\sـ]+/g,'');
+  key=aliases[key]||key;
+  if(key.length<2||ignored.test(key))continue;
+  out[key]=Math.max(out[key]||0,core.test(key)?3:(i<3?2:1));
+ }
+ return out;
+}
+function mealIngredientSimilarity(a,b){
+ const aw=mealIngredientWeights(a),bw=mealIngredientWeights(b),keys=new Set([...Object.keys(aw),...Object.keys(bw)]);
+ if(!keys.size)return normalizedFoodName(a&&a.name)===normalizedFoodName(b&&b.name)?100:0;
+ let intersection=0,union=0;
+ keys.forEach(k=>{intersection+=Math.min(aw[k]||0,bw[k]||0);union+=Math.max(aw[k]||0,bw[k]||0)});
+ return union?intersection/union*100:0;
+}
 function mealsShareFamily(a,b){
  if(!a||!b)return false;
  if(normalizedFoodName(a.name)===normalizedFoodName(b.name))return true;
  const ak=mealSimilarityKeys(a),bk=mealSimilarityKeys(b);
  if(ak.some(k=>bk.includes(k)))return true;
- const ai=mealCoreIngredients(a),bi=mealCoreIngredients(b);
- if(ai.length<3||bi.length<3)return false;
- const overlap=ai.filter(x=>bi.includes(x)).length;
- const smaller=Math.min(ai.length,bi.length),larger=Math.max(ai.length,bi.length);
- return overlap>=3&&overlap/smaller>=0.8&&overlap/larger>=0.65;
+ return mealIngredientSimilarity(a,b)>=70;
+}
+function mealMainCategory(food){
+ const n=String(food&&food.name||'').normalize('NFC').replace(/[ي]/g,'ی').replace(/[ك]/g,'ک').replace(/[\u200c\sـ]/g,'');
+ if(/کوفتهتبریزی|پیچاققیمه|آشدوغاردبیل|باقلاقاتق|ترشتره|اناربیج|مرغترش|آغوزمسما|قلیهماهی|قلیهمیگو|امگشت|هواری|بریانیاصفهان|خورشماست|کلمپلویشیرازی|دوپیازهآلو|آشسبزیشیرازی|قنبرپلو|بزقرمه|خورشخلال|دندهکباب|شلهمشهدی|قیمهیزدی|آششولی/.test(n))return 'local';
+ if(/پیتزا|برگر|همبرگر|چیزبرگر|ناگت|سوخاری|فلافل|سوسیس|هاتداگ|سمبوسه|اسنک|ساندویچ|سیبزمینیسرخ/.test(n))return 'fastfood';
+ if(/آلفردو|پستو|بولونز|استراگانف|استیک|تاکو|بوریتو|فاهیتا|نودل|سوشی|کاریمرغ|پارمزان|کوردنبلو|شنیسل|چینی|ایتالیایی|هندی/.test(n))return 'international';
+ if(/املت|نیمرو|تخممرغ|عدسی|خوراک|سوپ|سالاد|بورانی|ماست|پنیر|فرنی|شیر|نان/.test(n))return 'light';
+ return 'traditional';
+}
+function isAuthenticIranianMeal(food){
+ const n=String(food&&food.name||'').normalize('NFC').replace(/[ي]/g,'ی').replace(/[ك]/g,'ک').replace(/[\u200c\sـ]/g,'');
+ return /قورمهسبزی|قیمه(?:سیبزمینی|بادمجان)?|فسنجان|زرشکپلوبا?مرغ|باقالیپلوبا?گوشت|عدسپلو|لوبیاپلو|استانبولیپلو|آلبالوپلو|شیرینپلو|کلمپلو|سبزیپلوبا?ماهی|تهچین|رشتهپلو|ماشپلو|کشمشپلو|قیمهنثار|آبگوشت|دلمه|کشکبادمجان|میرزاقاسمی|یتیمچه|آشرشته|آشجو|کلهجوش|کوفته|قلیه|باقلاقاتق|ترشتره|اناربیج|کلمپلویشیرازی|قنبرپلو|بزقرمه|خورشخلال|شله|آششولی|قیمهیزدی/.test(n);
 }
 function distinctMealFor(slot,n,p,used){
  let pool=mealPoolFor(slot,n,p);
