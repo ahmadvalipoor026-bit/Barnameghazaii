@@ -238,8 +238,8 @@ function cyclePool(slot,p){
  if(p&&p.budget==='اقتصادی')pool=pool.filter(x=>!premiumMealNames.has(x.name));
  return pool;
 }
-function cycleSameFamily(a,b){
- return !!(a&&b&&(mealsShareFamily(a,b)||mealRepeatKey(a,'main')===mealRepeatKey(b,'main')));
+function cycleSameFamily(a,b,slot='main'){
+ return !!(a&&b&&(mealsShareFamily(a,b)||mealRepeatKey(a,slot)===mealRepeatKey(b,slot)));
 }
 function cycleWeight(food){
  if(!food)return 0;
@@ -254,14 +254,14 @@ function cycleDinnerPreference(food){
  if(cycleWeight(food)===1)return 3;
  return 1;
 }
-function cycleCandidateScore(food,remaining,history,seed,label,position,pairedFood,avoidFood){
+function cycleCandidateScore(food,remaining,history,seed,label,position,pairedFood,avoidFood,slot='main'){
  let score=cycleHash(seed+'|'+label+'|'+normalizedFoodName(food.name));
- if(history.length&&cycleSameFamily(food,history[history.length-1]))score+=1000000000;
- if(history.length>1&&cycleSameFamily(food,history[history.length-2]))score+=10000000;
- if(avoidFood&&cycleSameFamily(food,avoidFood))score+=1000000000;
+ if(history.length&&cycleSameFamily(food,history[history.length-1],slot))score+=1000000000;
+ if(history.length>1&&cycleSameFamily(food,history[history.length-2],slot))score+=10000000;
+ if(avoidFood&&cycleSameFamily(food,avoidFood,slot))score+=1000000000;
  if(position%2===1&&pairedFood){
   if(cycleWeight(food)===3&&cycleWeight(pairedFood)===3)score+=500000000;
-  if(cycleSameFamily(food,pairedFood))score+=1000000000;
+  if(cycleSameFamily(food,pairedFood,slot))score+=1000000000;
  }
  const fb=mealFeedback()[normalizedFoodName(food.name)];
  if(fb==='like')score-=1000000;
@@ -313,8 +313,8 @@ function buildBreakfastCycle(pool,seed,cycleNo,p,previousLast){
   let best=0,bestScore=Infinity;
   for(let i=0;i<remaining.length;i++){
    const food=remaining[i];
-   let score=cycleCandidateScore(food,remaining,history,seed,'breakfast-cycle-'+cycleNo,order.length,null,order.length===0?previousLast:null);
-   if(main.some(x=>x&&cycleSameFamily(food,x)))score+=1500000000;
+   let score=cycleCandidateScore(food,remaining,history,seed,'breakfast-cycle-'+cycleNo,order.length,null,order.length===0?previousLast:null,'breakfast');
+   if(main.some(x=>x&&cycleSameFamily(food,x,'breakfast')))score+=1500000000;
    if(main.some(x=>x&&mealsShareFamily(food,x)))score+=500000000;
    score+=cycleHash(seed+'|breakfast-day|'+day+'|'+normalizedFoodName(food.name))%100000;
    if(score<bestScore){bestScore=score;best=i}
@@ -363,7 +363,7 @@ function mealSimilarityKeys(food){
 function mealCoreIngredients(food){
  if(!food)return [];
  const recipe=detailedRecipes[food.name]||breakfastDetailedRecipes[food.name]||food;
- const stop=/^(آب|آبجوش|نمک|فلفلسیاه|فلفل|زردچوبه|دارچین|زیره|پاپریکا|پودرکاری|ادویهکاری|روغن|روغنمایع|روغنسرخکردنی|زعفران|آبلیمو|لیموترش|ادویه|ادویهها|نان|نانبربری|نانسنگک|نانتست|سبزیخوردن|کنجد|پیاز|گوجهفرنگی|گوجه|ربگوجهفرنگی|سیر)$/;
+ const stop=/^(آب|آبجوش|نمک|فلفلسیاه|فلفل|زردچوبه|دارچین|زیره|پاپریکا|پودرکاری|ادویهکاری|روغن|روغنمایع|روغنسرخکردنی|زعفران|آبلیمو|لیموترش|ادویه|ادویهها|نان|نانبربری|نانسنگک|نانتست|سبزیخوردن|کنجد|پیاز|گوجهفرنگی|گوجه|ربگوجهفرنگی|سیر|گوشتیاحبوباتمتناسببا غذا|سبزیجاتیامواداصلیغذا|ربیاچاشنیدلخواه|نمکفلفلزردچوبهوروغن)$/;
  const lines=Array.isArray(recipe.ingredients)?recipe.ingredients:[];
  return [...new Set(lines.map(line=>{
   let label=String(line).split(/[：:]/)[0].trim().normalize('NFC').replace(/[ي]/g,'ی').replace(/[ك]/g,'ک').replace(/\([^)]*\)/g,'');
