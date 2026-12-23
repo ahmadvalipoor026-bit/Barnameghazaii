@@ -288,24 +288,28 @@ function buildMainCycle(pool,seed,label,previousTail=[],cycleStart=0){
   const currentWeek=order.slice(Math.max(0,weekStart-cycleStart)).filter(isAuthenticIranianMeal).length,authenticCount=priorWeek+currentWeek;
   const categoryDays=Math.max(0,Math.min(7,Number(rules.categorySpacingDays)||0)),categoryMinGap=categoryDays===0?2:(categoryDays+1)*2;
   const authenticLimit=Math.max(0,Math.min(7,Number(rules.authenticIranianPerWeek)||0));
-  const eligible=remaining.filter(candidate=>{
+  const passesRules=(candidate,relaxLevel)=>{
    const category=mealMainCategory(candidate);
-   const categoryConflict=history.some((item,i)=>mealMainCategory(item)===category&&globalPosition-(cycleStart-history.length+i)<categoryMinGap);
+   const categoryConflict=history.some((item,i)=>mealMainCategory(item)===category&&history.length-i<categoryMinGap);
    const authenticConflict=isAuthenticIranianMeal(candidate)&&authenticCount>=authenticLimit;
    const pairConflict=position%2===1&&sameDayIngredientConflict(candidate,order[position-1]);
    const ingredientConflict=ingredientSpacingConflict(candidate,history,globalPosition,cycleStart);
-   return !categoryConflict&&!authenticConflict&&!pairConflict&&!ingredientConflict;
-  });
-  const choices=eligible.length?eligible:remaining;let best=0,bestScore=Infinity;
+   return !pairConflict&&(relaxLevel>=3||!categoryConflict)&&(relaxLevel>=2||!ingredientConflict)&&(relaxLevel>=1||!authenticConflict);
+  };
+  // انعطاف مرحله‌ای: ابتدا سقف غذای اصیل، سپس فاصله مواد و در آخر فاصله دسته‌ها؛
+  // تکرار غذای دقیق پشت سر هم هرگز گزینه قابل قبول نیست.
+  let choices=remaining.filter(candidate=>passesRules(candidate,0));
+  if(!choices.length)choices=remaining.filter(candidate=>passesRules(candidate,1));
+  if(!choices.length)choices=remaining.filter(candidate=>passesRules(candidate,2));
+  if(!choices.length)choices=remaining.filter(candidate=>passesRules(candidate,3));
+  if(!choices.length)choices=remaining.filter(candidate=>!history.length||normalizedFoodName(candidate.name)!==normalizedFoodName(history[history.length-1].name));
+  if(!choices.length)choices=remaining;
+  let best=0,bestScore=Infinity;
   for(let i=0;i<choices.length;i++){
    const candidate=choices[i],paired=position%2===1?order[position-1]:null;
    let score=cycleCandidateScore(candidate,choices,history,seed,label,position,paired,null,'main',feedback);
-   if(!eligible.length){
-    score+=10000000000;
-    if(history.some((item,i)=>mealMainCategory(item)===mealMainCategory(candidate)&&globalPosition-(cycleStart-history.length+i)<categoryMinGap))score+=2000000000;
-   }
-   if(ingredientSpacingConflict(candidate,history,globalPosition,cycleStart))score+=5000000000;
-   if(isAuthenticIranianMeal(candidate)&&authenticCount>=authenticLimit)score+=3000000000;
+   if(history.length&&normalizedFoodName(candidate.name)===normalizedFoodName(history[history.length-1].name))score+=100000000000;
+   if(position%2===1&&sameDayIngredientConflict(candidate,paired))score+=10000000000;
    if(score<bestScore){bestScore=score;best=i}
   }
   const chosen=choices[best],idx=remaining.indexOf(chosen);remaining.splice(idx,1);order.push(chosen);history.push(chosen);if(history.length>13)history.shift();
@@ -445,6 +449,7 @@ function mealsShareFamily(a,b){
 }
 function mealMainCategory(food){
  const n=String(food&&food.name||'').normalize('NFC').replace(/[ي]/g,'ی').replace(/[ك]/g,'ک').replace(/[\u200c\sـ]/g,'');
+ if(/الویه|سالادالویه/.test(n))return 'light';
  if(/کوفتهتبریزی|پیچاققیمه|آشدوغاردبیل|باقلاقاتق|ترشتره|اناربیج|مرغترش|آغوزمسما|قلیهماهی|قلیهمیگو|امگشت|هواری|بریانیاصفهان|خورشماست|کلمپلویشیرازی|دوپیازهآلو|آشسبزیشیرازی|قنبرپلو|بزقرمه|خورشخلال|دندهکباب|شلهمشهدی|قیمهیزدی|آششولی/.test(n))return 'local';
  if(/پیتزا|برگر|همبرگر|چیزبرگر|ناگت|سوخاری|فلافل|سوسیس|هاتداگ|سمبوسه|اسنک|ساندویچ|سیبزمینیسرخ/.test(n))return 'fastfood';
  if(/آلفردو|پستو|بولونز|استراگانف|استیک|تاکو|بوریتو|فاهیتا|نودل|سوشی|کاریمرغ|پارمزان|کوردنبلو|شنیسل|چینی|ایتالیایی|هندی/.test(n))return 'international';
@@ -534,7 +539,7 @@ function effectiveMenu(m,d){
   }catch(e){}
   if(todayIndex>=0){
    Object.keys(plans).forEach(key=>{
-    const match=key.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+    const match=key.match(/^(\d{4})-(\d{2})-(\d{2})$/);
     if(!match||Number(match[1])!==jalaliYear)return;
     const pm=Number(match[2]),pd=Number(match[3]);
     if(pm<1||pm>12||pd<1||pd>monthDays(pm))return;
@@ -767,10 +772,10 @@ const DEFAULT_MEAL_RULES={mode:'automatic',categories:{traditional:true,light:tr
 function mealRules(){try{const s=JSON.parse(localStorage.getItem('sofrehchin_meal_rules_v1')||'{}')||{};return {...DEFAULT_MEAL_RULES,...s,categories:{...DEFAULT_MEAL_RULES.categories,...(s.categories||{})},slotModes:{...DEFAULT_MEAL_RULES.slotModes,...(s.slotModes||{})},ingredientSpacing:{...DEFAULT_MEAL_RULES.ingredientSpacing,...(s.ingredientSpacing||{})},excludedFoods:Array.isArray(s.excludedFoods)?s.excludedFoods:[]}}catch(e){return {...DEFAULT_MEAL_RULES,categories:{...DEFAULT_MEAL_RULES.categories},slotModes:{...DEFAULT_MEAL_RULES.slotModes},ingredientSpacing:{...DEFAULT_MEAL_RULES.ingredientSpacing},excludedFoods:[]}}}
 function rebuildFutureMealPlans(){try{const raw=localStorage.getItem('sofrehchin_saved_plans_v1'),plans=raw?JSON.parse(raw):{};const parts=new Intl.DateTimeFormat('en-u-ca-persian',{year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date()),ym=Number(parts.find(x=>x.type==='month').value),yd=Number(parts.find(x=>x.type==='day').value),today=yearDayIndex(ym,yd);for(const key of Object.keys(plans)){const m=key.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);if(!m)continue;const y=Number(m[1]),mi=Number(m[2]),di=Number(m[3]);if(y>jalaliYear||y===jalaliYear&&yearDayIndex(mi,di)>=today)delete plans[key]}localStorage.setItem('sofrehchin_saved_plans_v1',JSON.stringify(plans))}catch(e){console.warn('Could not rebuild future plans for meal rules',e)}mealCycleCache.clear()}
 function saveMealRules(r){const value={...DEFAULT_MEAL_RULES,...r,categories:{...DEFAULT_MEAL_RULES.categories,...(r.categories||{})},slotModes:{...DEFAULT_MEAL_RULES.slotModes,...(r.slotModes||{})},ingredientSpacing:{...DEFAULT_MEAL_RULES.ingredientSpacing,...(r.ingredientSpacing||{})}};localStorage.setItem('sofrehchin_meal_rules_v1',JSON.stringify(value));rebuildFutureMealPlans();return value}
-function ensureMealRulesMigration(){if(localStorage.getItem('sofrehchin_meal_rules_v16'))return;localStorage.setItem('sofrehchin_meal_rules_v1',JSON.stringify(mealRules()));rebuildFutureMealPlans();localStorage.setItem('sofrehchin_meal_rules_v16','1')}
+function ensureMealRulesMigration(){if(!localStorage.getItem('sofrehchin_meal_rules_v16')){localStorage.setItem('sofrehchin_meal_rules_v1',JSON.stringify(mealRules()));rebuildFutureMealPlans();localStorage.setItem('sofrehchin_meal_rules_v16','1')}if(!localStorage.getItem('sofrehchin_future_plan_rebuild_v17')){rebuildFutureMealPlans();localStorage.setItem('sofrehchin_future_plan_rebuild_v17','1')}}
 function isMealAllowedByRules(food){const r=mealRules(),category=mealMainCategory(food);if(r.mode==='custom'&&r.categories[category]===false)return false;const name=normalizedFoodName(food&&food.name||'');return !r.excludedFoods.some(x=>normalizedFoodName(x)===name)}
 function ingredientRuleGroups(food){const w=mealIngredientWeights(food),keys=Object.keys(w),out=[];if(keys.some(k=>['عدس','لوبیا','لوبیاچیتی','لپه','نخود','باقالی'].includes(k)))out.push('legumes');if(keys.includes('مرغ'))out.push('chicken');if(keys.includes('قارچ'))out.push('mushroom');return out}
-function ingredientSpacingConflict(candidate,history,globalPosition,cycleStart){const spacing=mealRules().ingredientSpacing||{},groups=ingredientRuleGroups(candidate);return groups.some(group=>{const days=Math.max(0,Math.min(7,Number(spacing[group])||0)),minGap=days===0?2:(days+1)*2;return history.some((item,i)=>globalPosition-(cycleStart-history.length+i)<minGap&&ingredientRuleGroups(item).includes(group))})}
+function ingredientSpacingConflict(candidate,history,globalPosition,cycleStart){const spacing=mealRules().ingredientSpacing||{},groups=ingredientRuleGroups(candidate);return groups.some(group=>{const days=Math.max(0,Math.min(7,Number(spacing[group])||0)),minGap=days===0?2:(days+1)*2;return history.some((item,i)=>history.length-i<minGap&&ingredientRuleGroups(item).includes(group))})}
 function slotModeMatches(food,mode){return mealRules().mode!=='custom'||!mode||mode==='smart'||mode==='mixed'||mealMainCategory(food)===mode}
 
 function ensureFamilyMenuSeed(p){
