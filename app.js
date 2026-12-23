@@ -348,6 +348,15 @@ function effectiveMenu(m,d){
  const planKey=String(jalaliYear)+'-'+dayKey(m,d);
  let plans={};
  try{plans=JSON.parse(localStorage.getItem('sofrehchin_saved_plans_v1')||'{}')||{}}catch(e){plans={}}
+ // نسخه دهم: بازسازی برنامه‌های خودکار برای اعمال خانواده‌بندی بین وعده‌های یک روز؛
+ // انتخاب‌های دستی و پروفایل خانواده حفظ می‌شوند.
+ if(!localStorage.getItem('sofrehchin_same_day_families_v10')){
+  plans={};
+  try{
+   localStorage.setItem('sofrehchin_saved_plans_v1','{}');
+   localStorage.setItem('sofrehchin_same_day_families_v10','1');
+  }catch(e){}
+ }
  // نسخه نهم: بازسازی منوها با قانون اجباریِ عدم تکرار غذای دقیق در فاصله هفت روز؛
  // انتخاب‌های دستی، پروفایل و سایر تنظیمات خانواده حفظ می‌شوند.
  if(!localStorage.getItem('sofrehchin_seven_day_variety_v9')){
