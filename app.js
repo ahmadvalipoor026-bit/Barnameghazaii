@@ -298,10 +298,27 @@ function mealSimilarityKeys(food){
  if(/پیتزا/.test(text))keys.push('پیتزا');
  return keys;
 }
+function mealCoreIngredients(food){
+ if(!food)return [];
+ const recipe=detailedRecipes[food.name]||breakfastDetailedRecipes[food.name]||food;
+ const stop=/^(آب|آبجوش|نمک|فلفلسیاه|فلفل|زردچوبه|دارچین|زیره|پاپریکا|روغن|روغنمایع|روغنسرخکردنی|زعفران|آبلیمو|لیموترش|ادویه|ادویهها)$/;
+ const lines=Array.isArray(recipe.ingredients)?recipe.ingredients:[];
+ return [...new Set(lines.map(line=>{
+  let label=String(line).split(/[：:]/)[0].trim().normalize('NFC').replace(/[ي]/g,'ی').replace(/[ك]/g,'ک');
+  label=label.replace(/\([^)]*\)/g,'').replace(/\b(خشک|تازه|ریز|درشت|متوسط|کوچک|بزرگ|اختیاری|خردشده|نگینی|پوست‌کنده)\b/g,'').replace(/[\u200c\sـ]+/g,'');
+  return label;
+ }).filter(x=>x.length>1&&!stop.test(x)))];
+}
 function mealsShareFamily(a,b){
  if(!a||!b)return false;
+ if(normalizedFoodName(a.name)===normalizedFoodName(b.name))return true;
  const ak=mealSimilarityKeys(a),bk=mealSimilarityKeys(b);
- return ak.some(k=>bk.includes(k));
+ if(ak.some(k=>bk.includes(k)))return true;
+ const ai=mealCoreIngredients(a),bi=mealCoreIngredients(b);
+ if(ai.length<3||bi.length<3)return false;
+ const overlap=ai.filter(x=>bi.includes(x)).length;
+ const smaller=Math.min(ai.length,bi.length),larger=Math.max(ai.length,bi.length);
+ return overlap>=3&&overlap/smaller>=0.8&&overlap/larger>=0.65;
 }
 function distinctMealFor(slot,n,p,used){
  let pool=mealPoolFor(slot,n,p);
@@ -327,16 +344,33 @@ function distinctMealFor(slot,n,p,used){
  });
  return valid[0];
 }
-function menuFor(m,d){
+function menuFor(m,d,skipCrossDay=false){
  const n=yearDayIndex(m,d),p=householdProfile()||{};
  let bf=breakfastFor(n,p),lunch=variedMealFor('lunch',n,p),dinner=variedMealFor('dinner',n,p);
- // فیلتر هم‌خانوادگی بین سه وعدهٔ همان روز؛ اولویت حفظ صبحانه و ناهار است.
- if(bf&&lunch&&mealsShareFamily(bf,lunch))lunch=distinctMealFor('lunch',n,p,[bf])||lunch;
- if(dinner&&[bf,lunch].filter(Boolean).some(food=>mealsShareFamily(food,dinner)))dinner=distinctMealFor('dinner',n,p,[bf,lunch].filter(Boolean))||dinner;
+ // تاریخچهٔ هفت روز قبل از تمام وعده‌ها جمع می‌شود، نه فقط همان نوع وعده.
+ const history=[];
+ if(!skipCrossDay){
+  for(let offset=1;offset<=7;offset++){
+   let pm=m,pd=d-offset;
+   while(pd<1){pm=(pm+10)%12+1;pd+=monthDays(pm)}
+   history.push(...menuFor(pm,pd,true).filter(Boolean));
+  }
+ }
+ const used=history.slice();
+ const replaceIfRepeated=(slot,food,blocked)=>{
+  if(!food)return null;
+  if(!blocked.some(old=>mealsShareFamily(food,old)))return food;
+  return distinctMealFor(slot,n,p,blocked);
+ };
+ bf=replaceIfRepeated('breakfast',bf,used);
+ if(bf)used.push(bf);
+ lunch=replaceIfRepeated('lunch',lunch,used);
+ if(lunch)used.push(lunch);
+ dinner=replaceIfRepeated('dinner',dinner,used);
  return [
-  bf||{name:'صبحانه متناسب پیدا نشد',ingredients:[],steps:[],tip:'تنظیمات حساسیت یا رژیم را بررسی کن.',customNoRecipe:true},
-  lunch||{name:'ناهار متناسب پیدا نشد',ingredients:[],steps:[],tip:'تنظیمات حساسیت یا رژیم را بررسی کن.',customNoRecipe:true},
-  dinner||{name:'شام متناسب پیدا نشد',ingredients:[],steps:[],tip:'برای این تنظیمات شام شناخته‌شده‌ای در فهرست نیست؛ تنظیمات را بازبینی کن.',customNoRecipe:true}
+  bf||{name:'صبحانه متناسب پیدا نشد',ingredients:[],steps:[],tip:'برای جلوگیری از تکرار غذای روزهای اخیر، گزینهٔ تازه‌ای در فهرست پیدا نشد.',customNoRecipe:true},
+  lunch||{name:'ناهار متناسب پیدا نشد',ingredients:[],steps:[],tip:'برای جلوگیری از تکرار غذای روزهای اخیر، گزینهٔ تازه‌ای در فهرست پیدا نشد.',customNoRecipe:true},
+  dinner||{name:'شام متناسب پیدا نشد',ingredients:[],steps:[],tip:'برای جلوگیری از تکرار غذای روزهای اخیر، گزینهٔ تازه‌ای در فهرست پیدا نشد.',customNoRecipe:true}
  ];
 }
 function overrides(){try{return JSON.parse(localStorage.getItem('sofrehchin_overrides')||'{}')}catch(e){return {}}}
@@ -348,6 +382,15 @@ function effectiveMenu(m,d){
  const planKey=String(jalaliYear)+'-'+dayKey(m,d);
  let plans={};
  try{plans=JSON.parse(localStorage.getItem('sofrehchin_saved_plans_v1')||'{}')||{}}catch(e){plans={}}
+ // نسخه یازدهم: بازسازی منوهای پایه برای جلوگیری از تکرار مواد اصلی بین تمام وعده‌های هفت روز متوالی؛
+ // انتخاب‌های دستی و پروفایل خانواده حفظ می‌شوند.
+ if(!localStorage.getItem('sofrehchin_cross_day_ingredients_v11')){
+  plans={};
+  try{
+   localStorage.setItem('sofrehchin_saved_plans_v1','{}');
+   localStorage.setItem('sofrehchin_cross_day_ingredients_v11','1');
+  }catch(e){}
+ }
  // نسخه دهم: بازسازی برنامه‌های خودکار برای اعمال خانواده‌بندی بین وعده‌های یک روز؛
  // انتخاب‌های دستی و پروفایل خانواده حفظ می‌شوند.
  if(!localStorage.getItem('sofrehchin_same_day_families_v10')){
