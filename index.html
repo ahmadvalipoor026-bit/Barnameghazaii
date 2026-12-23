@@ -146,6 +146,7 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:#45a58a;box-sh
  if(gate&&!hasRefreshableSession)gate.hidden=false;
 }catch(e){const gate=document.getElementById('authGate');if(gate)gate.hidden=false}})();
 </script>
+<style>.rule-check-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}.rule-check-grid label{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid #e4ece8;border-radius:12px;background:#fbfdfb;font-size:12px}.rule-check-grid input{accent-color:var(--green)}@media(max-width:560px){.rule-check-grid{grid-template-columns:1fr}}</style>
 </head>
 <body><main class="wrap">
 <header class="hero"><div class="hero-topline"><div class="hero-brand"><div id="userAvatar" class="user-avatar" aria-hidden="true">🍲</div><div><h1 id="heroGreeting">سفره‌چین 🍲</h1><p id="heroSubtitle">برنامه غذایی خلاقانه و متنوع برای خانواده</p></div></div><button class="btn soft settings-trigger" id="openSettings" type="button" aria-label="تنظیمات برنامه">⚙️ تنظیمات</button><button class="btn soft settings-trigger" id="familyLogout" type="button">خروج</button></div><button class="btn soft" id="installApp" type="button" aria-disabled="false" style="margin-top:12px;opacity:1!important;pointer-events:auto!important;cursor:pointer;filter:none">نصب سفره‌چین روی گوشی</button><div id="installFeedback" role="status" aria-live="polite" style="display:none;margin-top:9px;padding:9px 12px;border-radius:12px;background:#ffffffed;color:#145e4e;font-size:12px;line-height:1.9"></div><div id="connectionStatus" role="status" aria-live="polite" style="display:none;margin-top:12px;padding:8px 12px;border-radius:12px;background:#fff2d9;color:#735a2d;font-size:12px">اتصال اینترنت قطع است؛ اگر برنامه قبلاً بارگذاری شده باشد، بخش‌های ذخیره‌شده همچنان در دسترس‌اند.</div></header>
@@ -169,6 +170,30 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:#45a58a;box-sh
 </div>
 <div class="member-assignment" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong>مجموع اعضا: <span id="totalMembersLabel">۴ نفر</span></strong><strong id="equivalentPortionLabel">معادل ۳٫۳ سهم بزرگسال</strong></div>
 </section>
+
+<section class="profile-section"><div class="section-title"><span>04</span><div><h3>برنامه‌ریزی هوشمند غذا</h3><p>پیش‌فرض سفره‌چین همه انتخاب‌ها را انجام می‌دهد؛ هر زمان خواستی می‌توانی قوانین را دقیق‌تر کنی.</p></div></div>
+<div class="profile-grid two">
+<label class="profile-field"><span>شیوه برنامه‌ریزی</span><select id="ruleMode"><option value="automatic">انتخاب کامل توسط سفره‌چین</option><option value="custom">تنظیم و فیلتر توسط خانواده</option></select></label>
+<label class="profile-field"><span>فاصله دسته‌های غذایی</span><select id="ruleCategorySpacing"><option value="0">بدون فاصله اجباری</option><option value="1">۱ روز کامل</option><option value="2">۲ روز کامل</option><option value="3">۳ روز کامل</option><option value="4">۴ روز کامل</option></select></label>
+<label class="profile-field"><span>حداکثر غذای اصیل ایرانی در هفته</span><select id="ruleAuthenticLimit"><option value="0">صفر</option><option value="1">۱ وعده</option><option value="2">۲ وعده</option><option value="3">۳ وعده</option><option value="4">۴ وعده</option></select></label>
+</div>
+<div style="margin-top:16px"><b style="font-size:13px">دسته‌های مجاز</b><div class="rule-check-grid">
+<label><input type="checkbox" data-rule-category value="traditional"> سنتی ایرانی</label><label><input type="checkbox" data-rule-category value="light"> سبک و ساده</label><label><input type="checkbox" data-rule-category value="fastfood"> فست‌فودی</label><label><input type="checkbox" data-rule-category value="international"> بین‌المللی</label><label><input type="checkbox" data-rule-category value="local"> محلی ایرانی</label>
+</div></div>
+<div class="profile-grid two" style="margin-top:16px">
+<label class="profile-field"><span>نوع صبحانه</span><select id="ruleSlot-breakfast"><option value="smart">انتخاب هوشمند</option><option value="light">سبک و ساده</option><option value="traditional">سنتی ایرانی</option><option value="fastfood">فست‌فودی</option><option value="international">بین‌المللی</option><option value="local">محلی ایرانی</option><option value="mixed">ترکیبی</option></select></label>
+<label class="profile-field"><span>نوع ناهار</span><select id="ruleSlot-lunch"><option value="smart">انتخاب هوشمند</option><option value="light">سبک و ساده</option><option value="traditional">سنتی ایرانی</option><option value="fastfood">فست‌فودی</option><option value="international">بین‌المللی</option><option value="local">محلی ایرانی</option><option value="mixed">ترکیبی</option></select></label>
+<label class="profile-field"><span>نوع شام</span><select id="ruleSlot-dinner"><option value="smart">انتخاب هوشمند</option><option value="light">سبک و ساده</option><option value="traditional">سنتی ایرانی</option><option value="fastfood">فست‌فودی</option><option value="international">بین‌المللی</option><option value="local">محلی ایرانی</option><option value="mixed">ترکیبی</option></select></label>
+</div>
+<div style="margin-top:18px"><b style="font-size:13px">فاصله مواد اولیه</b><div class="profile-grid two" style="margin-top:10px">
+<label class="profile-field"><span>حبوبات</span><select id="ruleLegumes"><option value="0">فقط در یک روز تکرار نشود</option><option value="1">۱ روز کامل</option><option value="2">۲ روز کامل</option><option value="3">۳ روز کامل</option><option value="4">۴ روز کامل</option></select></label>
+<label class="profile-field"><span>مرغ</span><select id="ruleChicken"><option value="0">فقط در یک روز تکرار نشود</option><option value="1">۱ روز کامل</option><option value="2">۲ روز کامل</option><option value="3">۳ روز کامل</option></select></label>
+<label class="profile-field"><span>قارچ</span><select id="ruleMushroom"><option value="0">فقط در یک روز تکرار نشود</option><option value="1">۱ روز کامل</option><option value="2">۲ روز کامل</option><option value="3">۳ روز کامل</option></select></label>
+</div></div>
+<label class="profile-field" style="margin-top:16px"><span>غذاهایی که نمی‌خواهید در برنامه باشند</span><textarea id="ruleExcludedFoods" rows="3" placeholder="نام غذاها را با ویرگول جدا کن؛ مثلاً: الویه، پیتزا مخلوط"></textarea><small>غذاهای واردشده از برنامه‌های بعدی حذف می‌شوند. برای علاقه‌مندی و عدم علاقه هم می‌توانی از دکمه‌های پسندیدم و نپسندیدم کنار هر غذا استفاده کنی.</small></label>
+<div class="profile-disclaimer" style="margin-top:14px">در حالت انعطاف‌پذیر، اگر همه قوانین هم‌زمان قابل اجرا نباشند، سفره‌چین از اولویت‌های کم‌اهمیت‌تر کوتاه می‌آید تا وعده خالی نماند. محدودیت‌های واقعی غذایی و غذاهای حذف‌شده همچنان رعایت می‌شوند.</div>
+</section>
+
 <div class="profile-disclaimer">این پروفایل و برنامه غذایی در فضای امن حساب خانوادگی ذخیره می‌شود و فقط اعضایی که با همین نام کاربری و رمز وارد شوند آن را می‌بینند.</div>
 <button class="btn profile-save" type="submit"><span>ذخیره تنظیمات</span><b>←</b></button>
 </form></article></div>
@@ -189,7 +214,7 @@ async function loadApp(){
  if(appLoadPromise)return appLoadPromise;
  window.sofrehchinFamilySeed="family-account-"+session.user.id;
  appLoadPromise=new Promise((resolve,reject)=>{
-  const script=document.createElement("script");script.src="./app.js?v=61";
+  const script=document.createElement("script");script.src="./app.js?v=62";
   script.onload=()=>{window.sofrehchinAppLoaded=true;resolve()};
   script.onerror=()=>{appLoadPromise=null;script.remove();reject(new Error("بارگذاری برنامه کامل نشد؛ اتصال اینترنت را بررسی کن."))};
   document.body.appendChild(script);
