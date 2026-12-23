@@ -290,7 +290,7 @@ function buildMainCycle(pool,seed,label,previousTail=[],cycleStart=0){
    const category=mealMainCategory(candidate);
    const categoryConflict=history.some((item,i)=>mealMainCategory(item)===category&&globalPosition-(cycleStart-history.length+i)<6);
    const authenticConflict=isAuthenticIranianMeal(candidate)&&authenticCount>=1;
-   const pairConflict=position%2===1&&mealsShareFamily(candidate,order[position-1]);
+   const pairConflict=position%2===1&&sameDayIngredientConflict(candidate,order[position-1]);
    return !categoryConflict&&!authenticConflict&&!pairConflict;
   });
   const choices=eligible.length?eligible:remaining;
@@ -424,6 +424,11 @@ function mealIngredientSimilarity(a,b){
  let intersection=0,union=0;
  keys.forEach(k=>{intersection+=Math.min(aw[k]||0,bw[k]||0);union+=Math.max(aw[k]||0,bw[k]||0)});
  return union?intersection/union*100:0;
+}
+function sameDayIngredientConflict(a,b){
+ if(!a||!b)return false;
+ if(normalizedFoodName(a.name)===normalizedFoodName(b.name))return true;
+ return mealIngredientSimilarity(a,b)>=70;
 }
 function mealsShareFamily(a,b){
  if(!a||!b)return false;
